@@ -636,8 +636,32 @@
   };
 
   // ---------------------------------------------------------------------
+  // Keuzemenu voor het kleurenschema (de lijst staat in thema.js)
+  function initThema() {
+    var api = window.JGThema;
+    var list = document.querySelector('#hoofdmenu .p-navigation__items');
+    if (!api || !list) { return; }
+    var item = JG.el('li', 'p-navigation__item jg-thema');
+    var label = JG.el('label', 'jg-thema__label', 'Kleuren');
+    label.setAttribute('for', 'jg-thema');
+    var select = JG.el('select', 'jg-thema__select');
+    select.id = 'jg-thema';
+    api.lijst.forEach(function (thema) {
+      var option = JG.el('option', null, thema.titel);
+      option.value = thema.naam;
+      select.appendChild(option);
+    });
+    select.value = api.huidig();
+    select.addEventListener('change', function () { api.kies(select.value); });
+    item.appendChild(label);
+    item.appendChild(select);
+    list.appendChild(item);
+  }
+
   // Het uitklapmenu op kleine schermen
   // ---------------------------------------------------------------------
+
+  JG.ready(initThema);
 
   JG.ready(function () {
     var button = document.querySelector('.js-menu-button');

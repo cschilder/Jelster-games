@@ -79,13 +79,13 @@
 
 /* Gevonden woorden: elk woord een eigen kleur. */
 .wz-cell.is-found { color: var(--jg-ink); animation: wz-pop 0.35s ease-out; }
-.wz-k0 { --wz-colour: #f2a71b; }
+.wz-k0 { --wz-colour: var(--jg-amber); }
 .wz-k1 { --wz-colour: #86b83a; }
 .wz-k2 { --wz-colour: #6fb7e8; }
 .wz-k3 { --wz-colour: #e88fb4; }
 .wz-k4 { --wz-colour: #ef7d57; }
 .wz-k5 { --wz-colour: #b79cf0; }
-.wz-cell.is-found { background: var(--wz-colour, #f2a71b); }
+.wz-cell.is-found { background: var(--wz-colour, var(--jg-amber)); }
 
 /* De lijn die je nu aanwijst. */
 .wz-cell.is-sel { background: var(--jg-cream); color: var(--jg-ink); }
@@ -172,7 +172,7 @@
 }
 .wz-word__name { min-width: 0; overflow-wrap: break-word; font-weight: 600; color: var(--jg-cream); }
 .wz-word__len { flex: 0 0 auto; font-size: 0.75rem; color: var(--vf-color-text-muted); }
-.wz-word.is-found .wz-word__dot { border-color: var(--wz-colour, #f2a71b); background: var(--wz-colour, #f2a71b); }
+.wz-word.is-found .wz-word__dot { border-color: var(--wz-colour, var(--jg-amber)); background: var(--wz-colour, var(--jg-amber)); }
 .wz-word.is-found .wz-word__name { text-decoration: line-through; color: var(--vf-color-text-muted); font-weight: 400; }
 
 .wz-hint { max-width: none; margin: 0; font-size: 0.85rem; color: var(--vf-color-text-muted); }

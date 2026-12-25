@@ -17,6 +17,8 @@
   --jg-amber: #f2a71b;
   --jg-amber-2: #ffc24d;
   --jg-amber-deep: #b8720a;
+  --jg-amber-3: #ffd27a;      /* lichtste tint: randen, ingedrukte knop */
+  --jg-glow: #3a2c12;         /* de gloed bovenaan de pagina */
   --jg-cream: #f7edd8;
   --jg-ink: #1b1509;
   --jg-hop: #86b83a;
@@ -38,7 +40,7 @@
   --vf-color-focus: var(--jg-amber-2);
   --vf-color-button-positive-default: var(--jg-amber);
   --vf-color-button-positive-hover: var(--jg-amber-2);
-  --vf-color-button-positive-active: #ffd27a;
+  --vf-color-button-positive-active: var(--jg-amber-3);
   --vf-color-button-positive-text: var(--jg-ink);
   --vf-color-accent: var(--jg-amber);
 }
@@ -49,7 +51,7 @@ body.jg-page {
   min-height: 100vh;
   min-height: 100svh;
   background-color: var(--jg-night);
-  background-image: radial-gradient(1200px 500px at 50% -120px, #3a2c12 0%, rgba(58, 44, 18, 0) 70%);
+  background-image: radial-gradient(1200px 500px at 50% -120px, var(--jg-glow) 0%, transparent 70%);
   background-repeat: no-repeat;
 }
 
@@ -210,11 +212,11 @@ button.jg-card:focus:not(:focus-visible) { outline: none; }
 
 .jg-card__back {
   background-color: var(--jg-amber);
-  background-image: url("../img/kaart-achterkant.svg"), linear-gradient(155deg, #ffc24d 0%, #f2a71b 45%, #c97f0c 100%);
+  background-image: url("../img/kaart-achterkant.svg"), linear-gradient(155deg, var(--jg-amber-2) 0%, var(--jg-amber) 45%, var(--jg-amber-deep) 100%);
   background-size: 72% auto, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
-  border: 2px solid #ffd27a;
+  border: 2px solid var(--jg-amber-3);
   box-shadow: inset 0 0 0 3px rgba(27, 21, 9, 0.18), 0 2px 6px rgba(0, 0, 0, 0.45);
 }
 button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9, 0.18), 0 4px 12px rgba(0, 0, 0, 0.55); }
@@ -511,3 +513,60 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 0; font-varian
   .jg-card__inner { transition: none; }
   .jg-card.is-wrong, .jg-card.is-matched .jg-card__front, .jg-card.is-busy .jg-card__back { animation: none; }
 }
+
+/* ------------------------------------------------------------------ */
+/* Kleurenschema's                                                     */
+/* ------------------------------------------------------------------ */
+/* De bezoeker kiest een schema in het menu ("Kleuren"). Elk schema is
+   genoemd naar een blik van Jelster en verandert alleen de accentkleur
+   en de gloed; de donkere achtergrond en de tekst blijven gelijk, zodat
+   alles leesbaar blijft. Het standaardschema (Jelle, amber) staat
+   bovenaan dit bestand. De lijst met namen staat in static/js/thema.js. */
+[data-thema="witwasser"], [data-thema="witwasser"] .is-dark {
+  --jg-amber: #f08a24; --jg-amber-2: #ffab57; --jg-amber-3: #ffc88f;
+  --jg-amber-deep: #b55a08; --jg-glow: #3d2410;
+}
+[data-thema="yellow"], [data-thema="yellow"] .is-dark {
+  --jg-amber: #f0e23a; --jg-amber-2: #fff06b; --jg-amber-3: #fff7a6;
+  --jg-amber-deep: #b0a418; --jg-glow: #38340f;
+}
+[data-thema="wijvenbier"], [data-thema="wijvenbier"] .is-dark {
+  --jg-amber: #f09cc4; --jg-amber-2: #f8b9d7; --jg-amber-3: #fcd6e8;
+  --jg-amber-deep: #b85a8a; --jg-glow: #3b1c2c;
+}
+[data-thema="minimango"], [data-thema="minimango"] .is-dark {
+  --jg-amber: #c4d93a; --jg-amber-2: #d9ea66; --jg-amber-3: #e8f39c;
+  --jg-amber-deep: #879a14; --jg-glow: #2c3410;
+}
+[data-thema="blacksmith"], [data-thema="blacksmith"] .is-dark {
+  --jg-amber: #9fd4ee; --jg-amber-2: #bfe4f7; --jg-amber-3: #dcf1fb;
+  --jg-amber-deep: #4f8eac; --jg-glow: #16303d;
+  --jg-night: #111315; --jg-coal: #1a1d20; --jg-coal-2: #24282c;
+}
+
+/* Het keuzemenu voor de kleuren, in de navigatie. */
+.jg-thema { display: flex; align-items: center; gap: 0.5rem; padding: 0.35rem 1rem; }
+.jg-thema__label { color: var(--jg-cream); font-size: 0.875rem; margin: 0; padding: 0; }
+.jg-thema__select {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  margin: 0;
+  padding-top: 0.25rem;
+  padding-bottom: 0.25rem;
+  min-height: 2.25rem;
+  font-size: 0.875rem;
+}
+@media (min-width: 1036px) {
+  .jg-thema { margin-left: auto; padding-top: 0; padding-bottom: 0; }
+  .jg-nav .p-navigation__nav { flex: 1 1 auto; }
+  .jg-nav .p-navigation__nav > .p-navigation__items { width: 100%; }
+}
+
+/* De plaatjes (logo, tegels) zijn losse bestanden in amber. We draaien hun
+   kleur mee met het schema, zodat alles bij elkaar past. */
+[data-thema="witwasser"] .jg-tile__art, [data-thema="witwasser"] .jg-brand__mark { filter: hue-rotate(-12deg); }
+[data-thema="yellow"] .jg-tile__art, [data-thema="yellow"] .jg-brand__mark { filter: hue-rotate(18deg) brightness(1.12); }
+[data-thema="wijvenbier"] .jg-tile__art, [data-thema="wijvenbier"] .jg-brand__mark { filter: hue-rotate(-72deg) saturate(0.7) brightness(1.2); }
+[data-thema="minimango"] .jg-tile__art, [data-thema="minimango"] .jg-brand__mark { filter: hue-rotate(30deg) brightness(1.05); }
+[data-thema="blacksmith"] .jg-tile__art, [data-thema="blacksmith"] .jg-brand__mark { filter: hue-rotate(162deg) saturate(0.6) brightness(1.25); }

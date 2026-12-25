@@ -21,6 +21,8 @@ Strato-hosting zet. Je hoeft geen programmeur te zijn om hem te volgen.
 Zes mini-spelletjes rond de bieren van brouwerij Jelster, die werken op
 telefoon, tablet en computer. De startpagina toont ze als tegels:
 
+![Overzicht van alle zes spelletjes op een telefoon](img/alle-spellen.png)
+
 <img src="img/overzicht.png" alt="De startpagina met zes tegels: Memory, Bierquiz, Raad het bier, Wat is sterker?, Woordzoeker en Schuifpuzzel" width="640">
 
 ### Memory
@@ -84,6 +86,8 @@ een etiket de puzzel; anders een getekende plaat.
 
 **Bij elk spel**
 
+- Zes **kleurenschema's**, te kiezen in het menu bij *Kleuren*. De keuze
+  wordt op het apparaat onthouden en geldt voor alle spellen.
 - Een ranglijst (de beste tien).
 - Herlaad je de pagina of valt de verbinding weg, dan gaat het spel verder
   waar je was.
@@ -443,6 +447,21 @@ gespeeld.
 | Teksten op een pagina | `site/<spel>/index.html` en `site/index.html`. |
 | Bordformaten van memory, lengte van de ranglijst | `site/_app/config.py`. |
 | Regels van een spel (tijd per vraag, punten, grootte van het veld) | Bovenaan `site/_app/spel_<spel>.py` of `<spel>_game.py`; elk getal heeft een regel uitleg. |
+
+### Kleurenschema's
+
+In het menu staat een keuzelijst *Kleuren* met zes schema's, genoemd naar
+blikken van Jelster: Jelle (amber, de standaard), Witwasser (oranje), Yellow
+Jelster (geel), Wijvenbier (roze), Mini Mango (limoen) en Bionic Blacksmith
+(ijsblauw). Een schema verandert de accentkleur; de donkere achtergrond en de
+tekst blijven gelijk, zodat alles leesbaar blijft.
+
+<img src="img/kleurenschemas.png" alt="Memory in de zes kleurenschema's" width="640">
+
+- De kleuren per schema staan onderaan `site/static/css/jelster.css`, onder
+  "Kleurenschema's". Pas daar de kleurcodes aan.
+- Een schema toevoegen of weghalen: de lijst met namen staat bovenaan
+  `site/static/js/thema.js`; het eerste schema in die lijst is de standaard.
 
 **Het Vanilla framework** staat als kant-en-klaar bestand in
 `site/static/css/vanilla.min.css`. Het is een afgeslankte versie zonder de

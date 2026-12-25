@@ -4,7 +4,7 @@ Zes mini-spelletjes rond de bieren van brouwerij Jelster: **Memory**,
 **Bierquiz**, **Raad het bier**, **Wat is sterker?**, **Woordzoeker** en
 **Schuifpuzzel**.
 
-<img src="docs/img/overzicht.png" alt="De startpagina met zes tegels" width="640">
+![Overzicht van alle zes spelletjes](docs/img/alle-spellen.png)
 
 - **HTML + Python**: gewone pagina's, opmaak met het
   [Vanilla framework](https://vanillaframework.io), een kleine Python-server
