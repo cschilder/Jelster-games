@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 700" font-family="system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif" role="img" aria-labelledby="t d">
+<title id="t">Zo werkt eerlijk spelen: de server kent de kaarten, de browser niet</title>
+<desc id="d">De browser vraagt per tik om een kaart. De server schudt, bewaart de kaarten, telt de beurten en meet de tijd.</desc>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#f2a71b"/></marker><marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#86b83a"/></marker></defs>
+<rect width="960" height="700" fill="#14110d"/>
+<text x="480" y="40" text-anchor="middle" font-size="22" font-weight="700" fill="#f7edd8">Wie weet wat? De server kent de kaarten, de browser niet</text>
+<rect x="50" y="62" width="300" height="58" rx="10" fill="#1e1a15" stroke="#f2a71b" stroke-width="2"/>
+<text x="200" y="87" text-anchor="middle" font-size="18" font-weight="700" fill="#f2a71b">Browser</text>
+<text x="200" y="108" text-anchor="middle" font-size="13" fill="#cfc6b4">telefoon, tablet of computer</text>
+<line x1="200" y1="120" x2="200" y2="614" stroke="#4a4234" stroke-width="2" stroke-dasharray="5 6"/>
+<rect x="610" y="62" width="300" height="58" rx="10" fill="#1e1a15" stroke="#86b83a" stroke-width="2"/>
+<text x="760" y="87" text-anchor="middle" font-size="18" font-weight="700" fill="#86b83a">Server bij Strato</text>
+<text x="760" y="108" text-anchor="middle" font-size="13" fill="#cfc6b4">Python (CGI)</text>
+<line x1="760" y1="120" x2="760" y2="614" stroke="#4a4234" stroke-width="2" stroke-dasharray="5 6"/>
+<circle cx="34" cy="166" r="15" fill="#f2a71b"/><text x="34" y="171" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1509">1</text>
+<line x1="208" y1="166" x2="750" y2="166" stroke="#f2a71b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="480" y="158" text-anchor="middle" font-size="15" font-weight="600" fill="#f7edd8">Nieuw spel, 16 kaarten</text>
+<line x1="752" y1="206" x2="210" y2="206" stroke="#86b83a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="480" y="198" text-anchor="middle" font-size="15" font-weight="600" fill="#dcecc4">Kaartje van het spel + 16 dichte kaarten</text>
+<text x="774" y="180" font-size="12.5" fill="#cfc6b4">schudt de kaarten en</text>
+<text x="774" y="196" font-size="12.5" fill="#cfc6b4">bewaart ze in de map _var</text>
+<circle cx="34" cy="258" r="15" fill="#f2a71b"/><text x="34" y="263" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1509">2</text>
+<line x1="208" y1="258" x2="750" y2="258" stroke="#f2a71b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="480" y="250" text-anchor="middle" font-size="15" font-weight="600" fill="#f7edd8">Draai kaart 7 om</text>
+<line x1="752" y1="298" x2="210" y2="298" stroke="#86b83a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="480" y="290" text-anchor="middle" font-size="15" font-weight="600" fill="#dcecc4">Kaart 7: "Kampvuur in een flesje."</text>
+<text x="774" y="272" font-size="12.5" fill="#cfc6b4">geeft alleen kaart 7 terug</text>
+<text x="774" y="288" font-size="12.5" fill="#cfc6b4">en telt de tik</text>
+<circle cx="34" cy="350" r="15" fill="#f2a71b"/><text x="34" y="355" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1509">3</text>
+<line x1="208" y1="350" x2="750" y2="350" stroke="#f2a71b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="480" y="342" text-anchor="middle" font-size="15" font-weight="600" fill="#f7edd8">Draai kaart 12 om</text>
+<line x1="752" y1="390" x2="210" y2="390" stroke="#86b83a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="480" y="382" text-anchor="middle" font-size="15" font-weight="600" fill="#dcecc4">Kaart 12: "Liefde van het vat" · geen paar · beurt 1</text>
+<text x="774" y="364" font-size="12.5" fill="#cfc6b4">vergelijkt de twee kaarten</text>
+<text x="774" y="380" font-size="12.5" fill="#cfc6b4">en telt de beurt</text>
+<circle cx="34" cy="442" r="15" fill="#f2a71b"/><text x="34" y="447" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1509">4</text>
+<line x1="208" y1="442" x2="750" y2="442" stroke="#f2a71b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="480" y="434" text-anchor="middle" font-size="15" font-weight="600" fill="#f7edd8">Draai de laatste kaart om</text>
+<line x1="752" y1="482" x2="210" y2="482" stroke="#86b83a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="480" y="474" text-anchor="middle" font-size="15" font-weight="600" fill="#dcecc4">Alle paren! 14 beurten in 1:23</text>
+<text x="774" y="456" font-size="12.5" fill="#cfc6b4">stopt de klok</text>
+<text x="774" y="472" font-size="12.5" fill="#cfc6b4">(de tijd van de server telt)</text>
+<circle cx="34" cy="534" r="15" fill="#f2a71b"/><text x="34" y="539" text-anchor="middle" font-size="15" font-weight="700" fill="#1b1509">5</text>
+<line x1="208" y1="534" x2="750" y2="534" stroke="#f2a71b" stroke-width="2.5" marker-end="url(#ah)"/>
+<text x="480" y="526" text-anchor="middle" font-size="15" font-weight="600" fill="#f7edd8">Mijn naam is Jelle</text>
+<line x1="752" y1="574" x2="210" y2="574" stroke="#86b83a" stroke-width="2.5" marker-end="url(#ag)"/>
+<text x="480" y="566" text-anchor="middle" font-size="15" font-weight="600" fill="#dcecc4">Je staat op plaats 3</text>
+<text x="774" y="548" font-size="12.5" fill="#cfc6b4">zet de uitslag van dit spel</text>
+<text x="774" y="564" font-size="12.5" fill="#cfc6b4">op de ranglijst</text>
+<rect x="40" y="624" width="880" height="58" rx="10" fill="#1e1a15" stroke="#4a4234"/>
+<text x="480" y="648" text-anchor="middle" font-size="15" fill="#f7edd8"><tspan font-weight="700" fill="#ffc24d">Daarom valt er niets af te kijken:</tspan> een dichte kaart bestaat in de browser simpelweg niet.</text>
+<text x="480" y="669" text-anchor="middle" font-size="13.5" fill="#cfc6b4">Beurten, tijd en ranglijst worden op de server bijgehouden en zijn vanuit de browser niet aan te passen.</text>
+</svg>

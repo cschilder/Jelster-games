@@ -133,12 +133,16 @@ class Handler(SimpleHTTPRequestHandler):
 
 
 def main():
+    global ROOT
     parser = argparse.ArgumentParser(description="Lokale testserver voor de Jelster-spelletjes")
     parser.add_argument("--port", type=int, default=8000)
     parser.add_argument("--host", default="127.0.0.1",
                         help="gebruik 0.0.0.0 om ook vanaf je telefoon (zelfde wifi) te testen")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--root", default=ROOT,
+                        help="map die als website wordt getoond (standaard: site/)")
     args = parser.parse_args()
+    ROOT = os.path.abspath(args.root)
     server = ThreadingHTTPServer((args.host, args.port), Handler)
     server.quiet = args.quiet
     print("Jelster testserver: http://%s:%d/  (stoppen met Ctrl+C)" % (args.host, args.port))
