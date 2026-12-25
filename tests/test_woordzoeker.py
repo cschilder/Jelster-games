@@ -191,10 +191,9 @@ class RulesTests(unittest.TestCase):
     def test_words_are_spread_over_directions(self):
         # Met de echte bierlijst: nooit een puzzel waarin (bijna) alles
         # naast elkaar of onder elkaar ligt.
-        import config
         real = bieren.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),
                                         "..", "site", "_data", "bieren.json"))
-        for size in ("middel", "groot"):
+        for size in ("klein", "middel", "groot"):
             spec = wz.SIZES[size]
             pool = wz.word_pool(real, spec["n"])
             for seed in range(60):
@@ -202,8 +201,7 @@ class RulesTests(unittest.TestCase):
                 count = {"liggend": 0, "staand": 0, "schuin": 0}
                 for place in state["places"]:
                     count[wz.axis_of((place[2], place[3]))] += 1
-                self.assertLessEqual(max(count.values()), (len(state["places"]) + 1) // 2 + 1, (size, seed, count))
-                self.assertGreaterEqual(count["schuin"], 1, (size, seed, count))
+                self.assertTrue(wz.well_mixed(state["places"], spec["dirs"]), (size, seed, count))
 
     def test_well_mixed(self):
         dirs = wz.ACHT_RICHTINGEN

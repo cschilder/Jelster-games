@@ -76,9 +76,8 @@ MIN_MS_PER_WORD = 1200
 # Woorden die we niet per ongeluk in de opvulling willen zien (kort lijstje).
 BLACKLIST = ("KUT", "LUL", "PIK", "HOER", "SLET", "NEUK", "KANKER", "TYFUS", "TERING",
              "FUCK", "SHIT", "CUNT", "DICK", "COCK", "SEX", "NAZI", "PENIS", "ANUS")
-WORD_TRIES = 3              # zo vaak proberen we het met een andere keuze van woorden
-GRID_TRIES = 60             # zo vaak proberen we dezelfde woorden opnieuw te leggen
-MIX_TRIES = 50              # zoveel van die pogingen eisen we een goede mix van richtingen
+WORD_TRIES = 8              # zo vaak proberen we het met een andere keuze van woorden
+GRID_TRIES = 30             # zo vaak proberen we dezelfde woorden opnieuw te leggen
 FILL_TRIES = 40             # zo vaak mogen we per rooster de opvulling bijwerken
 
 
@@ -292,7 +291,7 @@ def grid_is_fair(grid, words, places):
     return all(len(occurrences(scanned, word)) == 1 for word in words)
 
 
-def make_grid(words, n, dirs, rng):
+def make_grid(words, n, dirs, rng, strict=True):
     """Maak een eerlijk rooster. Geeft ``(regels, plekken)`` of ``None``.
 
     Na het opvullen kijken we wat er per ongeluk staat (een woord voor de
@@ -300,14 +299,15 @@ def make_grid(words, n, dirs, rng):
     net zo lang tot alles klopt. Bestaat zo'n toevalstreffer alleen uit
     letters van gelegde woorden, dan leggen we de woorden opnieuw."""
     alphabet = "".join(words)        # opvullen met letters die ook in de woorden zitten
-    for attempt in range(GRID_TRIES):
+    for _ in range(GRID_TRIES):
         placed = place_words(words, n, dirs, rng)
         if placed is None:
             continue
         base, places = placed
-        # De eerste pogingen eisen we een goede mix van richtingen; lukt dat
-        # met deze woorden steeds niet, dan nemen we wat er wel past.
-        if attempt < MIX_TRIES and not well_mixed(places, dirs):
+        # We eisen een goede mix van richtingen. Lukt dat met deze woorden
+        # niet (te veel namen die alleen over de volle breedte passen), dan
+        # geven we op en kiest new_game andere woorden.
+        if strict and not well_mixed(places, dirs):
             continue
         grid = [[base[r][c] or rng.choice(alphabet) for c in range(n)] for r in range(n)]
         for _ in range(FILL_TRIES):
@@ -336,6 +336,9 @@ def new_game(pool, size, rng, now):
         made = make_grid([w["letters"] for w in words], spec["n"], spec["dirs"], rng)
         if made is not None:
             break
+    if made is None:                     # noodgreep: dan maar zonder mooie mix
+        words = choose_words(pool, size, rng)
+        made = make_grid([w["letters"] for w in words], spec["n"], spec["dirs"], rng, strict=False)
     if made is None:
         return None
     grid, places = made
