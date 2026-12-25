@@ -38,6 +38,7 @@
   var ticker = null;
   var run = 0;           // telt op bij elk nieuw spel; een antwoord van een oud spel negeren we
   var mode = 'alcohol';
+  var hadFocus = null;   // de antwoordknop die de focus had toen het antwoord wegging
   var ui = {};
 
   // ---------------------------------------------------------------------
@@ -165,6 +166,10 @@
     ui.status.textContent = '';
     setButtons('play');
     ui.up.disabled = ui.down.disabled = false;
+    // Een uitgeschakelde knop raakt de focus kwijt. Wie met Tab en Enter
+    // speelt krijgt hem hier terug en hoeft niet opnieuw te zoeken.
+    if (hadFocus && (!document.activeElement || document.activeElement === document.body)) { hadFocus.focus(); }
+    hadFocus = null;
     startTimer(st.ms_left);
   }
 
@@ -174,7 +179,7 @@
 
   function summary(st) {
     var text = 'Je reeks: ' + st.streak + ' goed op rij';
-    if (st.outcome === 'uit') { return 'Alle ' + st.total + ' bieren gehad. ' + text + ' in ' + JG.timeExact(st.ms) + '.'; }
+    if (st.outcome === 'uit') { return 'Alle bieren gehad. ' + text + ' in ' + JG.timeExact(st.ms) + '.'; }
     return text + (st.streak ? ' in ' + JG.timeExact(st.ms) + '.' : '.');
   }
 
@@ -205,7 +210,7 @@
     stopTimer();
     busy = true;
     setButtons('offline');
-    ui.status.textContent = 'Geen verbinding met de server.';
+    ui.status.textContent = 'Dat ging niet goed. Probeer het opnieuw.';
     JG.notice(err.message);
   }
 
@@ -231,6 +236,7 @@
     // Het getal van bier B laten zien, even laten staan, dan pas verder.
     var answered = state.b;
     var mine = run;
+    var shown = JG.now();
     ui.bValue.textContent = showValue(data.value, data.mode);
     ui.cardB.classList.add('is-reveal', data.right ? 'is-right' : 'is-wrong');
     ui.status.textContent = (data.right ? 'Goed! ' : (data.outcome === 'tijd' ? 'Te laat! ' : 'Fout! ')) +
@@ -239,6 +245,9 @@
     window.setTimeout(function () {
       if (mine !== run) { return; }
       busy = false;
+      // De klok van de server liep door terwijl het antwoord in beeld stond;
+      // die tijd gaat er hier af, zodat de balk klopt met de server.
+      if (!data.finished) { data.ms_left = Math.max(0, data.ms_left - (JG.now() - shown)); }
       draw(data);
       if (data.finished) { klaar(data); }
     }, REVEAL_MS);
@@ -250,6 +259,7 @@
     var mine = run;
     busy = true;
     stopTimer();
+    hadFocus = document.activeElement === ui.up ? ui.up : (document.activeElement === ui.down ? ui.down : null);
     ui.up.disabled = ui.down.disabled = true;
     // Het volgnummer maakt dat de server een dubbel verzoek herkent; daarom
     // mag dit verzoek bij haperend internet veilig opnieuw.
@@ -331,6 +341,12 @@
     var key = (event.key || '').toLowerCase();
     var choice = null;
     if (event.ctrlKey || event.altKey || event.metaKey) { return; }
+    // Een ingedrukt gehouden toets mag niet vanzelf ook het volgende bier beantwoorden.
+    if (event.repeat) {
+      // Enter ingedrukt houden op een knop zou anders blijven "klikken".
+      if (key === 'enter' && (event.target === ui.up || event.target === ui.down)) { event.preventDefault(); }
+      return;
+    }
     if (JG.modal.current() || typing(event.target)) { return; }
     if (!state || state.finished || ui.play.classList.contains('u-hide')) { return; }
     if (key === 'arrowup' || key === 'up' || key === 's' || key === 'b') { choice = 'hoger'; }

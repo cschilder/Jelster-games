@@ -31,6 +31,8 @@
 /* ------------------------------------------------------------------ */
 .raad-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
 .raad-play.is-busy { cursor: progress; }
+/* Er is een zet onderweg naar de server: de knoppen zijn even wat fletser. */
+.raad-play.is-busy .raad-big { opacity: 0.55; }
 @media (min-width: 700px) {
   .raad-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
 }
@@ -110,7 +112,8 @@
   font-weight: 600;
 }
 .raad-feedback--wrong { border-left-color: var(--jg-red); }
-.raad-feedback:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+/* De melding krijgt de aandacht van het script (voor schermlezers); een rand is dan niet nodig. */
+.raad-feedback:focus { outline: none; }
 
 .raad-wrong__title { max-width: none; margin: 0 0 0.25rem; padding: 0; font-size: 0.85rem; color: var(--vf-color-text-muted); }
 .raad-wrong { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.7rem; padding: 0; list-style: none; }
@@ -173,6 +176,13 @@ button.raad-beer[aria-pressed="true"] {
   font-weight: 700;
 }
 .raad-guess__btn { width: 100%; overflow-wrap: anywhere; white-space: normal; }
+/* Nog geen bier gekozen: de knop is dan een leesbare aanwijzing, geen fletse gele balk. */
+.raad-guess__btn:disabled, .raad-guess__btn:disabled:hover {
+  opacity: 1;
+  border-color: #4a4234;
+  background: var(--jg-coal-2);
+  color: var(--jg-cream);
+}
 
 /* ------------------------------------------------------------------ */
 /* Uitslag van een ronde                                               */

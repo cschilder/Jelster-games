@@ -98,7 +98,8 @@
              aria-label="Letterrooster. Pijltjestoetsen verplaatsen het vakje, Enter of spatie kiest de eerste en daarna de laatste letter."></div>
       </div>
       <div class="wz-side">
-        <p class="wz-status" id="status" aria-live="polite" aria-atomic="true"></p>
+        <!-- Een div en geen p: na een alinea zet Vanilla extra ruimte boven het kopje. -->
+        <div class="wz-status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
         <h2 class="wz-words__title">Zoek deze bieren</h2>
         <ul class="wz-words" id="words"></ul>
         <p class="wz-hint">Woorden staan in een rechte lijn. <span id="hint-dirs"></span></p>

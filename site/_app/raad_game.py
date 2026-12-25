@@ -81,7 +81,9 @@ def mask_name_words(text, name):
             if word == name_word and (len(word) >= 3 or not word.isalpha()):
                 hit = True
             elif len(name_word) >= 4 and name_word in word:
-                hit = True
+                hit = True              # "kaneel" zit in "kaneelkussens"
+            elif len(word) >= 4 and word in name_word:
+                hit = True              # "black" zit in "Blacksmith"
         if hit:
             parts[i] = MASK
         else:

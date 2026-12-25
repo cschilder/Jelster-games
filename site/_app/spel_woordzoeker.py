@@ -52,14 +52,23 @@ ACHT_RICHTINGEN = (RECHTS, OMLAAG, SCHUIN_OMLAAG, SCHUIN_OMHOOG,
                    (0, -1), (-1, 0), (-1, -1), (1, -1))
 SIZE_ORDER = ("klein", "middel", "groot")
 SIZES = {
-    # n = aantal rijen en kolommen, words = aantal verstopte woorden
-    "klein": {"n": 9, "words": 7, "dirs": (RECHTS, OMLAAG)},
-    "middel": {"n": 11, "words": 10, "dirs": (RECHTS, OMLAAG, SCHUIN_OMLAAG, SCHUIN_OMHOOG)},
-    "groot": {"n": 13, "words": 14, "dirs": ACHT_RICHTINGEN},
+    # n     = aantal rijen en kolommen
+    # words = aantal verstopte woorden
+    # fill  = welk deel van het rooster de woorden samen liefst hooguit
+    #         vullen. Lager = kortere woorden, dus meer plaats voor schuine
+    #         woorden en opvulling, maar minder afwisseling in welke bieren
+    #         meedoen (lange namen vallen dan vaker af).
+    # De biernamen zijn lang (meestal 9 tot 13 letters). Het rooster moet
+    # dus ruim groter zijn dan het langste woord, anders vult elk woord een
+    # hele rij of kolom en valt er niets te zoeken.
+    "klein": {"n": 11, "words": 7, "fill": 0.55, "dirs": (RECHTS, OMLAAG, SCHUIN_OMLAAG, SCHUIN_OMHOOG)},
+    "middel": {"n": 12, "words": 9, "fill": 0.62, "dirs": ACHT_RICHTINGEN},
+    "groot": {"n": 13, "words": 12, "fill": 0.72, "dirs": ACHT_RICHTINGEN},
 }
 MIN_LETTERS = 3             # kortere namen doen niet mee
-# De woorden mogen samen hooguit dit deel van het rooster vullen; anders past
-# het vaak niet meer (woorden mogen elkaar wel kruisen).
+# De woorden mogen samen NOOIT meer dan dit deel van het rooster vullen;
+# anders past het vaak niet meer (woorden mogen elkaar wel kruisen). Lukt dat
+# met de kortste namen nog niet, dan is dat formaat niet te spelen.
 MAX_FILL = 0.85
 # Sneller dan dit gemiddeld per woord kan een mens niet zoeken en aanwijzen;
 # zulke uitslagen komen niet op de ranglijst.
@@ -69,7 +78,7 @@ BLACKLIST = ("KUT", "LUL", "PIK", "HOER", "SLET", "NEUK", "KANKER", "TYFUS", "TE
              "FUCK", "SHIT", "CUNT", "DICK", "COCK", "SEX", "NAZI", "PENIS", "ANUS")
 WORD_TRIES = 3              # zo vaak proberen we het met een andere keuze van woorden
 GRID_TRIES = 30             # zo vaak proberen we dezelfde woorden opnieuw te leggen
-FILL_TRIES = 20             # zo vaak proberen we per rooster een andere opvulling
+FILL_TRIES = 40             # zo vaak mogen we per rooster de opvulling bijwerken
 
 
 # ---------------------------------------------------------------------------
@@ -120,26 +129,29 @@ def can_play(pool, size):
     if len(pool) < spec["words"]:
         return False
     shortest = sorted(len(w["letters"]) for w in pool)[:spec["words"]]
-    return sum(shortest) <= _budget(spec)
-
-
-def _budget(spec):
-    return int(spec["n"] * spec["n"] * MAX_FILL)
+    return sum(shortest) <= int(spec["n"] * spec["n"] * MAX_FILL)
 
 
 def choose_words(pool, size, rng):
-    """Kies willekeurig de woorden voor een spel (samen niet te lang)."""
+    """Kies willekeurig de woorden voor een spel.
+
+    Zijn ze samen te lang (meer dan "fill" van het rooster), dan ruilen we
+    steeds het langste woord voor een willekeurig korter woord, tot het past
+    of er geen korter woord meer is.
+    """
     spec = SIZES[size]
     pool = list(pool)
     rng.shuffle(pool)
     chosen, rest = pool[:spec["words"]], pool[spec["words"]:]
-    # Te veel letters? Ruil steeds het langste woord voor een korter woord.
-    rest.sort(key=lambda w: -len(w["letters"]))
-    while sum(len(w["letters"]) for w in chosen) > _budget(spec) and rest:
+    goal = int(spec["n"] * spec["n"] * spec["fill"])
+    while sum(len(w["letters"]) for w in chosen) > goal:
         longest = max(chosen, key=lambda w: len(w["letters"]))
-        shorter = rest.pop()
-        if len(shorter["letters"]) < len(longest["letters"]):
-            chosen[chosen.index(longest)] = shorter
+        shorter = [w for w in rest if len(w["letters"]) < len(longest["letters"])]
+        if not shorter:
+            break
+        new = rng.choice(shorter)
+        rest.remove(new)
+        chosen[chosen.index(longest)] = new
     return sorted(chosen, key=lambda w: w["name"].casefold())
 
 
@@ -191,14 +203,17 @@ def occurrences(scanned, word):
 
 def place_words(words, n, dirs, rng):
     """Leg de woorden in een leeg rooster (langste eerst). Woorden mogen
-    elkaar kruisen op een gelijke letter. Geeft ``(rooster, plekken)`` of
-    ``None`` als een woord nergens meer past."""
+    elkaar kruisen op een gelijke letter. Om de richtingen eerlijk te
+    verdelen kiezen we steeds de richting die het minst gebruikt is en waarin
+    het woord nog past. Geeft ``(rooster, plekken)`` of ``None`` als een
+    woord nergens meer past."""
     grid = [[None] * n for _ in range(n)]
     places = [None] * len(words)
+    used = dict((direction, 0) for direction in dirs)
     for index in sorted(range(len(words)), key=lambda i: -len(words[i])):
         word = words[index]
         last = len(word) - 1
-        options = []
+        options = {}            # per richting: alle plekken waar het woord past
         for dr, dc in dirs:
             for r in range(n):
                 if not 0 <= r + dr * last < n:
@@ -207,10 +222,13 @@ def place_words(words, n, dirs, rng):
                     if not 0 <= c + dc * last < n:
                         continue
                     if all(grid[r + dr * k][c + dc * k] in (None, word[k]) for k in range(len(word))):
-                        options.append((r, c, dr, dc))
+                        options.setdefault((dr, dc), []).append((r, c))
         if not options:
             return None
-        r, c, dr, dc = rng.choice(options)
+        least = min(used[direction] for direction in options)
+        dr, dc = rng.choice(sorted(d for d in options if used[d] == least))
+        used[(dr, dc)] += 1
+        r, c = rng.choice(options[(dr, dc)])
         for k, letter in enumerate(word):
             grid[r + dr * k][c + dc * k] = letter
         places[index] = [r, c, dr, dc]
@@ -223,34 +241,59 @@ def word_cells(word, place):
     return set((r + dr * k, c + dc * k) for k in range(len(word)))
 
 
-def grid_is_fair(grid, words, places):
-    """Staat elk woord precies een keer in het rooster, en staat er nergens
-    een lelijk woord? (Een lelijk woord dat toevallig IN een biernaam zit
-    kunnen we niet weghalen; dat mag blijven.)"""
+def unwanted(grid, words, places):
+    """Alles wat NIET in het rooster hoort, als lijsten vakjes: een woord van
+    de lijst dat er per ongeluk nog een keer staat, en lelijke woorden. (Een
+    lelijk woord dat toevallig IN een biernaam zit kunnen we niet weghalen;
+    dat mag blijven.)"""
     scanned = scan(grid)
-    for word in words:
-        if len(occurrences(scanned, word)) != 1:
-            return False
     inside = [word_cells(word, place) for word, place in zip(words, places)]
+    wrong = []
+    for word, own in zip(words, inside):
+        wrong.extend(hit for hit in occurrences(scanned, word) if set(hit) != own)
     for bad in BLACKLIST:
-        for hit in occurrences(scanned, bad):
-            if not any(set(hit) <= cells for cells in inside):
-                return False
-    return True
+        wrong.extend(hit for hit in occurrences(scanned, bad)
+                     if not any(set(hit) <= cells for cells in inside))
+    return wrong
+
+
+def grid_is_fair(grid, words, places):
+    """Staat elk woord precies een keer in het rooster (op zijn eigen plek),
+    en staat er nergens een lelijk woord?"""
+    if unwanted(grid, words, places):
+        return False
+    scanned = scan(grid)
+    return all(len(occurrences(scanned, word)) == 1 for word in words)
 
 
 def make_grid(words, n, dirs, rng):
-    """Maak een eerlijk rooster. Geeft ``(regels, plekken)`` of ``None``."""
+    """Maak een eerlijk rooster. Geeft ``(regels, plekken)`` of ``None``.
+
+    Na het opvullen kijken we wat er per ongeluk staat (een woord voor de
+    tweede keer, een lelijk woord) en vervangen we daar een opvul-letter,
+    net zo lang tot alles klopt. Bestaat zo'n toevalstreffer alleen uit
+    letters van gelegde woorden, dan leggen we de woorden opnieuw."""
     alphabet = "".join(words)        # opvullen met letters die ook in de woorden zitten
     for _ in range(GRID_TRIES):
         placed = place_words(words, n, dirs, rng)
         if placed is None:
             continue
         base, places = placed
+        grid = [[base[r][c] or rng.choice(alphabet) for c in range(n)] for r in range(n)]
         for _ in range(FILL_TRIES):
-            grid = [[base[r][c] or rng.choice(alphabet) for c in range(n)] for r in range(n)]
-            if grid_is_fair(grid, words, places):
+            wrong = unwanted(grid, words, places)
+            if not wrong:
                 return ["".join(row) for row in grid], places
+            stuck = False
+            for hit in wrong:
+                free = [cell for cell in hit if base[cell[0]][cell[1]] is None]
+                if not free:
+                    stuck = True        # hier valt niets op te vullen
+                    break
+                r, c = rng.choice(free)
+                grid[r][c] = rng.choice(alphabet)
+            if stuck:
+                break
     return None
 
 

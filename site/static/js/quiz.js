@@ -165,8 +165,10 @@
     if (last.right) {
       text = 'Goed! ' + last.earned + ' punten erbij.';
     } else {
+      // Geen extra punt achter een spreuk die zelf al op een leesteken eindigt.
       text = (last.late || last.choice === null ? 'De tijd is om. ' : 'Helaas. ') +
-        'Het goede antwoord is: ' + last.options[last.correct] + '.';
+        'Het goede antwoord is: ' + last.options[last.correct] +
+        (/[.!?\u2026]$/.test(last.options[last.correct]) ? '' : '.');
     }
     if (last.uitleg) { text += ' ' + last.uitleg; }
     el.feedback.textContent = text;
@@ -201,6 +203,14 @@
   // ---------------------------------------------------------------------
   // Praten met de server
   // ---------------------------------------------------------------------
+
+  /* Een antwoord van de server telt alleen als het nog over HETZELFDE spel
+     gaat. Wie op "Nieuw spel" drukt terwijl er nog een verzoek onderweg is,
+     krijgt anders de uitslag van het oude spel over het nieuwe heen. */
+  function current(fn) {
+    var mine = token;
+    return function (value) { if (token === mine) { fn(value); } };
+  }
 
   /* Er ging iets mis. Wat we doen hangt af van de fout. */
   function fail(err) {
@@ -251,12 +261,12 @@
   /* De stand opnieuw ophalen (na herladen, of als we de draad kwijt zijn). */
   function reload() {
     busy = true;
-    call('state', { game: token }, { retry: 1 }).then(draw, function (err) {
+    call('state', { game: token }, { retry: 1 }).then(current(draw), current(function (err) {
       busy = false;
       if (err.code === 'unknown_game') { forget(); showStart(); return; }
       if (phase === 'start') { show('start'); }
       if (err.code === 'no_api') { JG.noServer(err); } else { JG.notice(err.message); }
-    });
+    }));
   }
 
   function choose(index) {
@@ -272,13 +282,13 @@
     lockOptions(true);
     JG.notice(null);
     // retry: veilig, want de server telt hetzelfde volgnummer maar een keer.
-    call('answer', { game: token, seq: seq, choice: choice }, { retry: 2 }).then(function (data) {
+    call('answer', { game: token, seq: seq, choice: choice }, { retry: 2 }).then(current(function (data) {
       busy = false;
       seq = data.seq;
       setStats(data.nr, data.points);
       if (data.finished) { endData = data; }
       drawFeedback(data, data.finished);
-    }, fail);
+    }), current(fail));
   }
 
   function next() {
@@ -287,7 +297,7 @@
     if (phase !== 'uitslag') { return; }
     busy = true;
     JG.notice(null);
-    call('next', { game: token, seq: seq }, { retry: 2 }).then(draw, fail);
+    call('next', { game: token, seq: seq }, { retry: 2 }).then(current(draw), current(fail));
   }
 
   // ---------------------------------------------------------------------

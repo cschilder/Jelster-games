@@ -42,6 +42,8 @@ MIN_BEERS = 4
 # Gemiddeld sneller dan dit per antwoord kan een mens niet lezen en kiezen.
 MIN_MS_PER_ANSWER = 500
 MAX_SEQ = 10000
+# Zo vaak schudden we opnieuw als niet alle bieren aan bod zouden komen.
+SHUFFLE_TRIES = 30
 
 CHOICES = ("hoger", "lager")
 
@@ -74,10 +76,46 @@ def take_other(rest, value):
     return None
 
 
+def chain_length(order):
+    """Hoeveel bieren komen er aan bod als de speler alles goed heeft?
+
+    Door de regel "nooit twee dezelfde waarden tegenover elkaar" kunnen er
+    aan het eind bieren overblijven die nergens meer bij passen.
+    """
+    rest = list(order)
+    a = rest.pop(0)
+    count = 1
+    while True:
+        b = take_other(rest, a["waarde"])
+        if b is None:
+            return count
+        count += 1
+        a = b
+
+
+def shuffled(cards, rng):
+    """Schud de bieren zo dat ze (als het kan) allemaal aan bod komen.
+
+    Anders zou de langste reeks die je kunt halen van het schudden afhangen
+    en is de ranglijst niet eerlijk. Lukt het na een paar keer schudden niet
+    (bijna alle bieren hebben dezelfde waarde), dan nemen we de beste poging.
+    """
+    best = None
+    best_count = 0
+    for _ in range(SHUFFLE_TRIES):
+        order = list(cards)
+        rng.shuffle(order)
+        count = chain_length(order)
+        if count > best_count:
+            best, best_count = order, count
+        if count == len(order):
+            break
+    return best
+
+
 def new_state(cards, mode, rng, now):
     """Schud de bieren en leg de eerste twee klaar."""
-    rest = list(cards)
-    rng.shuffle(rest)
+    rest = shuffled(cards, rng)
     a = rest.pop(0)
     b = take_other(rest, a["waarde"])
     return {

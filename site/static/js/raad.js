@@ -23,6 +23,8 @@
   var token = null;      // het kaartje van het lopende spel
   var state = null;      // de stand zoals de server hem stuurde
   var busy = false;      // er is een verzoek onderweg: even geen tweede zet
+  var lastAnswer = 0;    // wanneer het laatste antwoord van de server binnenkwam
+  var DOUBLE_TAP_MS = 400;   // een tweede tik binnen deze tijd is een dubbeltik
   var selected = null;   // het bier dat de speler heeft aangetikt
   var drawnHints = '';   // van welk spel en welke ronde de hints op het scherm staan
   var clock = null;
@@ -230,12 +232,17 @@
      server een dubbel verzoek herkent; daarom mag "retry" hier. */
   function send(action, extra, after) {
     if (busy || !state) { return; }
+    // Een dubbeltik mag niet per ongeluk twee hints kopen of een uitslag
+    // wegklikken: vlak na een antwoord van de server doen we even niets.
+    // (Raden mag wel meteen: daarvoor moet je eerst opnieuw een bier kiezen.)
+    if (action !== 'guess' && JG.now() - lastAnswer < DOUBLE_TAP_MS) { return; }
     var body = { game: token, seq: state.seq };
     if (extra) { body.beer = extra.beer; }
     busy = true;
     ui.play.classList.add('is-busy');
     call(action, body, { retry: 2 }).then(function (data) {
       busy = false;
+      lastAnswer = JG.now();
       ui.play.classList.remove('is-busy');
       JG.notice(null);
       state = data;

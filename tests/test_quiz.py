@@ -174,6 +174,71 @@ class QuestionTests(unittest.TestCase):
         loud = [beer("Naam%d" % i, spreuk="Naam%d is lekker" % i) for i in range(12)]
         self.assertEqual(len(qg.make_pools(loud)["spreuk"]), 12)
 
+    def test_styles_that_mean_the_same_are_not_offered_together(self):
+        # "Weizen" is Duits voor tarwebier, en een "Mango milkshake double IPA"
+        # is ook een "Milkshake IPA": naast elkaar zijn dat twee goede antwoorden.
+        self.assertTrue(qg._overlap("Weizen", "Tarwebier"))
+        self.assertTrue(qg._overlap("Witbier", "Tarwebier"))
+        self.assertTrue(qg._overlap("Milkshake IPA", "Mango milkshake double IPA"))
+        self.assertTrue(qg._overlap("IPA", "Hazy IPA"))
+        self.assertFalse(qg._overlap("Stout", "Porter"))
+        self.assertFalse(qg._overlap("India Black Lager", "Hoppy black lager"))
+        styles = ["Weizen", "Tarwebier", "Witbier", "Milkshake IPA", "Mango milkshake double IPA",
+                  "Stout", "Blond", "Tripel", "Porter", "Saison", "Bock", "Pils"]
+        beers = [beer("Proef %d" % i, stijl=style) for i, style in enumerate(styles)]
+        rng = random.Random(11)
+        for _ in range(300):
+            for q in qg.make_questions(beers, rng):
+                options = q["options"]
+                for i in range(4):
+                    for j in range(i + 1, 4):
+                        self.assertFalse(qg._overlap(options[i], options[j]), q)
+
+    def test_alcohol_question_has_no_odd_one_out(self):
+        # "6,66%" tussen "6,5%" en "7%" valt op: zo'n bier krijgt geen
+        # alcoholvraag en is ook geen fout antwoord.
+        beers = [beer("Glas %d" % i, alcohol=4.0 + i * 0.5) for i in range(12)]
+        beers.append(beer("Duivels", alcohol=6.66))
+        self.assertNotIn("Duivels", [b["naam"] for b in qg.make_pools(beers)["procent"]])
+        rng = random.Random(12)
+        for _ in range(300):
+            for q in qg.make_questions(beers, rng):
+                if q["kind"] == qg.ALCOHOL:
+                    self.assertNotIn("Duivels", q["text"])
+                    for option in q["options"]:
+                        self.assertLessEqual(len(option.partition(",")[2]), 2, q)    # "5%" of "6,5%"
+
+    def test_look_alike_words_give_away(self):
+        self.assertTrue(qg.gives_away("Elbow Sneezer", "Never sneeze into the arm that holds your beer"))
+        self.assertTrue(qg.gives_away("Totally Bananas", "ZO CANDY WEL WEER MET DIE BANAANTJES!"))
+        self.assertTrue(qg.gives_away("Schuimblok Kveikbock", "Klassieke Bock maar dan totaaaal anders"))
+        self.assertFalse(qg.gives_away("Stay Brutal", "Fire * Darkness * Chocolate * in a METAL can."))
+        self.assertFalse(qg.gives_away("Nacht burgemeester", "Voor al je avonturen in de avonduren."))
+
+    def test_real_data_many_games(self):
+        """Veel spellen met de echte bieren: geen vraag met twee goede antwoorden."""
+        beers = bieren.load(config.DATA_FILE)
+        if not qg.playable(beers):
+            self.skipTest("geen (bruikbaar) echt bierbestand")
+        by_name = dict((b["naam"], b) for b in beers)
+        rng = random.Random(13)
+        for _ in range(300):
+            for q in qg.make_questions(beers, rng):
+                options = q["options"]
+                self.assertEqual(len(set(o.casefold() for o in options)), 4, q)
+                if q["kind"] == qg.STYLE:
+                    right = options[q["answer"]]
+                    for option in options:
+                        self.assertTrue(option == right or not qg._overlap(option, right), q)
+                elif q["kind"] == qg.ALCOHOL:
+                    self.assertTrue(all(len(o.partition(",")[2]) <= 2 for o in options), q)
+                elif q["kind"] in (qg.STRONGEST, qg.LIGHTEST, qg.BITTEREST):
+                    field = "ibu" if q["kind"] == qg.BITTEREST else "alcohol"
+                    values = [by_name[o][field] for o in options]
+                    self.assertEqual(len(set(values)), 4, q)
+                    best = min(values) if q["kind"] == qg.LIGHTEST else max(values)
+                    self.assertEqual(values[q["answer"]], best, q)
+
     def test_too_few_beers(self):
         for beers in ([], BEERS[:1], [beer("Kaal %d" % i) for i in range(30)],
                       [beer("A", "Een spreuk", "Blond", 5.0, 20), beer("B", "Twee", "Stout", 8.0, 40)]):
@@ -509,6 +574,29 @@ class QuizTests(Base):
         self.assertEqual(self.ok("scores", query="bord=quiz-10")["scores"], [])
         # Net wel menselijk: gemiddeld 0,6 seconde.
         token, result = self.play(0.6)
+        self.assertTrue(result["can_save"])
+
+    def test_instant_answers_with_one_long_wait_are_not_eligible(self):
+        # Negen goede antwoorden binnen een milliseconde en dan zes seconden
+        # wachten: het gemiddelde klopt, maar geen mens leest zo snel.
+        game, token = self.new()
+        for seq in range(10):
+            if seq:
+                self.ok("next", {"game": token, "seq": seq})
+            self.now += 0.001 if seq < 9 else 6.0
+            result = self.ok("answer", {"game": token, "seq": seq, "choice": self.right(token)})
+        self.assertEqual(result["good"], 10)
+        self.assertGreaterEqual(result["ms"], qg.MIN_AVG_MS * qg.TOTAL)
+        self.assertFalse(result["can_save"])
+        status, saved = self.call("score", {"game": token, "name": "Robot"})
+        self.assertEqual((status, saved["error"]), (422, "implausible"))
+        # Twee keer razendsnel goed gokken mag wel.
+        game, token = self.new()
+        for seq in range(10):
+            if seq:
+                self.ok("next", {"game": token, "seq": seq})
+            self.now += 0.1 if seq < 2 else 2.0
+            result = self.ok("answer", {"game": token, "seq": seq, "choice": self.right(token)})
         self.assertTrue(result["can_save"])
 
     # -- te weinig bieren ---------------------------------------------------

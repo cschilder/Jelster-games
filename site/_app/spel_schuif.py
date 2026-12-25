@@ -35,7 +35,10 @@ Eerlijk is eerlijk
 Bij dit spel ligt alles open op tafel: de browser kent de hele stand. Een
 programma kan dus een oplossing uitrekenen. Wat de server WEL garandeert: de
 getelde zetten zijn echt gedaan, in de goede volgorde, vanaf de stand die de
-server zelf schudde, en de tijd is door de server gemeten.
+server zelf schudde, en de tijd is door de server gemeten. De server deelt
+ook geen puzzels uit die bijna af zijn (``MIN_DISTANCE``). Geluk met het
+schudden blijft er wel: de ene puzzel is in minder zetten op te lossen dan
+de andere.
 """
 import bieren
 import config
@@ -55,6 +58,11 @@ MAX_MOVES = 20000              # daarna is het genoeg geweest
 # Sneller dan dit gemiddeld per zet kan een mens niet schuiven; zulke
 # uitslagen komen niet op de ranglijst.
 MIN_MS_PER_MOVE = 120
+# Een geschudde puzzel kost minstens zoveel zetten (per formaat). Zonder deze
+# ondergrens kan iemand net zo lang "nieuw spel" vragen tot er een puzzel komt
+# die bijna af is, en zo met een paar zetten bovenaan de ranglijst komen.
+# (Ongeveer een op de vier, vijftien en vijftig schudbeurten valt hierdoor af.)
+MIN_DISTANCE = {3: 12, 4: 30, 5: 60}
 
 
 def valid_board(key):
@@ -109,7 +117,7 @@ def action_new(ctx):
     beer = ctx.rng.choice(labels) if labels else None
     state = {
         "size": int(size),
-        "cells": sg.shuffled_cells(int(size), ctx.rng),
+        "cells": sg.shuffled_cells(int(size), ctx.rng, MIN_DISTANCE[int(size)]),
         "moves": 0,
         "started": None,             # tijdstip van de eerste zet
         "img": beer["afbeelding"] if beer else "",     # "" = de ingebouwde plaat

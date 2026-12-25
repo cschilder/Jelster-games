@@ -41,8 +41,28 @@ def is_solvable(cells, size):
     return (inversions + row_from_bottom) % 2 == 1
 
 
-def shuffled_cells(size, rng):
-    """Een geschudde stand die zeker oplosbaar is en niet al opgelost."""
+def distance(cells, size):
+    """Hoe ver liggen de tegels samen van hun plek? (in vakjes geteld)
+
+    Elke zet schuift een tegel een vakje op, dus een puzzel met afstand 12
+    kost minstens 12 zetten. Zo weten we zeker dat een puzzel niet "bijna
+    af" begint.
+    """
+    total = 0
+    for index, tile in enumerate(cells):
+        if tile:
+            home = tile - 1
+            total += abs(home // size - index // size) + abs(home % size - index % size)
+    return total
+
+
+def shuffled_cells(size, rng, min_distance=0):
+    """Een geschudde stand die zeker oplosbaar is en niet al opgelost.
+
+    Met ``min_distance`` worden te makkelijke standen overgeslagen (zie
+    ``distance``). Die waarde moet ruim onder het gemiddelde blijven, anders
+    duurt het zoeken lang.
+    """
     while True:
         cells = solved_cells(size)
         rng.shuffle(cells)
@@ -51,7 +71,7 @@ def shuffled_cells(size, rng):
             # stand oplosbaar.
             a, b = [i for i in range(len(cells)) if cells[i]][:2]
             cells[a], cells[b] = cells[b], cells[a]
-        if not is_solved(cells):
+        if not is_solved(cells) and distance(cells, size) >= min_distance:
             return cells
 
 

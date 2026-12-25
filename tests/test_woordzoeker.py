@@ -124,8 +124,8 @@ class RulesTests(unittest.TestCase):
                         self.assertTrue(any(set(hit) <= cells for cells in inside), (bad, state["grid"]))
 
     def test_small_sizes_use_only_their_directions(self):
-        self.assertEqual(set(wz.SIZES["klein"]["dirs"]), set([(0, 1), (1, 0)]))
-        self.assertEqual(set(wz.SIZES["middel"]["dirs"]), set([(0, 1), (1, 0), (1, 1), (-1, 1)]))
+        self.assertEqual(set(wz.SIZES["klein"]["dirs"]), set([(0, 1), (1, 0), (1, 1), (-1, 1)]))
+        self.assertEqual(len(set(wz.SIZES["middel"]["dirs"])), 8)
         self.assertEqual(len(set(wz.SIZES["groot"]["dirs"])), 8)
 
     def test_fair_grid_check(self):
@@ -154,9 +154,9 @@ class RulesTests(unittest.TestCase):
         self.assertTrue(wz.can_play(pool, "groot"))
         for seed in range(20):
             chosen = wz.choose_words(pool, "groot", random.Random(seed))
-            self.assertEqual(len(chosen), 14)
-            self.assertEqual(len(set(w["letters"] for w in chosen)), 14)
-            self.assertLessEqual(sum(len(w["letters"]) for w in chosen), int(169 * wz.MAX_FILL))
+            self.assertEqual(len(chosen), 12)
+            self.assertEqual(len(set(w["letters"] for w in chosen)), 12)
+            self.assertLessEqual(sum(len(w["letters"]) for w in chosen), int(169 * wz.SIZES["groot"]["fill"]))
 
 
 class ApiTests(Base):
@@ -211,10 +211,10 @@ class ApiTests(Base):
         info = self.ok("info")
         self.assertTrue(info["playable"])
         self.assertEqual([(s["key"], s["n"], s["words"], s["available"]) for s in info["sizes"]],
-                         [("klein", 9, 7, True), ("middel", 11, 10, True), ("groot", 13, 14, True)])
+                         [("klein", 11, 7, True), ("middel", 12, 9, True), ("groot", 13, 12, True)])
 
     def test_new_game_leaks_nothing(self):
-        for size, n, count in (("klein", 9, 7), ("middel", 11, 10), ("groot", 13, 14)):
+        for size, n, count in (("klein", 11, 7), ("middel", 12, 9), ("groot", 13, 12)):
             game = self.new(size)
             self.assertEqual((game["n"], len(game["grid"]), len(game["words"])), (n, n, count))
             self.assertEqual((game["found"], game["seq"], game["misses"], game["finished"]), ([], 0, 0, False))
@@ -327,7 +327,7 @@ class ApiTests(Base):
         token = game["game"]
         good = {"game": token, "seq": 0, "from": [0, 0], "to": [0, 3]}
         junk = [None, "x", "", 1.5, True, False, -1, 10 ** 30, -10 ** 30, [], [1], [1, 2, 3], [[1, 2]], [[0], [1]],
-                [None, None], ["0", "1"], [0.0, 1.0], [True, False], [-1, 0], [0, 9], [0, 99], [10 ** 30, 0],
+                [None, None], ["0", "1"], [0.0, 1.0], [True, False], [-1, 0], [0, 11], [0, 99], [10 ** 30, 0],
                 {}, {"0": 0, "1": 1}, [[[[[1]]]]], "0,0"]
         for field in ("seq", "from", "to"):
             for value in junk:
@@ -475,11 +475,7 @@ class TooFewBeersTests(Base):
         for size in ("klein", "middel", "groot"):
             status, result = self.call("new", {"size": size})
             self.assertEqual((status, result["error"]), (400, "no_words"))
-        self.assertFalse([n for n in self.game_files()] if self.has_var() else [])
-
-    def has_var(self):
-        import os
-        return os.path.isdir(self.var_dir) and any(n.startswith("s-") for n in os.listdir(self.var_dir))
+        self.assertEqual(self.game_files(), [])          # er is geen spel aangemaakt
 
     def test_only_one_word(self):
         self.assertEqual(len(wz.word_pool(bieren.from_raw(FIXTURE), 13)), 1)

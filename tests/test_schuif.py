@@ -117,6 +117,23 @@ class RulesTests(unittest.TestCase):
                 self.assertTrue(sg.is_solvable(cells, size))
                 self.assertFalse(sg.is_solved(cells))
 
+    def test_distance_is_a_lower_bound_on_moves(self):
+        self.assertEqual(sg.distance(sg.solved_cells(4), 4), 0)
+        self.assertEqual(sg.distance([1, 2, 3, 4, 5, 6, 7, 0, 8], 3), 1)
+        self.assertEqual(sg.distance([8, 2, 3, 4, 5, 6, 7, 0, 1], 3), 7)    # 8: 3 vakjes, 1: 4 vakjes
+        rng = random.Random(21)
+        for _ in range(20):                                  # nooit minder zetten dan de afstand
+            cells = sg.shuffled_cells(3, rng)
+            self.assertGreaterEqual(len(solve(cells, 3)), sg.distance(cells, 3))
+
+    def test_shuffle_with_minimum_distance(self):
+        rng = random.Random(4)
+        for size, least in ((3, 12), (4, 30), (5, 60)):
+            for _ in range(300):
+                cells = sg.shuffled_cells(size, rng, least)
+                self.assertGreaterEqual(sg.distance(cells, size), least)
+                self.assertTrue(sg.is_solvable(cells, size))
+
     def test_shuffled_3x3_can_really_be_solved(self):
         rng = random.Random(11)
         for _ in range(5):
@@ -169,6 +186,15 @@ class SchuifTests(Base):
             self.assertEqual((game["moves"], game["ms"], game["running"], game["finished"]),
                              (0, 0, False, False))
             self.assertEqual(game["img"], "")
+
+    def test_new_game_is_never_almost_solved(self):
+        # Steeds opnieuw "nieuw spel" vragen mag geen puzzel opleveren die
+        # bijna af is (en dus met een paar zetten bovenaan de ranglijst komt).
+        for size in ("3", "4", "5"):
+            least = spel_schuif.MIN_DISTANCE[int(size)]
+            for i in range(150):
+                game = self.ok("new", {"size": size}, address="10.1.%d.%d" % (i // 100, i % 100))
+                self.assertGreaterEqual(sg.distance(game["cells"], int(size)), least)
 
     def test_new_bad_size_is_400(self):
         for size in (None, 3, 4.0, "6", "2", "", "33", True, [3], {"a": 1}, "3 ", 10 ** 30):

@@ -152,6 +152,7 @@
 }
 .qz-feedback {
   flex: 1 1 16rem;
+  min-width: 0;             /* anders duwt een heel lang woord de pagina breder */
   margin: 0;
   padding: 0;
   max-width: none;

@@ -27,8 +27,8 @@
 
   var SIZE_LABEL = { klein: 'Klein', middel: 'Middel', groot: 'Groot' };
   var SIZE_HINT = {
-    klein: 'Lees van links naar rechts of van boven naar beneden.',
-    middel: 'Lees van links naar rechts, van boven naar beneden of schuin.',
+    klein: 'Lees van links naar rechts, van boven naar beneden of schuin.',
+    middel: 'Alle kanten op: ook schuin en achterstevoren.',
     groot: 'Alle kanten op: ook schuin en achterstevoren.'
   };
   var COLUMNS = [

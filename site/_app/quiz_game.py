@@ -24,6 +24,8 @@ GRACE_MS = 1000         # speling voor de reistijd over het internet
 POINTS_RIGHT = 100      # punten voor een goed antwoord
 POINTS_SPEED = 50       # extra voor snelheid (loopt af naar 0 aan het eind van de tijd)
 MIN_AVG_MS = 600        # sneller dan dit gemiddeld per vraag kan een mens niet lezen
+MIN_ANSWER_MS = 400     # een goed antwoord binnen deze tijd is "verdacht snel" ...
+MAX_QUICK = 2           # ... en meer dan zoveel daarvan haalt geen mens
 MAX_COMPARE = 2         # hoogstens zo vaak "welk is het sterkst" e.d. per spel
 
 # De soorten vragen.
@@ -35,6 +37,15 @@ STRONGEST = "sterkst"   # Welk van deze vier is het sterkst?
 LIGHTEST = "lichtst"    # Welk van deze vier is het lichtst?
 BITTEREST = "bitterst"  # Welk van deze vier is het bitterst?
 KINDS = (SLOGAN, BEER, STYLE, ALCOHOL, STRONGEST, LIGHTEST, BITTEREST)
+
+# Stijlen die (bijna) hetzelfde betekenen. Twee uit hetzelfde groepje komen
+# nooit samen in een vraag, want dan zijn er eigenlijk twee goede antwoorden.
+# Kleine letters; vul gerust aan als er nieuwe bieren bijkomen.
+SAME_STYLE = (
+    ("weizen", "tarwebier", "witbier", "weissbier", "hefeweizen"),
+    ("ipa", "india pale ale"),
+    ("neipa", "new england ipa", "hazy ipa"),
+)
 
 # Fasen van een spel.
 PHASE_QUESTION = "vraag"    # er staat een vraag open, de klok loopt
@@ -68,20 +79,43 @@ def _words(text, shortest):
     return [w for w in cleaned.split() if len(w) >= shortest]
 
 
+def _alike(a, b):
+    """Lijken twee woorden op elkaar? ("bananas" en "banaantjes", "bock" en "kveikbock")"""
+    return a[:4] == b[:4] or a in b or b in a
+
+
 def gives_away(name, text, shortest=4):
-    """Staat er een woord uit ``name`` in ``text``? Dan verklapt de een de ander.
+    """Lijkt een woord uit ``name`` op een woord uit ``text``? Dan verklapt de
+    een de ander.
 
     Voorbeeld: de spreuk "Tonkasaurus, uitgestorven lekker!" verklapt het bier
-    Tonkasaurus. Zulke bieren slaan we over als het kan.
+    Tonkasaurus, en "Never sneeze into ..." het bier Elbow Sneezer. Zulke
+    bieren slaan we over als het kan.
     """
     low = text.casefold()
-    return any(word in low for word in _words(name, shortest))
+    words = _words(text, 4)
+    for word in _words(name, shortest):
+        if word in low or (len(word) >= 4 and any(_alike(word, other) for other in words)):
+            return True
+    return False
+
+
+def _same_group(a, b):
+    return any(a in group and b in group for group in SAME_STYLE)
 
 
 def _overlap(a, b):
-    """Lijken twee stijlen te veel op elkaar? ("IPA" zit in "Hazy IPA")"""
+    """Lijken twee stijlen te veel op elkaar?
+
+    Ja als de een in de ander zit ("IPA" in "Hazy IPA"), als alle woorden van
+    de een in de ander staan ("Milkshake IPA" en "Mango milkshake double
+    IPA") of als ze hetzelfde betekenen (zie SAME_STYLE).
+    """
     a, b = a.casefold(), b.casefold()
-    return a in b or b in a
+    if a in b or b in a or _same_group(a, b):
+        return True
+    words_a, words_b = set(_words(a, 1)), set(_words(b, 1))
+    return words_a <= words_b or words_b <= words_a
 
 
 def _prefer(best, everything):
@@ -133,8 +167,16 @@ def make_pools(beers):
         "stijl": styled,
         "stijlen": styles,
         "alcohol": [b for b in beers if b["alcohol"] is not None],
+        # Voor "hoeveel alcohol": alleen percentages met hoogstens een cijfer
+        # achter de komma. "6,66%" tussen "6,5%" en "7%" valt te veel op.
+        "procent": [b for b in beers if b["alcohol"] is not None and _one_decimal(b["alcohol"])],
         "ibu": [b for b in beers if b["ibu"] is not None],
     }
+
+
+def _one_decimal(value):
+    """6.7 -> True, 6.66 -> False"""
+    return abs(value * 10 - round(value * 10)) < 0.001
 
 
 def _compare_room(items, field):
@@ -150,7 +192,7 @@ def capacity(pools):
         SLOGAN: (slogans + 1) // 2,      # een bier komt maar in een van de twee
         BEER: slogans // 2,              # spreukvragen voor, anders verklapt de ene de andere
         STYLE: len(pools["stijl"]),
-        ALCOHOL: len(pools["alcohol"]),
+        ALCOHOL: len(pools["procent"]),
         STRONGEST: _compare_room(pools["alcohol"], "alcohol"),
         LIGHTEST: _compare_room(pools["alcohol"], "alcohol"),
         BITTEREST: _compare_room(pools["ibu"], "ibu"),
@@ -253,10 +295,10 @@ def alcohol_options(right, values, rng):
 
 
 def _alcohol_question(pools, memo, rng):
-    pool = [b for b in pools["alcohol"] if b["naam"] not in memo["alcohol"]]
+    pool = [b for b in pools["procent"] if b["naam"] not in memo["alcohol"]]
     beer = _pick(pool, memo["onderwerp"], rng)
     memo["alcohol"].add(beer["naam"])
-    values = [b["alcohol"] for b in pools["alcohol"]]
+    values = [b["alcohol"] for b in pools["procent"]]
     options = alcohol_options(beer["alcohol"], values, rng)
     return beer, _question(ALCOHOL, "Hoeveel alcohol zit er in %s?" % beer["naam"],
                            options, options[0], rng)
@@ -344,8 +386,13 @@ def good_count(state):
 
 
 def is_plausible(state):
-    """Heeft een mens dit kunnen doen? (gemiddeld niet sneller dan 0,6 s per vraag)"""
-    return state["ms"] >= MIN_AVG_MS * TOTAL
+    """Heeft een mens dit kunnen doen?
+
+    Nee als het gemiddeld sneller ging dan 0,6 s per vraag, of als er meer
+    dan een paar goede antwoorden zijn gegeven voordat je de vraag kunt lezen.
+    """
+    quick = sum(1 for a in state["answers"] if a["ok"] and a["ms"] < MIN_ANSWER_MS)
+    return state["ms"] >= MIN_AVG_MS * TOTAL and quick <= MAX_QUICK
 
 
 def feedback(state, number):

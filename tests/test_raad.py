@@ -62,6 +62,27 @@ class HintTests(unittest.TestCase):
         self.assertEqual(rg.mask_name_words("MET DIE KANEELKUSSENS!", "Kaneel Stout"), "MET DIE %s!" % rg.MASK)
         self.assertEqual(rg.mask_name_words("Porter", "Peaty Porter"), "")
 
+    def test_stukje_van_een_naamwoord_wordt_ook_weggelaten(self):
+        # "Black" is een stuk van "Blacksmith" en "sneeze" van "Sneezer":
+        # zulke woorden verklappen de naam en horen dus niet in een hint.
+        self.assertEqual(rg.mask_name_words("Black IPA", "Bionic Blacksmith"), "%s IPA" % rg.MASK)
+        self.assertEqual(rg.mask_name_words("Never sneeze into the arm", "Elbow Sneezer"),
+                         "Never %s into the arm" % rg.MASK)
+        # korte woordjes ("de", "en", "ale") blijven gewoon staan
+        self.assertEqual(rg.mask_name_words("Pale ale en de rest", "Salende Dealer"), "Pale ale en de rest")
+
+    def test_echte_bierlijst_geen_hintwoord_zit_in_de_naam(self):
+        import config
+        import re
+        for beer in bieren.load(config.DATA_FILE):
+            name = beer["naam"].casefold()
+            for hint in rg.make_hints(beer):
+                if hint["kind"] in ("naam", "letter", "patroon"):
+                    continue
+                for word in re.findall(r"\w+", hint["text"].casefold()):
+                    if len(word) >= 4:
+                        self.assertNotIn(word, name, "%s: %s" % (beer["naam"], hint["text"]))
+
     def test_echte_bierlijst_levert_voor_elk_bier_nette_hints(self):
         import config
         for beer in bieren.load(config.DATA_FILE):

@@ -61,6 +61,32 @@ class RulesTests(unittest.TestCase):
             self.assertEqual(len(seen), len(set(seen)))
             self.assertEqual(state["streak"], len(seen) - 1)
 
+    def test_every_beer_gets_its_turn(self):
+        # Wie alles goed heeft moet altijd even ver kunnen komen, anders hangt
+        # de top van de ranglijst af van geluk bij het schudden.
+        cards = [card("Bier %d" % i, [4.0, 5.0, 6.0][i % 3]) for i in range(12)]
+        for seed in range(300):
+            state = st.new_state(cards, "alcohol", random.Random(seed), 100.0)
+            while state["finished"] is None:
+                a, b = state["a"], state["b"]
+                st.apply_answer(state, "hoger" if b["waarde"] > a["waarde"] else "lager", 101.0)
+            self.assertEqual(state["streak"], len(cards) - 1, seed)
+            self.assertEqual(state["rest"], [])
+
+    def test_mostly_the_same_value_still_ends(self):
+        # Kan niet elk bier aan bod komen, dan toch een spel dat netjes eindigt.
+        cards = [card("Bier %d" % i, 5.0) for i in range(9)] + [card("Anders", 8.0)]
+        for seed in range(50):
+            state = st.new_state(cards, "alcohol", random.Random(seed), 100.0)
+            self.assertNotEqual(state["a"]["waarde"], state["b"]["waarde"])
+            steps = 0
+            while state["finished"] is None:
+                a, b = state["a"], state["b"]
+                self.assertNotEqual(a["waarde"], b["waarde"])
+                st.apply_answer(state, "hoger" if b["waarde"] > a["waarde"] else "lager", 101.0)
+                steps += 1
+            self.assertEqual((state["outcome"], steps), ("uit", 2))
+
     def test_wrong_answer_ends_the_game(self):
         state = st.new_state(self.cards(), "alcohol", random.Random(1), 100.0)
         state["finished"] = None
@@ -300,6 +326,27 @@ class SterkerTests(Base):
         status, result = self.call("state", {"game": other["game"]})
         self.assertEqual((status, result["error"]), (404, "unknown_game"))
 
+    def test_token_of_another_game_is_refused_everywhere(self):
+        other = self.ok("new", {}, spel="quiz")["game"]
+        for action in ("answer", "state", "score"):
+            status, result = self.call(action, {"game": other, "seq": 0, "choice": "hoger", "name": "Jan"})
+            self.assertEqual((status, result["error"]), (404, "unknown_game"), action)
+
+    def test_409_and_old_resend_reveal_nothing_new(self):
+        token = self.ok("new", {})["game"]
+        self.now += 2
+        first = self.ok("answer", {"game": token, "seq": 0, "choice": self.good(token)})
+        for seq in (0, 2, 5):
+            for choice in ("hoger", "lager", None):
+                status, result = self.call("answer", {"game": token, "seq": seq, "choice": choice})
+                if status == 200:       # het herhaalde eerste antwoord
+                    self.assertEqual((seq, result["value"]), (0, first["value"]))
+                    self.assert_no_secret(token, result)
+                else:
+                    self.assertEqual(status, 409)
+                    self.assert_no_secret(token, result["state"])
+        self.assertEqual(self.secret_state(token)["seq"], 1)
+
     # -- een heel spel en de ranglijst ---------------------------------------
 
     def play(self, mode="alcohol", right=None, seconds=2, check=True):
@@ -463,6 +510,22 @@ class SterkerTests(Base):
         self.assertEqual((status, state["a"]), (200, game["a"]))
         status, result, _ = self.cgi("answer", {"game": game["game"], "seq": 0, "choice": "x"})
         self.assertEqual(status, 400)
+
+
+class BrowserCodeTests(unittest.TestCase):
+    """Een paar dingen in sterker.js die eerder mis gingen."""
+
+    def source(self):
+        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "site", "static", "js", "sterker.js")
+        with open(path, "r", encoding="utf-8") as handle:
+            return handle.read()
+
+    def test_held_key_does_not_answer_the_next_beer(self):
+        self.assertIn("event.repeat", self.source())
+
+    def test_timer_subtracts_the_reveal_time(self):
+        # De server telt door terwijl het antwoord in beeld staat.
+        self.assertIn("data.ms_left - (JG.now() - shown)", self.source())
 
 
 if __name__ == "__main__":
