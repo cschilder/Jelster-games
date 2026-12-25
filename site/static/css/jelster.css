@@ -77,7 +77,7 @@ body.jg-has-modal { overflow: hidden; }
 }
 .jg-brand:hover, .jg-brand:visited { color: var(--jg-cream); text-decoration: none; }
 .jg-brand { min-width: 0; }
-.jg-brand__mark { display: block; flex: 0 0 auto; width: 28px; height: 28px; }
+.jg-brand__mark { display: block; flex: 0 0 auto; width: 32px; height: 32px; }
 .jg-brand__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; }
 /* Bij grote letters mag de naam inkorten; de menuknop blijft altijd in beeld. */
 .jg-nav .p-navigation__logo { flex: 0 1 auto; min-width: 0; }
@@ -555,7 +555,9 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 0; font-varian
   padding-top: 0.25rem;
   padding-bottom: 0.25rem;
   min-height: 2.25rem;
-  font-size: 0.875rem;
+  /* Niet kleiner dan 16px: anders zoomt een telefoon in zodra je de lijst
+     aantikt, en blijft de pagina daarna ingezoomd staan. */
+  font-size: 1rem;
 }
 @media (min-width: 1036px) {
   .jg-thema { margin-left: auto; padding-top: 0; padding-bottom: 0; }
