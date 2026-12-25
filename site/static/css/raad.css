@@ -1,0 +1,222 @@
+/*
+ * Raad het bier - opmaak die alleen dit spel nodig heeft.
+ * De kleuren (var(--jg-...)) en de gedeelde blokken staan in jelster.css.
+ */
+
+/* Knoppen waar je tijdens het spelen op tikt: lekker groot (minstens 44 px). */
+.raad-big { min-height: 2.75rem; margin: 0; }
+
+/* ------------------------------------------------------------------ */
+/* Beginscherm                                                         */
+/* ------------------------------------------------------------------ */
+.raad-intro {
+  box-sizing: border-box;
+  max-width: 38rem;
+  margin: 1rem auto 0;
+  padding: 1.25rem;
+  border: 1px solid #3a3226;
+  border-top: 4px solid var(--jg-amber);
+  border-radius: var(--jg-radius);
+  background: var(--jg-coal);
+}
+.raad-intro__title { margin-bottom: 0.5rem; font-size: 1.6rem; line-height: 2rem; font-weight: 750; color: var(--jg-cream); }
+.raad-intro__lead { max-width: none; font-size: 1.05rem; }
+.raad-intro__rules { margin: 0 0 1.25rem; padding-left: 1.2rem; }
+.raad-intro__rules li { max-width: none; margin-bottom: 0.35rem; }
+.raad-intro__rules strong { color: var(--jg-amber-2); }
+
+/* ------------------------------------------------------------------ */
+/* Het spel: op een smal scherm onder elkaar, op een breed scherm      */
+/* de hints links en het raden rechts                                  */
+/* ------------------------------------------------------------------ */
+.raad-play { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; align-items: start; }
+.raad-play.is-busy { cursor: progress; }
+@media (min-width: 700px) {
+  .raad-play { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+}
+
+.raad-panel {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 0.75rem 0.85rem 0.85rem;
+  border: 1px solid #3a3226;
+  border-radius: var(--jg-radius);
+  background: var(--jg-coal);
+}
+.raad-panel__title {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  font-size: 0.8rem;
+  line-height: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--jg-amber-2);
+}
+.raad-panel__title:focus { outline: none; }
+.raad-note { max-width: none; margin: 0.6rem 0 0; padding: 0; color: var(--vf-color-text-muted); font-size: 0.9rem; }
+.raad-note.raad-note--warn { margin: 0 0 1rem; color: #f0a79b; }
+
+/* ------------------------------------------------------------------ */
+/* Hints: kaartjes onder elkaar                                        */
+/* ------------------------------------------------------------------ */
+.raad-hintlist { margin: 0; padding: 0; list-style: none; }
+.raad-hint {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 0.5rem;
+  padding: 0.45rem 0.7rem 0.5rem;
+  max-width: none;
+  border-left: 4px solid var(--jg-amber);
+  border-radius: 6px;
+  background: var(--jg-cream);
+  color: var(--jg-ink);
+}
+.raad-hint:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+.raad-hint__label {
+  font-size: 0.7rem;
+  line-height: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #7a4d08;
+}
+.raad-hint__text { font-size: 1.1rem; line-height: 1.4rem; font-weight: 650; overflow-wrap: anywhere; }
+/* De half ingevulde naam: letters op vaste afstand, zodat je de streepjes kunt tellen. */
+.raad-hint__text--patroon, .raad-hint__text--letter {
+  font-family: "Ubuntu Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+  font-size: 1.25rem;
+  letter-spacing: 0.12em;
+}
+.raad-hint.is-new { animation: raad-in 0.35s ease-out; }
+@keyframes raad-in {
+  0% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.raad-hintbar { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 0.5rem; margin-top: 0.75rem; }
+.raad-hintbar .raad-big { width: 100%; padding-left: 0.5rem; padding-right: 0.5rem; }
+
+/* ------------------------------------------------------------------ */
+/* Raden                                                               */
+/* ------------------------------------------------------------------ */
+.raad-feedback {
+  max-width: none;
+  margin: 0 0 0.6rem;
+  padding: 0.45rem 0.7rem;
+  border-left: 4px solid var(--jg-amber);
+  border-radius: 6px;
+  background: var(--jg-coal-2);
+  font-weight: 600;
+}
+.raad-feedback--wrong { border-left-color: var(--jg-red); }
+.raad-feedback:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+
+.raad-wrong__title { max-width: none; margin: 0 0 0.25rem; padding: 0; font-size: 0.85rem; color: var(--vf-color-text-muted); }
+.raad-wrong { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.7rem; padding: 0; list-style: none; }
+.raad-wrong__item {
+  max-width: 100%;
+  margin: 0;
+  padding: 0.1rem 0.6rem;
+  border: 1px solid var(--jg-red);
+  border-radius: 1rem;
+  color: #f0a79b;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+#form-guess label { margin-bottom: 0.25rem; padding-top: 0; }
+#form-guess input[type="search"] { min-height: 2.75rem; margin-bottom: 0.5rem; }
+
+/* De lijst met bieren: een vak waarin je kunt bladeren. */
+.raad-beers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
+  gap: 0.35rem;
+  max-height: 15.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0.35rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid #4a4234;
+  border-radius: 6px;
+  background: var(--jg-night);
+}
+.raad-beers:empty { display: none; }
+button.raad-beer {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid #4a4234;
+  border-radius: 6px;
+  background: var(--jg-coal-2);
+  color: var(--jg-cream);
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button.raad-beer:hover { border-color: var(--jg-amber); background: #383227; }
+button.raad-beer:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 1px; }
+button.raad-beer:focus:not(:focus-visible) { outline: none; }
+button.raad-beer[aria-pressed="true"] {
+  border-color: var(--jg-amber-2);
+  background: var(--jg-amber);
+  color: var(--jg-ink);
+  font-weight: 700;
+}
+.raad-guess__btn { width: 100%; overflow-wrap: anywhere; white-space: normal; }
+
+/* ------------------------------------------------------------------ */
+/* Uitslag van een ronde                                               */
+/* ------------------------------------------------------------------ */
+.raad-result { border-top: 4px solid var(--jg-red); }
+.raad-result.is-solved { border-top-color: var(--jg-hop); }
+.raad-result .raad-panel__title { font-size: 1rem; color: #f0a79b; }
+.raad-result.is-solved .raad-panel__title { color: var(--jg-hop); }
+.raad-result__label { max-width: none; margin: 0; padding: 0; font-size: 0.85rem; color: var(--vf-color-text-muted); }
+.raad-result__beer {
+  max-width: none;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  font-size: 1.6rem;
+  line-height: 2rem;
+  font-weight: 750;
+  color: var(--jg-cream);
+  overflow-wrap: anywhere;
+}
+.raad-result__slogan { max-width: none; margin: 0 0 0.6rem; padding: 0; font-style: italic; color: var(--jg-amber-2); }
+.raad-result__points { max-width: none; margin: 0 0 0.9rem; padding: 0; font-weight: 600; }
+
+/* Het lijstje met de vijf rondes in het eindvenster. */
+.raad-rounds { margin: 0 0 1rem; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.raad-rounds__item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  max-width: none;
+  margin: 0;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid #3a3226;
+}
+.raad-rounds__name { min-width: 0; overflow-wrap: anywhere; }
+.raad-rounds__points { flex: 0 0 auto; font-weight: 700; color: var(--jg-hop); }
+.raad-rounds__item.is-missed .raad-rounds__points { color: #f0a79b; }
+
+/* Lage schermen (telefoon op zijn kant): de bierlijst wat lager. */
+@media (max-height: 480px) {
+  .raad-beers { max-height: 9rem; }
+  .raad-intro { margin-top: 0.25rem; padding: 0.75rem 1rem; }
+}
+
+/* Wie minder beweging wil, krijgt geen binnenschuivende hints. */
+@media (prefers-reduced-motion: reduce) {
+  .raad-hint.is-new { animation: none; }
+}

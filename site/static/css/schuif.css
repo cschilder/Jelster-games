@@ -1,0 +1,223 @@
+/*
+ * Schuifpuzzel - opmaak die alleen dit spel nodig heeft.
+ * De kleuren (var(--jg-...)) komen uit jelster.css.
+ */
+
+/* ------------------------------------------------------------------ */
+/* Startscherm                                                         */
+/* ------------------------------------------------------------------ */
+.sp-start { max-width: 44rem; margin: 0 auto; padding-top: 0.5rem; }
+.sp-start__title { margin-bottom: 0.25rem; color: var(--jg-cream); }
+.sp-start__lead { max-width: none; margin-bottom: 0.75rem; }
+.sp-start__status { max-width: none; min-height: 1.5rem; margin-bottom: 0.5rem; color: var(--jg-amber-2); }
+
+.sp-sizes {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin-bottom: 0.9rem;
+}
+
+/* Een grote knop per formaat, met een klein roostertje als plaatje. */
+.sp-sizes .sp-size {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0.75rem 0.4rem;
+  border-radius: var(--jg-radius);
+  white-space: normal;
+  text-align: center;
+}
+.sp-size:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+.sp-size:focus:not(:focus-visible) { outline: none; }
+.sp-size__grid {
+  display: block;
+  width: 3.4rem;
+  height: 3.4rem;
+  margin-bottom: 0.45rem;
+  border: 2px solid var(--jg-amber);
+  border-radius: 6px;
+  background-color: var(--jg-amber);
+  /* streepjes tekenen het rooster; background-size bepaalt hoeveel vakjes */
+  background-image:
+    linear-gradient(to right, var(--jg-ink) 2px, transparent 2px),
+    linear-gradient(to bottom, var(--jg-ink) 2px, transparent 2px);
+  background-position: -2px -2px;
+}
+.sp-size__grid--3 { background-size: 33.34% 33.34%; }
+.sp-size__grid--4 { background-size: 25% 25%; }
+.sp-size__grid--5 { background-size: 20% 20%; }
+.sp-size__name { font-size: 1.15rem; font-weight: 700; color: var(--jg-cream); }
+.sp-size__note { font-size: 0.8rem; line-height: 1.25; color: var(--vf-color-text-muted); }
+
+.sp-start__actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; }
+.sp-start__actions [class*="p-button"] { margin: 0; }
+
+.sp-rules {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #3a3226;
+  border-left: 4px solid var(--jg-hop);
+  border-radius: 6px;
+  background: var(--jg-coal);
+}
+.sp-rules h3 { margin-bottom: 0.25rem; padding-top: 0; color: var(--jg-amber-2); }
+.sp-rules p, .sp-rules ul { max-width: none; margin-bottom: 0.6rem; }
+.sp-rules ul { padding-left: 1.2rem; }
+.sp-rules li { max-width: none; }
+.sp-rules > :last-child { margin-bottom: 0; }
+
+@media (max-width: 400px) {
+  .sp-sizes { gap: 0.4rem; }
+  .sp-size__grid { width: 2.8rem; height: 2.8rem; }
+  .sp-size__note { font-size: 0.72rem; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Het spel: balk, bord, regel eronder                                 */
+/* ------------------------------------------------------------------ */
+.sp-play {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "balk" "bord" "onder";
+}
+.sp-play__bar { grid-area: balk; }
+.sp-stage { grid-area: bord; display: flex; justify-content: center; min-width: 0; }
+.sp-under {
+  grid-area: onder;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem 1.25rem;
+  margin-top: 0.6rem;
+}
+.sp-under .sp-toggle { margin: 0; padding-top: 0; }
+.sp-hint { max-width: none; margin: 0; padding: 0; color: var(--vf-color-text-muted); text-align: center; }
+
+/* Het bord is vierkant. De precieze maat zet schuif.js (zodat het altijd op
+   het scherm past); dit is de maat voor het geval dat nog niet gebeurd is. */
+.sp-board {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 34rem;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #4a4234;
+  border-radius: 8px;
+  background: var(--jg-ink);
+  overflow: hidden;
+  touch-action: manipulation;
+}
+
+/* Een tegel is een knop. Hij ligt linksboven en wordt met "transform" naar
+   zijn vakje geschoven; daardoor glijdt hij als hij van plek verandert. */
+button.sp-tile {
+  position: absolute;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--jg-ink);
+  border-radius: 5px;
+  background-color: var(--jg-cream);
+  background-repeat: no-repeat;
+  color: var(--jg-ink);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.14s ease-out;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+button.sp-tile:hover, button.sp-tile:active { border-color: var(--jg-ink); background-color: var(--jg-cream); }
+.sp-board--3 .sp-tile { width: 33.3333%; height: 33.3333%; }
+.sp-board--4 .sp-tile { width: 25%; height: 25%; }
+.sp-board--5 .sp-tile { width: 20%; height: 20%; }
+
+/* Zichtbare rand voor wie met het toetsenbord speelt (binnen de tegel,
+   want het bord knipt alles af wat erbuiten valt). */
+button.sp-tile:focus { z-index: 2; outline: 3px solid var(--jg-amber-2); outline-offset: -4px; box-shadow: inset 0 0 0 5px var(--jg-ink); }
+button.sp-tile:focus:not(:focus-visible) { outline: none; box-shadow: none; }
+
+.sp-tile__num {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  min-width: 1.5em;
+  padding: 0 0.3em;
+  border-radius: 0.75em;
+  background: rgba(27, 21, 9, 0.82);
+  color: var(--jg-cream);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+.sp-board--5 .sp-tile__num { font-size: 0.7rem; }
+.sp-board--plain .sp-tile__num { display: none; }
+
+/* Opgelost: het hele plaatje ligt over de tegels heen. */
+.sp-board__full {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 3;
+  display: none;
+  background-color: var(--jg-cream);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+  animation: sp-appear 0.5s ease-out;
+}
+.sp-board.is-solved .sp-board__full { display: block; }
+.sp-board.is-solved { border-color: var(--jg-hop); }
+.sp-board.is-waiting .sp-tile { cursor: default; }
+@keyframes sp-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Het voorbeeld (venster met het hele plaatje). */
+.sp-preview {
+  width: 100%;
+  max-width: 20rem;
+  margin: 0 auto 0.75rem;
+  aspect-ratio: 1 / 1;
+  border: 2px solid #4a4234;
+  border-radius: 8px;
+  background-color: var(--jg-cream);
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: cover;
+}
+.sp-preview__name { max-width: none; text-align: center; color: var(--vf-color-text-muted); }
+
+/* Telefoon op zijn kant: balk links, bord rechts, zodat het bord de hele
+   hoogte kan gebruiken. */
+@media (orientation: landscape) and (max-height: 520px) {
+  .sp-play {
+    grid-template-columns: 12.5rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    grid-template-areas: "balk bord" "onder bord";
+    column-gap: 0.75rem;
+  }
+  .sp-play__bar { flex-direction: column; align-items: flex-start; margin-bottom: 0.4rem; }
+  .sp-under { flex-direction: column; align-items: flex-start; justify-content: flex-start; margin-top: 0; }
+  .sp-hint { text-align: left; font-size: 0.875rem; }
+  .sp-preview { max-width: 11rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  button.sp-tile { transition: none; }
+  .sp-board__full { animation: none; }
+}

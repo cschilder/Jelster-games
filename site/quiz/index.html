@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bierquiz · Jelster Games</title>
+  <meta name="description" content="Bierquiz: tien vragen over de bieren van Jelster. Hoe sneller je het goede antwoord geeft, hoe meer punten.">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/vanilla.min.css">
+  <link rel="stylesheet" href="../static/css/jelster.css">
+  <link rel="stylesheet" href="../static/css/quiz.css">
+  <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
+  <meta name="jelster-api" content="../api/jelster.cgi ../cgi-bin/jelster.cgi /cgi-bin/jelster.cgi">
+  <script src="../static/js/kern.js" defer></script>
+  <script src="../static/js/quiz.js" defer></script>
+</head>
+<body class="is-dark jg-page jg-page--game" data-root="../">
+
+  <header class="p-navigation is-dark jg-nav" id="navigation">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__logo">
+          <a class="p-navigation__item jg-brand" href="../">
+            <img class="jg-brand__mark" src="../static/img/mark.svg" alt="" width="28" height="28">
+            <span class="jg-brand__name">Jelster Games</span>
+          </a>
+        </div>
+        <ul class="p-navigation__items jg-nav__toggle">
+          <li class="p-navigation__item">
+            <button class="p-navigation__link--menu-toggle js-menu-button" type="button"
+                    aria-controls="hoofdmenu" aria-expanded="false">Menu</button>
+          </li>
+        </ul>
+      </div>
+      <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item"><a class="p-navigation__link" href="../">Alle spelletjes</a></li>
+          <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Bierquiz</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="jg-game qz-game" id="spel">
+    <h1 class="u-off-screen">Jelster Bierquiz</h1>
+
+    <noscript>
+      <div class="p-notification--caution jg-notice">
+        <div class="p-notification__content">
+          <h2 class="p-notification__title">JavaScript staat uit</h2>
+          <p class="p-notification__message">Dit spel heeft JavaScript nodig. Zet het aan in je browser en laad de pagina opnieuw.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="jg-bar" aria-label="Stand van het spel">
+      <div class="jg-stats">
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Vraag</span><span class="p-chip__value" id="stat-question">–/10</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Punten</span><span class="p-chip__value" id="stat-points">0</span></span>
+      </div>
+      <div class="jg-actions">
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-scores">Ranglijst</button>
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-new">Nieuw spel</button>
+      </div>
+    </div>
+
+    <!-- Wachten op de server -->
+    <p class="qz-loading" id="view-loading">De quiz wordt geladen…</p>
+
+    <!-- Startscherm -->
+    <section class="qz-panel u-hide" id="view-start" aria-labelledby="start-title">
+      <h2 class="qz-panel__title" id="start-title">Bierquiz</h2>
+      <p class="qz-panel__text">Tien vragen over de bieren van Jelster, elk met vier antwoorden en 20 seconden bedenktijd.
+        Een goed antwoord is 100 punten waard, en hoe sneller je antwoordt, hoe meer bonus je krijgt (tot 50 punten per vraag).</p>
+      <p class="qz-panel__tip">Tip: met de toetsen 1 tot en met 4 kies je ook een antwoord.</p>
+      <button class="p-button--positive qz-panel__button" type="button" id="btn-start">Start de quiz</button>
+    </section>
+
+    <!-- De quiz kan niet gespeeld worden -->
+    <section class="qz-panel u-hide" id="view-closed" aria-labelledby="closed-title">
+      <h2 class="qz-panel__title" id="closed-title">De quiz is er nu even niet</h2>
+      <p class="qz-panel__text" id="closed-text">Er staan nog te weinig bieren in het bierbestand om tien vragen te maken.</p>
+      <a class="p-button qz-panel__button" href="../">Naar alle spelletjes</a>
+    </section>
+
+    <!-- Een vraag -->
+    <section class="qz-play u-hide" id="view-play" aria-label="Vraag">
+      <div class="qz-timer" id="timer">
+        <div class="qz-timer__track" aria-hidden="true"><div class="qz-timer__fill" id="timer-fill"></div></div>
+        <span class="qz-timer__text" id="timer-text" aria-label="Tijd over">20 s</span>
+      </div>
+      <h2 class="qz-question" id="question" tabindex="-1"></h2>
+      <div class="qz-options" id="options" role="group" aria-labelledby="question"></div>
+      <div class="qz-after" id="after">
+        <p class="qz-feedback" id="feedback" role="status" aria-live="polite"></p>
+        <button class="p-button--positive qz-next u-hide" type="button" id="btn-next">Volgende vraag</button>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

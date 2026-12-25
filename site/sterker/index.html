@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Wat is sterker? · Jelster Games</title>
+  <meta name="description" content="Hoger of lager met de Jelster-bieren: welk bier heeft meer alcohol, of is bitterder? Hoe lang wordt jouw reeks?">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/vanilla.min.css">
+  <link rel="stylesheet" href="../static/css/jelster.css">
+  <link rel="stylesheet" href="../static/css/sterker.css">
+  <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
+  <meta name="jelster-api" content="../api/jelster.cgi ../cgi-bin/jelster.cgi /cgi-bin/jelster.cgi">
+  <script src="../static/js/kern.js" defer></script>
+  <script src="../static/js/sterker.js" defer></script>
+</head>
+<body class="is-dark jg-page jg-page--game" data-root="../">
+
+  <header class="p-navigation is-dark jg-nav" id="navigation">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__logo">
+          <a class="p-navigation__item jg-brand" href="../">
+            <img class="jg-brand__mark" src="../static/img/mark.svg" alt="" width="28" height="28">
+            <span class="jg-brand__name">Jelster Games</span>
+          </a>
+        </div>
+        <ul class="p-navigation__items jg-nav__toggle">
+          <li class="p-navigation__item">
+            <button class="p-navigation__link--menu-toggle js-menu-button" type="button"
+                    aria-controls="hoofdmenu" aria-expanded="false">Menu</button>
+          </li>
+        </ul>
+      </div>
+      <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item"><a class="p-navigation__link" href="../">Alle spelletjes</a></li>
+          <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Wat is sterker?</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="jg-game st-game" id="spel">
+    <h1 class="u-off-screen">Wat is sterker?</h1>
+
+    <noscript>
+      <div class="p-notification--caution jg-notice">
+        <div class="p-notification__content">
+          <h2 class="p-notification__title">JavaScript staat uit</h2>
+          <p class="p-notification__message">Dit spel heeft JavaScript nodig. Zet het aan in je browser en laad de pagina opnieuw.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="jg-bar" aria-label="Stand van het spel">
+      <div class="jg-stats">
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Reeks</span><span class="p-chip__value" id="stat-streak">0</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Beste</span><span class="p-chip__value" id="stat-best">0</span></span>
+      </div>
+      <div class="jg-actions">
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-scores">Ranglijst</button>
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-new">Nieuw spel</button>
+      </div>
+    </div>
+
+    <!-- Startscherm: spelvorm kiezen -->
+    <section class="st-start" id="start" aria-labelledby="start-title">
+      <h2 class="st-start__title" id="start-title">Wat is sterker?</h2>
+      <p class="st-start__lead">Je ziet twee bieren. Van het eerste weet je het getal, van het tweede niet.
+        Is het tweede bier sterker of lichter? Elk goed antwoord verlengt je reeks; een fout en het is voorbij.
+        Je hebt 12 seconden per bier.</p>
+      <form id="form-start">
+        <fieldset class="jg-fieldset">
+          <legend>Kies een spel</legend>
+          <label class="p-radio">
+            <input type="radio" class="p-radio__input" name="mode" value="alcohol" checked aria-labelledby="mode-alcohol">
+            <span class="p-radio__label" id="mode-alcohol"><strong>Wat is sterker?</strong> — welk bier heeft meer alcohol</span>
+          </label>
+          <label class="p-radio">
+            <input type="radio" class="p-radio__input" name="mode" value="ibu" aria-labelledby="mode-ibu">
+            <span class="p-radio__label" id="mode-ibu"><strong>Wat is bitterder?</strong> — welk bier heeft meer bitterheid (IBU)</span>
+          </label>
+        </fieldset>
+        <p class="st-start__wait" id="start-wait">Het spel wordt geladen…</p>
+        <button class="p-button--positive st-start__go" type="submit" id="btn-start" disabled>Start</button>
+      </form>
+      <p class="st-start__mate">Geniet, maar drink met mate.</p>
+    </section>
+
+    <!-- Het spel zelf -->
+    <section class="st-play u-hide" id="play" aria-label="Het spel">
+      <div class="st-timer" id="timer" role="img" aria-label="Tijd die je nog hebt">
+        <div class="st-timer__fill" id="timer-fill"></div>
+      </div>
+
+      <div class="st-cards">
+        <article class="st-card st-card--a" id="card-a" aria-labelledby="a-name">
+          <div class="st-card__kind">Dit bier</div>
+          <div class="st-card__name" id="a-name" role="heading" aria-level="2"></div>
+          <div class="st-card__style" id="a-style"></div>
+          <div class="st-card__value" id="a-value"></div>
+        </article>
+        <div class="st-vs" aria-hidden="true">of</div>
+        <article class="st-card st-card--b" id="card-b" aria-labelledby="b-name">
+          <div class="st-card__kind" id="b-kind">Sterker of lichter?</div>
+          <div class="st-card__name" id="b-name" role="heading" aria-level="2"></div>
+          <div class="st-card__style" id="b-style"></div>
+          <div class="st-card__value" id="b-value">?</div>
+        </article>
+      </div>
+
+      <div class="st-status" id="status" aria-live="polite" aria-atomic="true"></div>
+
+      <div class="st-buttons" id="buttons">
+        <button class="p-button--positive st-btn st-btn--up" type="button" id="btn-up">
+          <span class="st-btn__arrow" aria-hidden="true">&#9650;</span> <span id="btn-up-label">Sterker</span></button>
+        <button class="p-button st-btn st-btn--down" type="button" id="btn-down">
+          <span class="st-btn__arrow" aria-hidden="true">&#9660;</span> <span id="btn-down-label">Lichter</span></button>
+      </div>
+      <div class="st-buttons u-hide" id="after">
+        <button class="p-button--positive st-btn" type="button" id="btn-again">Nog een keer</button>
+      </div>
+      <div class="st-buttons u-hide" id="offline">
+        <button class="p-button--positive st-btn" type="button" id="btn-retry">Opnieuw proberen</button>
+      </div>
+      <p class="st-keys" id="keys">Toetsenbord: pijl omhoog of S = sterker, pijl omlaag of L = lichter.</p>
+    </section>
+  </main>
+
+</body>
+</html>

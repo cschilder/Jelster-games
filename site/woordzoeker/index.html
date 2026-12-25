@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Woordzoeker · Jelster Games</title>
+  <meta name="description" content="Woordzoeker met de namen van de Jelster-bieren. Vind ze allemaal, zo snel als je kunt.">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/vanilla.min.css">
+  <link rel="stylesheet" href="../static/css/jelster.css">
+  <link rel="stylesheet" href="../static/css/woordzoeker.css">
+  <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
+  <meta name="jelster-api" content="../api/jelster.cgi ../cgi-bin/jelster.cgi /cgi-bin/jelster.cgi">
+  <script src="../static/js/kern.js" defer></script>
+  <script src="../static/js/woordzoeker.js" defer></script>
+</head>
+<body class="is-dark jg-page jg-page--game" data-root="../">
+
+  <header class="p-navigation is-dark jg-nav" id="navigation">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__logo">
+          <a class="p-navigation__item jg-brand" href="../">
+            <img class="jg-brand__mark" src="../static/img/mark.svg" alt="" width="28" height="28">
+            <span class="jg-brand__name">Jelster Games</span>
+          </a>
+        </div>
+        <ul class="p-navigation__items jg-nav__toggle">
+          <li class="p-navigation__item">
+            <button class="p-navigation__link--menu-toggle js-menu-button" type="button"
+                    aria-controls="hoofdmenu" aria-expanded="false">Menu</button>
+          </li>
+        </ul>
+      </div>
+      <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item"><a class="p-navigation__link" href="../">Alle spelletjes</a></li>
+          <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Woordzoeker</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="jg-game" id="spel">
+    <h1 class="u-off-screen">Jelster Woordzoeker</h1>
+
+    <noscript>
+      <div class="p-notification--caution jg-notice">
+        <div class="p-notification__content">
+          <h2 class="p-notification__title">JavaScript staat uit</h2>
+          <p class="p-notification__message">Dit spel heeft JavaScript nodig. Zet het aan in je browser en laad de pagina opnieuw.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="jg-bar" aria-label="Stand van het spel">
+      <div class="jg-stats">
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Gevonden</span><span class="p-chip__value" id="stat-found">0/0</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Tijd</span><span class="p-chip__value" id="stat-time">0:00</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Missers</span><span class="p-chip__value" id="stat-misses">0</span></span>
+      </div>
+      <div class="jg-actions">
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-scores">Ranglijst</button>
+        <button class="p-button--positive is-dense jg-actions__btn" type="button" id="btn-new">Nieuw spel</button>
+      </div>
+    </div>
+
+    <p class="wz-loading" id="loading">Het spel wordt geladen…</p>
+
+    <!-- Startscherm: formaat kiezen -->
+    <section class="wz-start u-hide" id="start" aria-labelledby="start-title">
+      <h2 class="p-heading--3 wz-start__title" id="start-title">Woordzoeker</h2>
+      <p>In het rooster zitten biernamen verstopt. Vind ze allemaal, zo snel als je kunt.
+        Sleep over de letters van een woord, of tik eerst op de eerste en dan op de laatste letter.</p>
+      <form id="form-new">
+        <fieldset class="jg-fieldset">
+          <legend>Kies een formaat</legend>
+          <div class="wz-sizes" id="size-options"></div>
+        </fieldset>
+        <p class="p-form-help-text u-hide" id="start-none">Er staan te weinig geschikte biernamen in het bierbestand om een woordzoeker te maken.</p>
+        <div class="wz-start__buttons">
+          <button class="p-button--positive" type="submit" id="btn-start">Start</button>
+          <button class="p-button u-hide" type="button" id="btn-back">Verder met dit spel</button>
+        </div>
+      </form>
+      <p class="wz-honest"><strong>Eerlijk is eerlijk.</strong> Het hele rooster staat op je scherm, dus een
+        handig programma zou de woorden ook kunnen vinden; dat kan geen enkele woordzoeker voorkomen.
+        Wat de server wel zeker weet: de tijd (die loopt daar, vanaf het moment dat je het rooster krijgt),
+        het aantal missers, en dat elk woord echt is aangewezen. Wie sneller is dan een mens kan zoeken,
+        komt niet op de ranglijst.</p>
+    </section>
+
+    <!-- Het spel zelf -->
+    <section class="wz-play u-hide" id="play" aria-label="Het spel">
+      <div class="wz-boardwrap" id="board-wrap">
+        <div class="wz-board" id="board" role="grid" tabindex="0"
+             aria-label="Letterrooster. Pijltjestoetsen verplaatsen het vakje, Enter of spatie kiest de eerste en daarna de laatste letter."></div>
+      </div>
+      <div class="wz-side">
+        <p class="wz-status" id="status" aria-live="polite" aria-atomic="true"></p>
+        <h2 class="wz-words__title">Zoek deze bieren</h2>
+        <ul class="wz-words" id="words"></ul>
+        <p class="wz-hint">Woorden staan in een rechte lijn. <span id="hint-dirs"></span></p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

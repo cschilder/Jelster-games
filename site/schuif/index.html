@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schuifpuzzel · Jelster Games</title>
+  <meta name="description" content="Schuif de tegels terug op hun plek en maak het plaatje weer heel, in zo min mogelijk zetten.">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/vanilla.min.css">
+  <link rel="stylesheet" href="../static/css/jelster.css">
+  <link rel="stylesheet" href="../static/css/schuif.css">
+  <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
+  <meta name="jelster-api" content="../api/jelster.cgi ../cgi-bin/jelster.cgi /cgi-bin/jelster.cgi">
+  <script src="../static/js/kern.js" defer></script>
+  <script src="../static/js/schuif.js" defer></script>
+</head>
+<body class="is-dark jg-page jg-page--game" data-root="../">
+
+  <header class="p-navigation is-dark jg-nav" id="navigation">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__logo">
+          <a class="p-navigation__item jg-brand" href="../">
+            <img class="jg-brand__mark" src="../static/img/mark.svg" alt="" width="28" height="28">
+            <span class="jg-brand__name">Jelster Games</span>
+          </a>
+        </div>
+        <ul class="p-navigation__items jg-nav__toggle">
+          <li class="p-navigation__item">
+            <button class="p-navigation__link--menu-toggle js-menu-button" type="button"
+                    aria-controls="hoofdmenu" aria-expanded="false">Menu</button>
+          </li>
+        </ul>
+      </div>
+      <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item"><a class="p-navigation__link" href="../">Alle spelletjes</a></li>
+          <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Schuifpuzzel</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="jg-game" id="spel">
+    <h1 class="u-off-screen">Jelster Schuifpuzzel</h1>
+
+    <noscript>
+      <div class="p-notification--caution jg-notice">
+        <div class="p-notification__content">
+          <h2 class="p-notification__title">JavaScript staat uit</h2>
+          <p class="p-notification__message">Dit spel heeft JavaScript nodig. Zet het aan in je browser en laad de pagina opnieuw.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <!-- Het startscherm: formaat kiezen -->
+    <section class="sp-start" id="start" aria-labelledby="start-title">
+      <h2 class="p-heading--3 sp-start__title" id="start-title">Schuifpuzzel</h2>
+      <p class="sp-start__lead">Het plaatje is door elkaar geschud. Schuif de tegels terug op hun plek, in zo min mogelijk zetten.</p>
+
+      <p class="sp-start__status" id="start-status" role="status">Het spel wordt geladen…</p>
+
+      <div class="sp-sizes" id="sizes" role="group" aria-label="Kies een formaat">
+        <button class="p-button sp-size" type="button" data-size="3" disabled>
+          <span class="sp-size__grid sp-size__grid--3" aria-hidden="true"></span>
+          <span class="sp-size__name">3 × 3</span>
+          <span class="sp-size__note">8 tegels · om te beginnen</span>
+        </button>
+        <button class="p-button sp-size" type="button" data-size="4" disabled>
+          <span class="sp-size__grid sp-size__grid--4" aria-hidden="true"></span>
+          <span class="sp-size__name">4 × 4</span>
+          <span class="sp-size__note">15 tegels · de klassieker</span>
+        </button>
+        <button class="p-button sp-size" type="button" data-size="5" disabled>
+          <span class="sp-size__grid sp-size__grid--5" aria-hidden="true"></span>
+          <span class="sp-size__name">5 × 5</span>
+          <span class="sp-size__note">24 tegels · voor doorzetters</span>
+        </button>
+      </div>
+
+      <div class="sp-start__actions">
+        <button class="p-button--positive u-hide" type="button" id="btn-resume">Verder met je spel</button>
+        <button class="p-button u-hide" type="button" id="btn-retry">Opnieuw proberen</button>
+        <button class="p-button" type="button" id="btn-scores-start">Ranglijst</button>
+      </div>
+
+      <div class="sp-rules">
+        <h3 class="p-heading--5">Zo werkt het</h3>
+        <ul>
+          <li>Tik op een tegel naast het lege vakje; die schuift erin. Tik je op een tegel verderop in dezelfde rij of kolom, dan schuift de hele rij mee.</li>
+          <li>Elke tegel die verschuift telt als één zet. De tijd start bij je eerste zet.</li>
+          <li>Met een toetsenbord: de pijltjestoetsen schuiven een tegel naar het lege vakje.</li>
+        </ul>
+        <h3 class="p-heading--5">Eerlijk spelen</h3>
+        <p>De server schudt de puzzel, speelt elke zet na op zijn eigen bord en meet de tijd. De zetten en de tijd op de ranglijst zijn dus echt gedaan; daar valt in de browser niet mee te sjoemelen.</p>
+        <p>Wat de server niet kan zien: bij een schuifpuzzel ligt alles open op tafel, dus een rekenprogramma kan een oplossing bedenken. Alleen uitslagen die sneller zijn dan een mens kan schuiven komen niet op de ranglijst.</p>
+      </div>
+    </section>
+
+    <!-- Het spel zelf -->
+    <section class="sp-play u-hide" id="play" aria-label="Het spel">
+      <div class="jg-bar sp-play__bar" aria-label="Stand van het spel">
+        <div class="jg-stats">
+          <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Zetten</span><span class="p-chip__value" id="stat-moves">0</span></span>
+          <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Tijd</span><span class="p-chip__value" id="stat-time">0:00</span></span>
+        </div>
+        <div class="jg-actions">
+          <button class="p-button is-dense jg-actions__btn" type="button" id="btn-preview">Voorbeeld</button>
+          <button class="p-button is-dense jg-actions__btn" type="button" id="btn-scores">Ranglijst</button>
+          <button class="p-button--positive is-dense jg-actions__btn" type="button" id="btn-new">Nieuw spel</button>
+        </div>
+      </div>
+
+      <div class="sp-stage" id="stage">
+        <div class="sp-board" id="board" role="group" aria-label="Speelbord"></div>
+      </div>
+
+      <div class="sp-under">
+        <label class="p-checkbox sp-toggle">
+          <input type="checkbox" class="p-checkbox__input" id="toggle-numbers" aria-labelledby="toggle-numbers-label" checked>
+          <span class="p-checkbox__label" id="toggle-numbers-label">Cijfers op de tegels</span>
+        </label>
+        <p class="sp-hint" id="hint" aria-live="polite">Tik op een tegel naast het lege vakje.</p>
+      </div>
+    </section>
+  </main>
+
+</body>
+</html>

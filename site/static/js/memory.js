@@ -117,10 +117,13 @@
     card.querySelector('.jg-card__kind').textContent = KIND_LABEL[face.kind] || '';
     card.classList.remove('jg-card--spreuk', 'jg-card--bier', 'jg-card--etiket');
     if (face.img) {
-      // Een plaatje van het etiket. De naam van het bier is de omschrijving.
-      var img = make('img', 'jg-card__img');
-      img.alt = 'Etiket van ' + face.text;
-      img.src = JG.root() + 'static/img/etiketten/' + encodeURIComponent(face.img);
+      // Een plaatje van het etiket. We laten alleen het stuk met de naam
+      // zien (zie .jg-card__img in jelster.css): op het echte etiket staat
+      // onderaan ook de spreuk, en dan zou er niets te raden zijn.
+      var img = make('span', 'jg-card__img');
+      img.setAttribute('role', 'img');
+      img.setAttribute('aria-label', 'Etiket van ' + face.text);
+      img.style.backgroundImage = 'url("' + JG.root() + 'static/img/etiketten/' + encodeURIComponent(face.img) + '")';
       text.textContent = '';
       text.parentNode.insertBefore(img, text);
       card.classList.add('jg-card--etiket');

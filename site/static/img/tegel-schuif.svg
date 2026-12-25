@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Een schuifpuzzel van drie bij drie met een leeg vakje">
+<rect width="480" height="270" fill="#2a251e"/>
+<rect x="131" y="26" width="218" height="218" rx="12" fill="#1b1509" stroke="#4a4234" stroke-width="2"/>
+<rect x="139" y="34" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="171" cy="66" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="207" y="34" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="229" cy="56" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="249" cy="76" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="275" y="34" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="295" cy="54" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="307" cy="66" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="319" cy="78" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="139" y="102" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="161" cy="124" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="181" cy="124" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="161" cy="144" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="181" cy="144" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="275" y="102" width="64" height="64" rx="8" fill="#f7edd8" stroke="#86b83a" stroke-width="3"/>
+<circle cx="296" cy="123" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="318" cy="123" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="307" cy="134" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="296" cy="145" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="318" cy="145" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="139" y="170" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="161" cy="189" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="181" cy="189" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="161" cy="202" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="171" cy="195.5" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="181" cy="202" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="161" cy="215" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="181" cy="215" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="207" y="170" width="64" height="64" rx="8" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+<circle cx="229" cy="188" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="249" cy="188" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="229" cy="197.3" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="249" cy="197.3" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="229" cy="206.7" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="249" cy="206.7" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="229" cy="216" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="249" cy="216" r="4.5" fill="#1b1509" opacity="0.8"/>
+<rect x="275" y="170" width="64" height="64" rx="8" fill="#f7edd8" stroke="#86b83a" stroke-width="3"/>
+<circle cx="297" cy="189" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="317" cy="189" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="297" cy="202" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="317" cy="202" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="297" cy="215" r="4.5" fill="#1b1509" opacity="0.8"/>
+<circle cx="317" cy="215" r="4.5" fill="#1b1509" opacity="0.8"/>
+<g fill="none" stroke="#86b83a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M268 136 H224"/><path d="M236 124 L222 136 L236 148"/></g>
+<g fill="none" stroke="#f7edd8" stroke-width="3" opacity="0.35" stroke-linecap="round"><path d="M60 100 h36 M48 135 h48 M60 170 h36"/><path d="M384 100 h36 M384 135 h48 M384 170 h36"/></g>
+</svg>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Twee bierkaarten: op de ene staat een percentage, op de andere een vraagteken">
+  <rect width="480" height="270" fill="#2a251e"/>
+  <!-- kaart links: het bier dat je kent -->
+  <rect x="48" y="40" width="160" height="190" rx="12" fill="#f7edd8" stroke="#e2d2ad" stroke-width="3"/>
+  <g fill="#1b1509">
+    <rect x="72" y="64" width="112" height="9" rx="4.5"/>
+    <rect x="88" y="82" width="80" height="7" rx="3.5" opacity="0.55"/>
+    <!-- 6% in blokcijfers -->
+    <path d="M84 120h40v12H96v14h28v40H84zm12 38v16h16v-16z"/>
+    <circle cx="146" cy="130" r="9" fill="none" stroke="#1b1509" stroke-width="6"/>
+    <circle cx="170" cy="176" r="9" fill="none" stroke="#1b1509" stroke-width="6"/>
+    <path d="M168 120h10l-30 66h-10z"/>
+  </g>
+  <!-- pijlen in het midden: hoger of lager -->
+  <path d="M240 86l22 30h-14v14h-16v-14h-14z" fill="#f2a71b"/>
+  <path d="M240 184l22-30h-14v-14h-16v14h-14z" fill="#86b83a"/>
+  <!-- kaart rechts: het bier waar je naar raadt -->
+  <rect x="272" y="40" width="160" height="190" rx="12" fill="#22301a" stroke="#86b83a" stroke-width="3"/>
+  <g fill="#eaf4d8">
+    <rect x="296" y="64" width="112" height="9" rx="4.5"/>
+    <rect x="312" y="82" width="80" height="7" rx="3.5" opacity="0.55"/>
+  </g>
+  <!-- vraagteken -->
+  <path d="M326 138c0-16 11-26 26-26s26 10 26 24c0 20-20 20-20 36" fill="none" stroke="#ffc24d" stroke-width="13" stroke-linecap="round"/>
+  <circle cx="358" cy="196" r="8.5" fill="#ffc24d"/>
+</svg>

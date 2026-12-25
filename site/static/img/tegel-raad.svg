@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Een bierfles met een vraagteken en drie hintkaartjes">
+  <rect width="480" height="270" fill="#2a251e"/>
+  <!-- de geheime fles -->
+  <g>
+    <path d="M97 40h30v38c0 14 18 22 18 46v98a12 12 0 0 1-12 12H91a12 12 0 0 1-12-12v-98c0-24 18-32 18-46z" fill="#b8720a" stroke="#ffd27a" stroke-width="3"/>
+    <rect x="94" y="30" width="36" height="14" rx="4" fill="#f2a71b" stroke="#ffd27a" stroke-width="2"/>
+    <rect x="79" y="132" width="66" height="72" fill="#f7edd8"/>
+    <path d="M100 156c0-9 6-14 13-14s13 5 13 13c0 11-12 11-12 21" fill="none" stroke="#1b1509" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="114" cy="191" r="4.5" fill="#1b1509"/>
+  </g>
+  <!-- drie hints, van vaag naar duidelijk -->
+  <g>
+    <rect x="190" y="38" width="250" height="52" rx="8" fill="#f7edd8"/>
+    <rect x="190" y="38" width="8" height="52" rx="4" fill="#f2a71b"/>
+    <rect x="212" y="51" width="56" height="6" rx="3" fill="#b8720a"/>
+    <rect x="212" y="66" width="150" height="10" rx="5" fill="#1b1509"/>
+
+    <rect x="190" y="104" width="250" height="52" rx="8" fill="#f7edd8"/>
+    <rect x="190" y="104" width="8" height="52" rx="4" fill="#f2a71b"/>
+    <rect x="212" y="117" width="72" height="6" rx="3" fill="#b8720a"/>
+    <rect x="212" y="132" width="104" height="10" rx="5" fill="#1b1509"/>
+
+    <rect x="190" y="170" width="250" height="62" rx="8" fill="#f7edd8" stroke="#86b83a" stroke-width="3"/>
+    <rect x="212" y="183" width="64" height="6" rx="3" fill="#b8720a"/>
+    <g fill="#1b1509">
+      <rect x="212" y="198" width="16" height="20" rx="3"/>
+      <rect x="260" y="198" width="16" height="20" rx="3"/>
+      <rect x="308" y="198" width="16" height="20" rx="3"/>
+      <rect x="356" y="198" width="16" height="20" rx="3"/>
+      <rect x="404" y="198" width="16" height="20" rx="3"/>
+    </g>
+    <g fill="none" stroke="#1b1509" stroke-width="3" stroke-linecap="round">
+      <path d="M236 217h16M284 217h16M332 217h16M380 217h16"/>
+    </g>
+  </g>
+</svg>
