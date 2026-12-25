@@ -17,6 +17,7 @@
   var JG = window.JG = {};
   var KEY_API = 'jelster.api';
   var KEY_NAME = 'jelster.naam';
+  var KEY_SEEN = 'jelster.uitslag-gezien';   // van dit spel is de uitslag al weggeklikt
   var REQUEST_TIMEOUT_MS = 15000;
 
   // ---------------------------------------------------------------------
@@ -537,9 +538,23 @@
         event.preventDefault();
         if (d.onSave) { d.onSave(); }
       });
+      // Klikt de speler de uitslag weg, dan komt hij na het verversen van
+      // de pagina niet opnieuw in beeld.
+      d.root.addEventListener('click', function (event) {
+        var node = event.target;
+        while (node && node !== d.root) {
+          if (node.hasAttribute && node.hasAttribute('data-close')) {
+            if (d.token) { JG.remember(KEY_SEEN, d.token); }
+            return;
+          }
+          node = node.parentNode;
+        }
+      });
     }
     var dlg = finishDialog;
     var info = options.info || {};
+    if (options.token && JG.recall(KEY_SEEN) === options.token) { return dlg; }
+    dlg.token = options.token || null;
 
     function say(text) {
       dlg.note.textContent = text;
