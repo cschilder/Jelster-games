@@ -24,6 +24,7 @@
   var SIDE_WIDTH = 240;     // ruimte voor de woordenlijst naast het rooster (px)
   var COLOURS = 6;          // aantal kleuren voor gevonden woorden (wz-k0 .. wz-k5)
   var WRONG_MS = 500;       // zo lang blijft een foute keuze rood
+  var DRAG_MIN = 10;        // pas na zoveel pixels (of ruim een half vakje) is het slepen
 
   var SIZE_LABEL = { klein: 'Klein', middel: 'Middel', groot: 'Groot' };
   var SIZE_HINT = {
@@ -347,17 +348,28 @@
     if (!canPlay() || drag || (event.pointerType === 'mouse' && event.button !== 0)) { return; }
     var cell = cellAt(event.clientX, event.clientY, false);
     if (!cell) { return; }
-    drag = { id: event.pointerId, start: cell, end: cell, moved: false };
+    drag = { id: event.pointerId, start: cell, end: cell, moved: false, x: event.clientX, y: event.clientY };
     try { el.board.setPointerCapture(event.pointerId); } catch (e) { /* oudere browser */ }
     cursor = cell;
     hover = null;
     paint();
   }
 
+  /* Is de vinger (of muis) ver genoeg verschoven om het slepen te noemen?
+     Een tik waarbij je vinger een paar pixels wiebelt, net over de rand van
+     een vakje, mag geen misser opleveren. */
+  function farEnough(event) {
+    var dx = event.clientX - drag.x;
+    var dy = event.clientY - drag.y;
+    var need = Math.max(DRAG_MIN, el.board.getBoundingClientRect().width / game.n * 0.6);
+    return dx * dx + dy * dy >= need * need;
+  }
+
   function onPointerMove(event) {
     var cell;
     if (drag) {
       if (event.pointerId !== drag.id) { return; }
+      if (!drag.moved && !farEnough(event)) { return; }
       cell = snap(drag.start, cellAt(event.clientX, event.clientY, true));
       if (!same(cell, drag.end)) {
         drag.end = cell;
@@ -435,6 +447,7 @@
       busy = false;
       pending = null;
       el.board.removeAttribute('aria-busy');
+      JG.notice(null);                       // een oude foutmelding hoeft niet te blijven staan
       game.seq = data.seq;
       game.misses = data.misses;
       if (data.found) {

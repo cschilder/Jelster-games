@@ -142,6 +142,35 @@ class RulesTests(unittest.TestCase):
         # maar een biernaam waar het toevallig in zit mag wel
         self.assertTrue(wz.grid_is_fair(["PIKANT"] + ["QQQQQQ"] * 5, ["PIKANT"], place))
 
+    def test_unwanted_lists_what_does_not_belong(self):
+        place = [[0, 0, 0, 1]]
+        self.assertEqual(wz.unwanted(["HOP", "XYZ", "QQQ"], ["HOP"], place), [])
+        # het tweede "HOP" (achterstevoren op de onderste rij) wordt aangewezen, het echte niet
+        wrong = wz.unwanted(["HOP", "XYZ", "POH"], ["HOP"], place)
+        self.assertEqual([sorted(hit) for hit in wrong], [[(2, 0), (2, 1), (2, 2)]])
+        self.assertEqual([sorted(hit) for hit in wz.unwanted(["HOP", "KUT", "QQQ"], ["HOP"], place)],
+                         [[(1, 0), (1, 1), (1, 2)]])
+
+    def test_short_look_alike_words_still_give_a_grid(self):
+        # Veel korte woorden met dezelfde letters: in de opvulling ontstaat dan
+        # bijna altijd per ongeluk een tweede "AXB". Vroeger gooide de server
+        # het hele rooster weg en gaf hij het na een seconde op (fout 503);
+        # nu vervangt hij alleen de letters die het probleem maken.
+        beers = [{"naam": "A%sB" % ch} for ch in "CDEFGHIJKLMNOPQRSTUVWXYZ"]
+        rng = random.Random(11)
+        for size in wz.SIZE_ORDER:
+            pool = wz.word_pool(beers, wz.SIZES[size]["n"])
+            self.assertTrue(wz.can_play(pool, size))
+            for _ in range(5):
+                state = wz.new_game(pool, size, rng, 0.0)
+                self.assertIsNotNone(state, size)
+                letters = [w["letters"] for w in state["words"]]
+                self.assertTrue(wz.grid_is_fair(state["grid"], letters, state["places"]))
+                # de gelegde woorden zelf zijn bij het bijwerken niet aangetast
+                for word, place in zip(letters, state["places"]):
+                    r, c, dr, dc = place
+                    self.assertEqual("".join(state["grid"][r + dr * k][c + dc * k] for k in range(len(word))), word)
+
     def test_palindrome_counts_once(self):
         scanned = wz.scan(["LEPEL", "QQQQQ", "QQQQQ", "QQQQQ", "QQQQQ"])
         self.assertEqual(len(wz.occurrences(scanned, "LEPEL")), 1)

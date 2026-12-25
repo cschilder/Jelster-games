@@ -115,6 +115,8 @@ body.jg-has-modal { overflow: hidden; }
   color: var(--jg-amber-2);
 }
 .jg-bar .jg-actions__btn { margin: 0; }
+/* Op een aanraakscherm moet een knop groot genoeg zijn voor een vinger. */
+@media (pointer: coarse) { .jg-bar .jg-actions__btn { min-height: 2.5rem; } }
 
 /* Meldingen liggen over de pagina heen, zodat het speelveld niet verspringt. */
 .jg-toast {

@@ -274,6 +274,7 @@ komt niet op de ranglijst.
 
 ```
 python3 -m unittest discover -s tests
+python3 -m unittest discover -s tests -p "test_<naam>.py"    # een spel
 ```
 
 ## 7. Uitproberen

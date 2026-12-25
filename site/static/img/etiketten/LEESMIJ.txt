@@ -5,8 +5,8 @@ bijvoorbeeld: bionic-blacksmith.png
 
 Vul daarna dezelfde bestandsnaam in bij "afbeelding" van dat bier in
 site/_data/bieren.json. Zodra minstens zes bieren met een spreuk een
-plaatje hebben, verschijnt bij Memory de spelvorm "Etiket bij spreuk" en
-gebruikt de schuifpuzzel de plaatjes.
+plaatje hebben, verschijnt bij Memory de spelvorm "Etiket bij spreuk".
+De schuifpuzzel gebruikt een etiket zodra er een plaatje is.
 
 Zie docs/HANDLEIDING.md voor de uitleg (en voor het hulpscript dat de
 plaatjes ophaalt).

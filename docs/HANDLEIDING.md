@@ -1,4 +1,4 @@
-# Jelster Memory — stap voor stap
+# Jelster Games — stap voor stap
 
 Deze handleiding legt uit wat er gebouwd is, hoe het werkt en hoe je het op je
 Strato-hosting zet. Je hoeft geen programmeur te zijn om hem te volgen.
@@ -8,76 +8,115 @@ Strato-hosting zet. Je hoeft geen programmeur te zijn om hem te volgen.
 1. [Wat je krijgt](#1-wat-je-krijgt)
 2. [Hoe het werkt (en waarom je niet kunt afkijken)](#2-hoe-het-werkt-en-waarom-je-niet-kunt-afkijken)
 3. [Thuis uitproberen](#3-thuis-uitproberen)
-4. [De spreuken invullen en controleren](#4-de-spreuken-invullen-en-controleren)
+4. [De bieren, spreuken en etiketten](#4-de-bieren-spreuken-en-etiketten)
 5. [Op Strato zetten](#5-op-strato-zetten)
 6. [Vals spelen: wat is dichtgezet en wat kan niemand voorkomen](#6-vals-spelen-wat-is-dichtgezet-en-wat-kan-niemand-voorkomen)
-7. [Uiterlijk aanpassen](#7-uiterlijk-aanpassen)
-8. [Mogelijkheden voor hierna](#8-mogelijkheden-voor-hierna)
-9. [Problemen oplossen](#9-problemen-oplossen)
+7. [Uiterlijk en instellingen aanpassen](#7-uiterlijk-en-instellingen-aanpassen)
+8. [Problemen oplossen](#8-problemen-oplossen)
 
 ---
 
 ## 1. Wat je krijgt
 
-Een memoryspel met de spreuken van de Jelster-bieren, dat werkt op telefoon,
-tablet en computer.
+Zes mini-spelletjes rond de bieren van brouwerij Jelster, die werken op
+telefoon, tablet en computer. De startpagina toont ze als tegels:
 
-| Telefoon | Tablet (liggend) |
-|---|---|
-| <img src="img/telefoon-spelen.png" alt="Het spel op een telefoon: 16 kaarten, twee omgedraaid" width="280"> | <img src="img/tablet-bier.png" alt="Het spel op een tablet met 30 kaarten in de spelvorm bier bij spreuk" width="520"> |
+<img src="img/overzicht.png" alt="De startpagina met zes tegels: Memory, Bierquiz, Raad het bier, Wat is sterker?, Woordzoeker en Schuifpuzzel" width="640">
 
-**Twee spelvormen**
+### Memory
 
-- **Spreuk bij spreuk** — het klassieke memory: zoek twee keer dezelfde spreuk.
-- **Bier bij spreuk** — voor kenners: op de ene kaart staat de spreuk, op de
-  andere het bier dat erbij hoort. Groene kaarten zijn bieren, lichte kaarten
-  zijn spreuken.
+Draai twee kaarten om en vind de paren.
 
-**Zes bordformaten**: 12, 16, 20, 24, 30 of 36 kaarten. Het spel kiest zelf de
-indeling die het beste op het scherm past (staand of liggend).
+| Nieuw spel | Spelen | Samen op één scherm |
+|---|---|---|
+| <img src="img/memory-nieuw-spel.png" alt="Het venster Nieuw spel van memory" width="230"> | <img src="img/memory-spelen.png" alt="Memory op een telefoon" width="230"> | <img src="img/memory-samen.png" alt="Memory met twee spelers" width="230"> |
 
-<img src="img/telefoon-nieuw-spel.png" alt="Het venster Nieuw spel met de keuze voor spelvorm en aantal kaarten" width="280">
+- **Spelvormen**: *spreuk bij spreuk* (twee keer dezelfde spreuk), *bier bij
+  spreuk* (voor kenners) en *etiket bij spreuk* (verschijnt zodra er
+  etiketplaatjes zijn, zie hoofdstuk 4).
+- **Zes bordformaten**: 12 tot 36 kaarten.
+- **Samen spelen**: met 2 tot 4 spelers om de beurt op hetzelfde scherm. Wie
+  een paar vindt, mag nog een keer. Dit telt niet voor de ranglijst.
+- **Bord van de dag**: iedereen speelt vandaag met dezelfde 10 bieren en er is
+  een aparte dagranglijst. De kaarten liggen bij elk spel anders, zodat je de
+  plekken niet van een ander kunt overnemen.
+- Onder het bord staat de tekst van de laatste kaart nog eens groot.
 
-**Verder**
+### Bierquiz
 
-- Onder het bord staat de tekst van de laatst omgedraaide kaart nog eens
-  groot. Handig op een klein scherm met veel kaarten.
-- Een **ranglijst** per spelvorm en bordformaat: eerst telt het aantal beurten,
-  daarna de tijd.
+Tien vragen met vier antwoorden: welke spreuk hoort bij welk bier, welke
+stijl, hoeveel procent, welk bier is het sterkst of het bitterst. Per vraag
+heb je 20 seconden. Een goed antwoord is 100 punten, plus tot 50 punten extra
+als je snel bent.
+
+### Raad het bier
+
+Vijf rondes. Je krijgt een hint (stijl, alcohol, een stuk van de spreuk, …) en
+kiest het bier uit de lijst. Elke ronde begint met 100 punten; een extra hint
+kost 15 punten, een foute gok 20.
+
+### Wat is sterker?
+
+Je ziet een bier met zijn alcoholpercentage en een tweede bier zonder. Is het
+tweede sterker of lichter? Goed: door naar het volgende bier. Fout of langer
+dan 12 seconden nagedacht: einde. Het gaat om de langste reeks. Er is ook een
+variant met de bitterheid (IBU).
+
+### Woordzoeker
+
+Zoek de biernamen in het letterveld. *Klein* (11 × 11, ook schuin), *middel*
+(12 × 12) en *groot* (13 × 13): bij de laatste twee staan woorden ook
+achterstevoren. De ranglijst gaat op tijd.
+
+### Schuifpuzzel
+
+Schuif de tegels terug op hun plek, in 3 × 3, 4 × 4 of 5 × 5. De ranglijst
+gaat op het aantal zetten, daarna op tijd. Zijn er etiketplaatjes, dan wordt
+een etiket de puzzel; anders een getekende plaat.
+
+| Bierquiz | Raad het bier | Wat is sterker? |
+|---|---|---|
+| <img src="img/quiz.png" alt="De bierquiz" width="230"> | <img src="img/raad.png" alt="Raad het bier" width="230"> | <img src="img/sterker.png" alt="Wat is sterker?" width="230"> |
+
+| Woordzoeker | Schuifpuzzel | Ranglijst |
+|---|---|---|
+| <img src="img/woordzoeker.png" alt="De woordzoeker" width="230"> | <img src="img/schuif.png" alt="De schuifpuzzel" width="230"> | <img src="img/memory-ranglijst.png" alt="De ranglijst na een gewonnen spel" width="230"> |
+
+**Bij elk spel**
+
+- Een ranglijst (de beste tien).
 - Herlaad je de pagina of valt de verbinding weg, dan gaat het spel verder
   waar je was.
-- Bedienbaar met toetsenbord (Tab, pijltjes, Enter) en met schermlezers.
-
-| Gewonnen | Ranglijst |
-|---|---|
-| <img src="img/telefoon-gewonnen.png" alt="Het venster na het winnen met het invulveld voor je naam" width="280"> | <img src="img/telefoon-ranglijst.png" alt="De ranglijst van een bord" width="280"> |
-
-De startpagina (`index.html`) is een overzicht waar later meer spelletjes een
-eigen tegel krijgen:
-
-<img src="img/overzicht.png" alt="De overzichtspagina Jelster Games met de tegel Memory" width="640">
+- Bedienbaar met toetsenbord en met schermlezers.
 
 ---
 
 ## 2. Hoe het werkt (en waarom je niet kunt afkijken)
 
-Bij de meeste memoryspelletjes op internet stuurt de server alle kaarten in één
-keer naar de browser. Wie handig is, kijkt dan gewoon in de broncode waar alles
-ligt. Hier gebeurt dat niet: **de server houdt de kaarten bij zich** en geeft
-per tik precies één kaart prijs.
+Bij de meeste spelletjes op internet stuurt de server alles in één keer naar de
+browser: alle kaarten, alle antwoorden. Wie handig is, kijkt dan gewoon in de
+broncode. Hier gebeurt dat niet: **de server houdt de geheimen bij zich** en
+geeft per zet precies prijs wat je mag zien.
 
 ![Schema: de browser vraagt per tik om één kaart, de server kent de kaarten](img/schema-eerlijk-spelen.png)
 
-### De onderdelen
+### Is het spel altijd beschikbaar?
 
-Het hele project bestaat uit drie soorten bestanden:
+**Ja, op Strato wel.** Er hoeft daar niets te "draaien". De webserver van
+Strato start het Python-script zelf, elke keer dat iemand een zet doet, en
+stopt het direct daarna weer. Dat heet CGI.
+
+Alleen `dev_server.py` is anders: dat is de testserver voor thuis, en die
+werkt alleen zolang je hem zelf hebt gestart.
+
+### De onderdelen
 
 | Onderdeel | Taal | Wat het doet |
 |---|---|---|
 | De pagina's | HTML | Wat je ziet: het bord, de knoppen, de vensters. |
-| De opmaak | CSS: [Vanilla framework](https://vanillaframework.io) + `jelster.css` | Vanilla levert knoppen, vensters, meldingen, formulieren en navigatie. `jelster.css` voegt de Jelster-kleuren en de draaiende kaarten toe. |
-| Het script | JavaScript (`memory.js`) | Tekent de dichte kaarten en vraagt de server wat erop staat. |
-| De spelleider | Python | Schudt, bewaart de kaarten, telt beurten, meet de tijd, beheert de ranglijst. |
+| De opmaak | CSS: [Vanilla framework](https://vanillaframework.io) + `jelster.css` | Vanilla levert knoppen, vensters, formulieren en navigatie. `jelster.css` voegt de Jelster-kleuren toe. |
+| De scripts | JavaScript | Tekenen het spel en vragen de server wat er gebeurt. `kern.js` is gedeeld door alle spellen. |
+| De spelleider | Python | Schudt, bewaart de geheimen, telt, meet de tijd, beheert de ranglijsten. |
 
 ### De mappen
 
@@ -85,18 +124,18 @@ Alles wat naar Strato moet, zit in de map `site/`:
 
 ```
 site/
-├── index.html              overzicht van alle spelletjes
-├── check.html              installatiecontrole (zie stap 5)
-├── memory/index.html       het memoryspel
+├── index.html              startpagina met de tegels
+├── check.html              installatiecontrole (zie hoofdstuk 5)
+├── memory/  quiz/  raad/  sterker/  woordzoeker/  schuif/
+│                           per spel één pagina
 ├── static/
-│   ├── css/vanilla.min.css het Vanilla framework
-│   ├── css/jelster.css     eigen opmaak
-│   ├── js/memory.js        het spel in de browser
-│   └── img/                logo, achterkant van de kaart
-├── api/memory.cgi          ingang van de spelleider (Python)
+│   ├── css/                Vanilla, jelster.css en opmaak per spel
+│   ├── js/                 kern.js en één script per spel
+│   └── img/                logo, tegels, etiketten
+├── api/jelster.cgi         de ene ingang van de spelleider (Python)
 ├── _app/                   de spelregels (Python)        ← afgeschermd
-├── _data/spreuken.json     de bieren en hun spreuken     ← afgeschermd
-└── _var/                   spelstanden en ranglijst      ← afgeschermd
+├── _data/bieren.json       de bieren en hun spreuken     ← afgeschermd
+└── _var/                   spelstanden en ranglijsten    ← afgeschermd
 ```
 
 De drie mappen met een streepje ervoor zijn niet via de browser te openen. In
@@ -106,18 +145,20 @@ houden.
 Buiten `site/` staan alleen hulpmiddelen voor jezelf:
 
 ```
-dev_server.py     testserver voor thuis
-tests/            automatische tests van de spelregels
-tools/css/        gereedschap om het Vanilla-stylesheet opnieuw te bouwen
-docs/             deze handleiding
+dev_server.py            testserver voor thuis
+tests/                   automatische tests van de spelregels
+tools/installeer.sh      zet alles klaar op de server
+tools/haal_etiketten.py  haalt etiketplaatjes op
+tools/css/               gereedschap om het Vanilla-stylesheet opnieuw te bouwen
+docs/                    deze handleiding en SPEL_MAKEN.md (zelf een spel toevoegen)
 ```
 
 ---
 
 ## 3. Thuis uitproberen
 
-Je hebt alleen Python 3 nodig (3.6 of nieuwer). Er hoeft niets geïnstalleerd te
-worden.
+Je hebt alleen Python 3 nodig (3.7 of nieuwer voor de testserver). Er hoeft
+niets geïnstalleerd te worden.
 
 **Stap 1.** Open een terminal in de projectmap en start de testserver:
 
@@ -135,44 +176,72 @@ python3 dev_server.py --host 0.0.0.0
 
 en open op je telefoon (zelfde wifi) `http://<ip-adres-van-je-computer>:8000/`.
 
-De testserver gedraagt zich net als Strato: hij start `memory.cgi` voor elk
+De testserver gedraagt zich net als Strato: hij start `jelster.cgi` voor elk
 verzoek als los programma en blokkeert de mappen `_app`, `_data` en `_var`.
+Spelstanden van de testserver komen in de map `.dev-var`, niet in `site/`.
 
-**De automatische tests draaien** (controleren onder andere dat de server nooit
-een dichte kaart verklapt):
+**De automatische tests draaien** (controleren onder andere dat de server
+nooit een geheim verklapt):
 
 ```
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests
 ```
 
 ---
 
-## 4. De spreuken invullen en controleren
+## 4. De bieren, spreuken en etiketten
 
-Alle inhoud staat in één bestand: `site/_data/spreuken.json`. Per bier één
-regel:
+### Het bierbestand
+
+Alle inhoud staat in één bestand: `site/_data/bieren.json`. Per bier:
 
 ```json
-{"naam": "Witwasser", "stijl": "Witbier", "spreuk": "Orange is the new wit"}
+{"naam": "Witwasser", "spreuk": "Orange is the new wit", "stijl": "Witbier",
+ "alcohol": 5.5, "ibu": 16, "afbeelding": ""}
 ```
 
-- Een bier doet mee zodra `naam` en `spreuk` allebei zijn ingevuld.
-- Met `"actief": false` haal je een bier tijdelijk uit het spel.
-- `stijl`, `bron`, `gecontroleerd` en `notitie` zijn alleen voor jezelf; het
-  spel gebruikt ze niet.
-- Het aantal ingevulde spreuken bepaalt welke bordformaten er zijn: voor 36
-  kaarten zijn 18 spreuken nodig.
+| Veld | Gebruikt door |
+|---|---|
+| `naam` | alle spellen |
+| `spreuk` | memory, quiz, raad het bier |
+| `stijl` | quiz, raad het bier |
+| `alcohol`, `ibu` | quiz, raad het bier, wat is sterker? |
+| `afbeelding` | memory (etiket bij spreuk), schuifpuzzel |
 
-> **Let op: controleer de spreuken.** Er staan nu 18 bieren met een tekst in.
-> Die teksten komen uit zoekresultaten van de productpagina's op jelster.nl en
-> zijn **nog niet met de echte etiketten vergeleken** (de website en Untappd
-> waren vanuit de bouwomgeving niet bereikbaar). Bij 16 andere bieren staat de
-> naam al klaar met een lege spreuk. Loop het bestand na met de blikken en
-> flessen erbij en zet `"gecontroleerd": true` bij wat klopt.
+Een leeg veld is geen probleem: dat bier doet dan alleen niet mee waar het
+veld nodig is. `bron`, `notitie` en `gecontroleerd` zijn alleen voor jezelf.
+
+> **Let op: controleer de gegevens.** Er staan 52 bieren in; 34 hebben een
+> spreuk. Alles komt van de productpagina's op jelster.nl en is **niet één
+> voor één met de echte etiketten vergeleken** (overal staat nog
+> `"gecontroleerd": false`). Bij een steekproef van drie blikken klopte de
+> spreuk met het etiket. Loop het bestand na en zet `true` bij wat klopt.
+>
+> Bij *Viva La Vida* is de spreuk bewust leeg gelaten (de kopregel bevat een
+> krachtterm). Wil je hem wel, vul hem dan zelf in.
 
 Na een wijziging hoef je niets opnieuw te starten: het volgende nieuwe spel
-gebruikt het bestand zoals het dan is. Een tikfout in het bestand (een komma
-te veel) merk je meteen: de installatiecontrole meldt dan "te weinig spreuken".
+gebruikt het bestand zoals het dan is. Een tikfout (een komma te veel) merk je
+meteen: de installatiecontrole meldt dan "te weinig bieren".
+
+### Etiketten
+
+De foto's van de blikken en flessen zijn van de brouwerij en zitten daarom
+**niet** in dit project. Mag je ze gebruiken, dan haal je ze zo op:
+
+```
+python3 tools/haal_etiketten.py
+```
+
+Het script haalt per bier de hoofdfoto van jelster.nl, zet hem in
+`site/static/img/etiketten/` en vult `afbeelding` in `bieren.json` in. Dit
+duurt een paar minuten. Upload daarna de map `etiketten` en `bieren.json` naar
+je server (of draai het script op de server zelf).
+
+Op de memorykaart zie je alleen het midden van de foto, het stuk met de naam.
+De spreuk staat op het echte etiket onderaan en zou anders te lezen zijn.
+Gebruik je eigen foto's, dan stel je de uitsnede bij met twee getallen in
+`jelster.css` (zoek op `--jg-label-zoom`).
 
 ---
 
@@ -180,113 +249,175 @@ te veel) merk je meteen: de installatiecontrole meldt dan "te weinig spreuken".
 
 ### Eerst: wat is bekend over Python bij Strato
 
-Dit is uitgezocht in de documentatie van Strato en in ervaringen van anderen.
-Het is **niet op een echt Strato-pakket getest**; de installatiecontrole in
-stap 5.4 laat zien of het bij jou klopt.
+Dit komt van de hulppagina's van Strato zelf
+([CGI's installeren](https://www.strato.nl/faq/hosting/hoe-installeer-je-je-eigen-cgis/),
+[paden](https://www.strato.nl/faq/hosting/absolute-paden-en-locaties-van-tools/),
+[SSH/SFTP](https://www.strato.nl/faq/hosting/zo-gebruik-je-ssh-sftp/),
+[platform herkennen](https://www.strato.de/faq/hosting/wie-erkenne-ich-die-plattform-meines-hosting-pakets/)):
 
-- Strato draait Python-scripts als **CGI**: voor elk verzoek wordt het script
-  kort gestart. Daarop is dit project gebouwd; er is geen doorlopend
-  serverproces en geen `pip` nodig.
-- Volgens strato.nl hoort "Python & Ruby" bij de pakketten Basic, Advanced en
-  Pro.
-- Strato noemt als plek de map **`cgi-bin`** bovenaan je webruimte, het pad
-  `/usr/bin/python3`, bestandsrechten **755** en uploaden in **tekstmodus**
-  (ASCII).
-- Sinds 2025 bestaan er twee platforms. Bij pakketten besteld vanaf 28 mei 2025
-  (en sommige Pro-pakketten vanaf januari 2025) zit je op het nieuwe platform.
-  Je herkent het in het klantenpaneel aan het pad van je webruimte: begint het
-  met `/home/www`, dan is het nieuw; begint het met `/mnt/rid/…`, dan is het
-  het oude. **Over Python op het nieuwe platform is geen documentatie
-  gevonden.** Werkt het daar niet, zie dan "Plan B" onderaan deze stap.
+- Python-scripts draaien als **CGI**, vanaf het pakket Basic. Er is geen
+  doorlopend serverproces en geen `pip` nodig; daarop is dit project gebouwd.
+- Het pad van Python is `/usr/bin/python3`, scripts krijgen rechten **755**.
+- Strato noemt de map **`cgi-bin`** bovenaan je webruimte als plek voor
+  scripts. Het installatiescript zet daar een kopie neer; de pagina's vinden
+  zelf welke van de twee plekken werkt.
+- Pakketten besteld vanaf 31 maart 2025 (en sommige Pro-pakketten vanaf januari
+  2025) staan op een nieuw platform. Je herkent het aan het *Webspace pad* in
+  je pakketoverzicht: `/home/www` is nieuw, `/mnt/rid/…` is oud. Wat er op het
+  nieuwe platform anders is voor Python, beschrijft Strato niet. De
+  installatiecontrole in stap 7 laat zien of het bij jou werkt.
 
-### 5.1 Uploaden
+### Stap 1 — SSH-toegang aanmaken (eenmalig, in de browser)
 
-1. Maak in het klantenpaneel van Strato een SFTP-toegang aan
-   (*Databases en webruimte → SFTP & SSH*).
-2. Verbind met een SFTP-programma zoals FileZilla of WinSCP.
-3. Upload de **inhoud van de map `site/`** naar een map op je webruimte,
-   bijvoorbeeld `/jelster-games/`.
-4. Controleer dat de bestanden die met een punt beginnen (`.htaccess`) ook zijn
-   meegekomen. In FileZilla: *Server → Verborgen bestanden altijd tonen*.
+1. Log in bij Strato en ga naar **Databases en webspace → SFTP & SSH**.
+2. Klik **+ Nieuwe aanmaken**, kies type **SFTP + SSH**, startmap `/`, en stel
+   een wachtwoord in.
+3. Noteer de **gebruikersnaam** (iets als `su123456`) en rechtsboven de
+   **servernaam** (iets als `501234501.ssh.w1.strato.hosting`).
 
-> **Regeleinden.** `memory.cgi` moet Unix-regeleinden (LF) hebben. Haal je de
-> bestanden uit Git op Windows, zet dan vooraf `git config core.autocrlf input`
-> of upload `memory.cgi` in FileZilla via *Overdracht → Overdrachtstype →
-> ASCII*.
+### Stap 2 — Inloggen
 
-### 5.2 Rechten zetten
+Open een terminal (Windows: PowerShell, Mac: Terminal) en typ, met je eigen
+gegevens:
 
-Klik in je SFTP-programma met rechts op `api/memory.cgi` → *Bestandsrechten* →
-vul **755** in. De map `_var` moet schrijfbaar zijn voor de server (755 is bij
-Strato normaal gesproken genoeg; anders 775).
+```
+ssh su123456@501234501.ssh.w1.strato.hosting
+```
 
-### 5.3 Het adres koppelen
+Antwoord de eerste keer `yes` en typ je wachtwoord. Je ziet tijdens het typen
+niets verschijnen; dat is normaal.
 
-Laat een domein of subdomein (bijvoorbeeld `games.jouwdomein.nl`) naar de map
-`/jelster-games/` wijzen via *Domeinen → Domeinbeheer → Omleiding instellen →
-intern*. Of laat het zoals het is en gebruik `jouwdomein.nl/jelster-games/`.
-Zet ook het gratis SSL-certificaat aan voor dat (sub)domein.
+### Stap 3 — Controleren wat de server kan
 
-### 5.4 De installatiecontrole
+```
+git --version
+/usr/bin/python3 --version
+```
 
-Open `https://<jouw-adres>/check.html`. Deze pagina test alles wat het spel
-nodig heeft en zegt in gewone taal wat er mis is:
+Geven beide een versienummer, ga dan door. Geeft `git` een foutmelding, zie
+"Zonder git op de server" hieronder.
 
-<img src="img/installatiecontrole.png" alt="De installatiecontrole met negen groene vinkjes" width="320">
+### Stap 4 — Het project ophalen
 
-Alles groen? Dan ben je klaar: open `https://<jouw-adres>/` en speel.
+```
+git clone https://github.com/cschilder/Jelster-games.git jelster-repo
+```
 
-### 5.5 Als "De server van het spel antwoordt niet"
+### Stap 5 — Installeren
 
-Dan voert Strato scripts buiten `cgi-bin` niet uit. Doe dan dit:
+```
+cd jelster-repo
+sh tools/installeer.sh ../jelster-games
+```
 
-1. Kopieer `api/memory.cgi` naar de map `cgi-bin` bovenaan je webruimte en
-   noem hem daar **`jelster-memory.cgi`**.
-2. Zet de rechten op 755.
-3. Open `check.html` opnieuw.
+Het script doet vijf dingen:
 
-Het script zoekt zelf de map `_app` op (in de mappen naast `cgi-bin`) en de
-pagina's proberen vanzelf ook `/cgi-bin/jelster-memory.cgi`. Vindt het script
-de map niet, vul dan bovenaan `jelster-memory.cgi` het pad in bij `SITE_DIR`.
+1. het kopieert de site naar de map `jelster-games`;
+2. het zet de bestandsrechten goed;
+3. het schermt de map `jelster-repo` af voor bezoekers;
+4. het zet een kopie van het script in `cgi-bin`;
+5. het draait het spel één keer op proef.
+
+Je moet twee keer `in orde:` zien.
+
+### Stap 6 — Het adres koppelen (in de browser)
+
+Laat bij **Domeinen → Domeinbeheer** een (sub)domein, bijvoorbeeld
+`games.jouwdomein.nl`, intern verwijzen naar de map `/jelster-games` en zet het
+gratis SSL-certificaat aan. Sla je dit over, dan staat de site op
+`jouwdomein.nl/jelster-games/`.
+
+### Stap 7 — De installatiecontrole
+
+Open `https://<jouw-adres>/check.html`. Deze pagina test alles wat de
+spelletjes nodig hebben en zegt in gewone taal wat er mis is:
+
+<img src="img/installatiecontrole.png" alt="De installatiecontrole met groene vinkjes" width="320">
+
+Alles groen? Dan ben je klaar.
+
+### Later bijwerken
+
+```
+cd jelster-repo
+git pull
+sh tools/installeer.sh ../jelster-games
+```
+
+Spelstanden en ranglijsten (in `_var`) blijven daarbij staan. Een ranglijst
+leegmaken doe je door het bestand weg te halen, bijvoorbeeld:
+
+```
+rm ../jelster-games/_var/s-*/scores-woordzoeker.json
+```
+
+> Heb je `bieren.json` op de server zelf aangepast? Bij bijwerken wordt het
+> overschreven door de versie uit het project. Pas het dus in het project aan,
+> of bewaar eerst een kopie.
+
+### Zonder git op de server
+
+Haal het project dan op je eigen computer op en stuur de map door:
+
+```
+git clone https://github.com/cschilder/Jelster-games.git jelster-repo
+scp -r jelster-repo su123456@501234501.ssh.w1.strato.hosting:jelster-repo
+```
+
+Log daarna in (stap 2) en ga verder bij stap 5.
+
+### Zonder opdrachtregel (met FileZilla of WinSCP)
+
+1. Maak een SFTP-toegang aan en verbind met je SFTP-programma.
+2. Zet *Verborgen bestanden tonen* aan, anders komen de `.htaccess`-bestanden
+   niet mee.
+3. Upload de **inhoud van de map `site/`** naar bijvoorbeeld `/jelster-games/`.
+4. Zet de rechten van `api/jelster.cgi` op **755**.
+5. Kopieer `api/jelster.cgi` ook naar de map `cgi-bin` bovenaan je webruimte
+   (rechten 755).
+6. Ga verder bij stap 6.
+
+Bij een latere upload: laat de map `_var` op de server met rust, daar staan de
+ranglijsten in.
 
 ### Plan B: geen Python op jouw pakket
 
-Blijft de controle rood, dan draait jouw pakket geen Python-CGI. PHP werkt op
-elk Strato-pakket. De spelleider is klein (ongeveer 500 regels) en kan één op
-één naar PHP worden overgezet; de pagina's, de opmaak en `memory.js` blijven
-dan precies hetzelfde.
+Blijft de controle rood bij "Python werkt op de server", dan draait jouw pakket
+geen Python-CGI. PHP werkt op elk Strato-pakket; de spelleider kan naar PHP
+worden overgezet terwijl de pagina's, de opmaak en de scripts gelijk blijven.
 
 ---
 
 ## 6. Vals spelen: wat is dichtgezet en wat kan niemand voorkomen
 
-### Dichtgezet
+### Voor alle spellen dichtgezet
 
 | Truc | Waarom het niet werkt |
 |---|---|
-| In de broncode of met de ontwikkelhulpmiddelen van de browser kijken waar de kaarten liggen | De kaarten zijn nooit naar de browser gestuurd. Er valt niets te vinden. |
-| Een kaart bekijken zonder dat het een beurt kost | Elke kaart die de server prijsgeeft, wordt op de server geteld. |
-| De pagina herladen om een omgedraaide kaart "terug te leggen" | De server onthoudt welke kaart open ligt; na herladen ligt hij er nog. |
-| Heel snel of tegelijk op meerdere kaarten tikken om er meer te zien | Verzoeken voor hetzelfde spel worden één voor één afgehandeld; alleen de eerste telt. |
-| De klok of het aantal beurten in de browser aanpassen | Wat je in beeld ziet is alleen weergave. De ranglijst gebruikt de cijfers van de server. |
-| Zelf een score naar de ranglijst sturen | Je kunt alleen een *naam* insturen bij een spel dat de server zelf als uitgespeeld heeft geregistreerd, en maar één keer. |
-| Het spel van iemand anders overnemen | Elk spel heeft een onraadbaar kaartje van 32 willekeurige tekens. |
-| De volgorde van het schudden voorspellen | Er wordt geschud met de toevalsbron van het besturingssysteem. |
+| In de broncode of de ontwikkelhulpmiddelen van de browser het antwoord opzoeken | Het antwoord is nooit naar de browser gestuurd. |
+| De klok, de punten of het aantal zetten in de browser aanpassen | Wat je ziet is alleen weergave. De ranglijst gebruikt de cijfers van de server. |
+| Zelf een score insturen | Je kunt alleen een *naam* insturen bij een spel dat de server zelf als uitgespeeld heeft geregistreerd, en maar één keer. |
+| Twee zetten tegelijk sturen om er één gratis te krijgen | Per spel wordt elke zet genummerd; van twee gelijktijdige zetten telt er één. |
+| De pagina herladen om een zet terug te draaien | De stand staat op de server; na herladen is hij hetzelfde. |
+| Het spel van iemand anders overnemen | Elk spel heeft een onraadbaar kaartje van willekeurige tekens. |
 | De bestanden met de spelstand downloaden | De map is afgeschermd én de bestanden staan in een submap met een willekeurige naam. |
 | Rare tekens of HTML in je naam zetten | Die worden eruit gehaald; namen worden altijd als platte tekst getoond. |
+| Een uitslag die sneller is dan een mens kan | Die komt niet op de ranglijst. |
 
-### Wat niemand kan voorkomen
+### Per spel: wat de server wel en niet kan
 
-Wees hier eerlijk over tegen spelers als er iets te winnen valt:
+| Spel | Zeker | Niet te voorkomen |
+|---|---|---|
+| Memory | De kaarten blijven op de server; elke omgedraaide kaart telt. | Meeschrijven op papier, of opnieuw beginnen tot je geluk hebt. |
+| Bierquiz | Het goede antwoord komt pas na jouw antwoord; de 20 seconden meet de server. | Het antwoord opzoeken binnen de tijd; vaak spelen en alles onthouden. |
+| Raad het bier | Het bier en de volgende hints blijven op de server. | Opzoeken op jelster.nl. |
+| Wat is sterker? | Het percentage van het tweede bier komt pas na je keuze. | De percentages uit je hoofd leren of opzoeken. |
+| Woordzoeker | De server meet de tijd en controleert elk woord. | Het hele letterveld móét naar de browser; een programma kan de woorden dus vinden. |
+| Schuifpuzzel | De server speelt elke zet na en telt ze. | De oplossing is zichtbaar; een programma kan de kortste route uitrekenen. |
 
-- **Meeschrijven.** Wie elke omgedraaide kaart op papier noteert (of een
-  programma dat laat doen), heeft een perfect geheugen. Dat is bij elk
-  memoryspel zo, ook aan de keukentafel.
-- **Opnieuw beginnen** tot je een keer geluk hebt met de eerste kaarten.
-- **Samen spelen** met iemand die meekijkt.
-
-De server weigert wel uitslagen die sneller zijn dan een mens kan tikken, en
-remt wie honderden verzoeken per minuut stuurt.
+Wees hier eerlijk over tegen spelers als er iets te winnen valt: bij de
+woordzoeker en de schuifpuzzel kan de server niet bewijzen dat een mens heeft
+gespeeld.
 
 ### Privacy
 
@@ -295,29 +426,29 @@ remt wie honderden verzoeken per minuut stuurt.
 - De browser onthoudt lokaal het kaartje van het lopende spel, je laatste
   keuze en de naam die je invulde.
 - Op de server staat van een bezoeker alleen een onherkenbare afgeleide (hash)
-  van het IP-adres, maximaal een uur, voor de rem op te veel verzoeken.
+  van het IP-adres, kort, voor de rem op te veel verzoeken.
 - De naam op de ranglijst is voor iedereen zichtbaar; dat staat er bij het
   invullen bij.
 
 ---
 
-## 7. Uiterlijk aanpassen
+## 7. Uiterlijk en instellingen aanpassen
 
 | Wat | Waar |
 |---|---|
-| Kleuren | Bovenaan `site/static/css/jelster.css` staan ze bij elkaar (`--jg-amber`, `--jg-cream`, …). |
-| Achterkant van de kaarten | Vervang `site/static/img/kaart-achterkant.svg` door je eigen logo (vierkant SVG). |
+| Kleuren | Bovenaan `site/static/css/jelster.css` (`--jg-amber`, `--jg-cream`, …). |
+| Achterkant van de memorykaarten | `site/static/img/kaart-achterkant.svg`. |
 | Logo linksboven en het pictogram in het tabblad | `site/static/img/mark.svg` en `favicon.svg`. |
-| Teksten op de pagina | `site/memory/index.html` en `site/index.html`. |
-| Bordformaten, tijdslimieten, lengte van de ranglijst | `site/_app/config.py`. |
+| De plaatjes op de tegels | `site/static/img/tegel-<spel>.svg`. |
+| Teksten op een pagina | `site/<spel>/index.html` en `site/index.html`. |
+| Bordformaten van memory, lengte van de ranglijst | `site/_app/config.py`. |
+| Regels van een spel (tijd per vraag, punten, grootte van het veld) | Bovenaan `site/_app/spel_<spel>.py` of `<spel>_game.py`; elk getal heeft een regel uitleg. |
 
 **Het Vanilla framework** staat als kant-en-klaar bestand in
-`site/static/css/vanilla.min.css`. Het is een afgeslankte versie (raster,
-knoppen, kaarten, vensters, meldingen, navigatie, formulieren, lijsten,
-pictogrammen) zonder de lettertypen van Canonical: de pagina gebruikt het
-lettertype van het apparaat zelf. Heb je voor een volgend spel een ander
-Vanilla-onderdeel nodig, voeg het dan toe in `tools/css/vanilla.scss` en bouw
-opnieuw:
+`site/static/css/vanilla.min.css`. Het is een afgeslankte versie zonder de
+lettertypen van Canonical: de pagina gebruikt het lettertype van het apparaat
+zelf. Heb je een ander Vanilla-onderdeel nodig, voeg het dan toe in
+`tools/css/vanilla.scss` en bouw opnieuw:
 
 ```
 cd tools/css
@@ -325,49 +456,26 @@ npm install
 npm run build
 ```
 
-Vanilla levert alleen opmaak, geen JavaScript. Het openen en sluiten van
-vensters en het uitklapmenu zitten daarom in `memory.js` en `site.js`.
+**Zelf een spel toevoegen**: zie `docs/SPEL_MAKEN.md`. Opslag, ranglijst,
+vensters en de installatiecontrole zijn gedeeld; een nieuw spel is één
+Python-bestand, één pagina en één script.
 
 ---
 
-## 8. Mogelijkheden voor hierna
-
-Alles hieronder past op dezelfde basis (HTML + Vanilla + Python-CGI) en op
-dezelfde manier: de server is de baas, de browser tekent.
-
-**Uitbreidingen van het memoryspel**
-
-| Idee | Wat ervoor nodig is |
-|---|---|
-| **Etiket bij spreuk**: de ene kaart is een foto van het etiket | Foto's van de etiketten en een regel `"afbeelding"` per bier. |
-| **Samen op één tablet**: om de beurt, wie de meeste paren heeft wint | Een derde spelvorm; de server houdt bij wie er aan de beurt is. |
-| **Dagbord**: iedereen krijgt vandaag hetzelfde bord, één poging | Een bord per datum op de server en een dagranglijst. |
-| **Speciaal bord** voor een evenement of bierrelease | Een tweede spreukenbestand en een keuze in het startvenster. |
-
-**Andere mini-spelletjes voor de overzichtspagina**
-
-| Spel | Hoe het werkt | Eerlijk te houden? |
-|---|---|---|
-| **Bierquiz** | Tien vragen: welke spreuk hoort bij welk bier, welke stijl, hoeveel procent. | Ja: de server kiest de vragen en kijkt de antwoorden na. |
-| **Raad het bier** | Een biernaam raden in zes pogingen, met per letter een aanwijzing. | Ja: het woord blijft op de server. |
-| **Schuifpuzzel** | Een etiket in stukjes weer goed schuiven. | Deels: de oplossing is zichtbaar, de server telt de zetten. |
-| **Woordzoeker** | Biernamen zoeken in een letterveld. | Ja: de server weet waar de woorden staan. |
-| **Wat is sterker?** | Twee bieren naast elkaar: welke heeft het hoogste percentage? Zo lang mogelijk goed blijven raden. | Ja: het percentage komt pas na je keuze. |
-
-Elk nieuw spel krijgt een eigen map (zoals `memory/`), een eigen ingang in
-`api/` en een tegel op `index.html`. De opslag, de rem op te veel verzoeken en
-de installatiecontrole kunnen worden hergebruikt.
-
----
-
-## 9. Problemen oplossen
+## 8. Problemen oplossen
 
 | Wat je ziet | Oorzaak en oplossing |
 |---|---|
-| `500 Internal Server Error` bij `api/memory.cgi` | Rechten niet op 755, Windows-regeleinden in het bestand, of de eerste regel (`#!/usr/bin/python3`) klopt niet voor jouw server. |
-| Je ziet de Python-code als tekst | De server voert scripts in deze map niet uit. Gebruik `cgi-bin` (stap 5.5). |
+| `500 Internal Server Error` bij `jelster.cgi` | Rechten niet op 755, Windows-regeleinden in het bestand, of de eerste regel (`#!/usr/bin/python3`) klopt niet voor jouw server. Draai `sh tools/installeer.sh` opnieuw; stap 5/5 laat de fout zien. |
+| Je ziet de Python-code als tekst | De server voert scripts in de map `api` niet uit. Dat is niet erg zolang de kopie in `cgi-bin` werkt; `check.html` meldt welk adres gebruikt wordt. |
+| "De server van de spelletjes antwoordt niet" | Geen van beide plekken werkt. Controleer of `cgi-bin/jelster.cgi` bestaat en rechten 755 heeft. |
 | "De server kan niet schrijven in de map _var" | Geef `_var` schrijfrechten (755 of 775). |
 | "De map _var is leesbaar voor iedereen" | Het bestand `_var/.htaccess` ontbreekt. Upload het opnieuw; verborgen bestanden worden door sommige programma's overgeslagen. |
-| De hele site geeft een 500-fout na het uploaden | Een regel in `site/.htaccess` wordt door de server niet geaccepteerd. Hernoem dat bestand tijdelijk; werkt de site dan wel, haal dan de regel `Options -Indexes` weg. |
+| De hele site geeft een 500-fout na het uploaden | Een regel in `site/.htaccess` wordt door de server niet geaccepteerd. Bovenaan dat bestand staat welke regels je kunt weghalen. |
 | "Dit spel is verlopen" | Een spel dat zes uur niet is aangeraakt, wordt opgeruimd. Start een nieuw spel. |
-| Er ging iets mis op de server | De foutmelding staat in `_var/s-…/fouten.log` (alleen via SFTP te lezen). |
+| "Er ging iets mis op de server" | De foutmelding staat in `_var/s-…/fouten.log` (alleen via SSH of SFTP te lezen). |
+| Een spel ontbreekt of zegt "te weinig bieren" | In `bieren.json` ontbreken gegevens die dat spel nodig heeft (zie de tabel in hoofdstuk 4). |
+
+**Niet getest**: Safari en Firefox (alleen Chromium), en het nieuwe
+Strato-platform. Werkt daar iets niet, dan is `check.html` de eerste plek om
+te kijken.

@@ -1,40 +1,53 @@
 # Jelster Games
 
-Mini-spelletjes rond de bieren van brouwerij Jelster. Het eerste spel is een
-**memory** met de spreuken van de bieren.
+Zes mini-spelletjes rond de bieren van brouwerij Jelster: **Memory**,
+**Bierquiz**, **Raad het bier**, **Wat is sterker?**, **Woordzoeker** en
+**Schuifpuzzel**.
 
-<img src="docs/img/telefoon-spelen.png" alt="Jelster Memory op een telefoon" width="260"> <img src="docs/img/telefoon-bier-bij-spreuk.png" alt="De spelvorm bier bij spreuk" width="260">
+<img src="docs/img/overzicht.png" alt="De startpagina met zes tegels" width="640">
 
 - **HTML + Python**: gewone pagina's, opmaak met het
   [Vanilla framework](https://vanillaframework.io), een kleine Python-server
   (CGI, alleen de standaardbibliotheek) die past op gedeelde hosting bij Strato.
-- **Eerlijk**: de server kent de kaarten, de browser niet. Beurten, tijd en
-  ranglijst worden op de server bijgehouden.
+- **Eerlijk**: de server kent de antwoorden, de browser niet. Zetten, tijd en
+  ranglijsten worden op de server bijgehouden.
 - **Elk scherm**: telefoon, tablet en computer, staand en liggend.
 
-## Snel starten
+## Snel starten (thuis)
 
 ```
 python3 dev_server.py
 ```
 
-Open daarna <http://localhost:8000/>. Meer is er niet nodig (Python 3.6 of
+Open daarna <http://localhost:8000/>. Meer is er niet nodig (Python 3.7 of
 nieuwer).
+
+## Op de server zetten
+
+```
+git clone https://github.com/cschilder/Jelster-games.git jelster-repo
+cd jelster-repo
+sh tools/installeer.sh ../jelster-games
+```
+
+Open daarna `https://<jouw-adres>/check.html`. De volledige uitleg staat in
+hoofdstuk 5 van de handleiding.
 
 ## Verder lezen
 
-**[docs/HANDLEIDING.md](docs/HANDLEIDING.md)** — stap voor stap, met
-afbeeldingen: hoe het werkt, de spreuken invullen, op Strato zetten, wat er
-tegen vals spelen is gedaan en welke spelletjes hierna kunnen.
+- **[docs/HANDLEIDING.md](docs/HANDLEIDING.md)** — stap voor stap, met
+  afbeeldingen: wat je krijgt, hoe het werkt, de bieren invullen, op Strato
+  zetten en wat er tegen vals spelen is gedaan.
+- **[docs/SPEL_MAKEN.md](docs/SPEL_MAKEN.md)** — zelf een spel toevoegen.
 
 ## Tests
 
 ```
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests
 ```
 
 ## Licenties
 
 Het Vanilla framework (`site/static/css/vanilla.min.css`) is van Canonical en
-valt onder de LGPL-3.0. De namen en spreuken van de bieren zijn van brouwerij
-Jelster.
+valt onder de LGPL-3.0. De namen, spreuken en etiketten van de bieren zijn van
+brouwerij Jelster; de etiketfoto's zitten daarom niet in dit project.
