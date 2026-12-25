@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <!-- Achterkant van de speelkaart: een hopbel. Vervang dit bestand door je
+       eigen logo (vierkant SVG) om de kaarten een ander uiterlijk te geven. -->
+  <g fill="none" stroke="#1b1509" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round" opacity="0.82">
+    <path d="M50 14c-3 6-3 10 0 14"/>
+    <path d="M50 28c-12 2-19 9-19 17 6 1 13-1 19-7 6 6 13 8 19 7 0-8-7-15-19-17z" fill="#1b1509" fill-opacity="0.10"/>
+    <path d="M33 47c-4 5-5 11-2 17 6-1 12-4 19-11 7 7 13 10 19 11 3-6 2-12-2-17" fill="#1b1509" fill-opacity="0.10"/>
+    <path d="M35 65c-1 5 1 10 5 14 4-2 7-5 10-10 3 5 6 8 10 10 4-4 6-9 5-14" fill="#1b1509" fill-opacity="0.10"/>
+    <path d="M44 79c1 4 3 7 6 9 3-2 5-5 6-9"/>
+  </g>
+</svg>

@@ -1,0 +1,59 @@
+// Vanilla framework (https://vanillaframework.io, Canonical, LGPL-3.0),
+// afgeslankt tot de onderdelen die de Jelster-spelletjes gebruiken.
+//
+// Bouwen:  cd tools/css && npm install && npm run build
+// Resultaat: site/static/css/vanilla.min.css  (dat bestand staat gewoon in Git,
+// je hoeft dus alleen opnieuw te bouwen als je hier iets verandert).
+
+// Instellingen MOETEN voor de import staan.
+// Systeemlettertypen: geen lettertypen van een externe server (sneller, en
+// er gaat geen bezoekersdata naar derden).
+$font-base-family: 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif';
+$font-monospace: 'ui-monospace, Consolas, Monaco, monospace';
+
+@import 'vanilla-framework';
+
+// Basis (reset, thema's, typografie, knoppen, formulieren, tabellen, ...)
+@include vf-base;
+
+// Patronen
+@include vf-p-grid;
+@include vf-p-buttons;
+@include vf-p-card;
+@include vf-p-modal;
+@include vf-p-notification;
+@include vf-p-navigation;
+@include vf-p-strip;
+@include vf-p-chip;
+@include vf-p-forms;
+@include vf-p-form-help-text;
+@include vf-p-form-tick-elements;
+@include vf-p-form-validation;
+@include vf-p-headings;
+@include vf-p-lists;
+@include vf-p-icons;
+
+// Hulpklassen (zelfde volgorde als het volledige framework)
+@include vf-u-align;
+@include vf-u-animations;
+@include vf-u-baseline-grid;
+@include vf-u-clearfix;
+@include vf-u-embedded-media;
+@include vf-u-equal-height;
+@include vf-u-floats;
+@include vf-u-has-icon;
+@include vf-u-image-position;
+@include vf-u-layout;
+@include vf-u-margin-collapse;
+@include vf-u-no-max-width;
+@include vf-u-off-screen;
+@include vf-u-padding-collapse;
+@include vf-u-truncate;
+@include vf-u-text-muted;
+@include vf-u-vertical-spacing;
+@include vf-u-vertically-center;
+@include vf-u-hide;
+@include vf-u-show;
+@include vf-u-no-print;
+@include vf-u-text-max-width;
+@include vf-u-text-figures;

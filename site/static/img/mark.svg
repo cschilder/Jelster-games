@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Jelster Games">
+  <rect width="64" height="64" rx="14" fill="#f2a71b"/>
+  <path d="M38 14v25c0 6.6-4.4 11-11 11-5.4 0-9.4-3-10.6-8l7-2.2c.5 2.2 1.8 3.4 3.6 3.4 2.2 0 3.6-1.5 3.6-4.2V14z" fill="#1b1509"/>
+  <circle cx="47" cy="45" r="4.5" fill="#1b1509"/>
+</svg>

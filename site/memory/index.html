@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Memory · Jelster Games</title>
+  <meta name="description" content="Memory met de spreuken van de Jelster-bieren. Vind alle paren in zo min mogelijk beurten.">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/vanilla.min.css">
+  <link rel="stylesheet" href="../static/css/jelster.css">
+  <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
+  <meta name="jelster-api" content="../api/memory.cgi ../cgi-bin/jelster-memory.cgi /cgi-bin/jelster-memory.cgi">
+  <script src="../static/js/memory.js" defer></script>
+</head>
+<body class="is-dark jg-page jg-page--game">
+
+  <header class="p-navigation is-dark jg-nav" id="navigation">
+    <div class="p-navigation__row">
+      <div class="p-navigation__banner">
+        <div class="p-navigation__logo">
+          <a class="p-navigation__item jg-brand" href="../">
+            <img class="jg-brand__mark" src="../static/img/mark.svg" alt="" width="28" height="28">
+            <span class="jg-brand__name">Jelster Games</span>
+          </a>
+        </div>
+        <ul class="p-navigation__items jg-nav__toggle">
+          <li class="p-navigation__item">
+            <button class="p-navigation__link--menu-toggle js-menu-button" type="button"
+                    aria-controls="hoofdmenu" aria-expanded="false">Menu</button>
+          </li>
+        </ul>
+      </div>
+      <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
+        <ul class="p-navigation__items">
+          <li class="p-navigation__item"><a class="p-navigation__link" href="../">Alle spelletjes</a></li>
+          <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Memory</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main class="jg-game" id="spel">
+    <h1 class="u-off-screen">Jelster Memory</h1>
+
+    <noscript>
+      <div class="p-notification--caution jg-notice">
+        <div class="p-notification__content">
+          <h2 class="p-notification__title">JavaScript staat uit</h2>
+          <p class="p-notification__message">Dit spel heeft JavaScript nodig. Zet het aan in je browser en laad de pagina opnieuw.</p>
+        </div>
+      </div>
+    </noscript>
+
+    <div class="jg-bar" aria-label="Stand van het spel">
+      <div class="jg-stats">
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Beurten</span><span class="p-chip__value" id="stat-moves">0</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Paren</span><span class="p-chip__value" id="stat-pairs">0/0</span></span>
+        <span class="p-chip is-readonly jg-stat"><span class="p-chip__lead">Tijd</span><span class="p-chip__value" id="stat-time">0:00</span></span>
+      </div>
+      <div class="jg-actions">
+        <button class="p-button is-dense jg-actions__btn" type="button" id="btn-scores">Ranglijst</button>
+        <button class="p-button--positive is-dense jg-actions__btn" type="button" id="btn-new">Nieuw spel</button>
+      </div>
+    </div>
+
+    <div class="jg-notice u-hide" id="notice" role="alert"></div>
+
+    <div class="jg-board-wrap" id="board-wrap">
+      <div class="jg-board" id="board" role="group" aria-label="Speelbord"></div>
+      <p class="jg-board__empty" id="board-empty">Het spel wordt geladen…</p>
+    </div>
+
+    <div class="jg-readout" id="readout" aria-live="polite" aria-atomic="true">
+      <span class="jg-readout__label" id="readout-label">Tip</span>
+      <span class="jg-readout__text" id="readout-text">Tik op een kaart om hem om te draaien.</span>
+    </div>
+  </main>
+
+  <!-- Nieuw spel -->
+  <div class="p-modal u-hide" id="modal-new">
+    <section class="p-modal__dialog jg-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-new-title">
+      <header class="p-modal__header">
+        <h2 class="p-modal__title" id="modal-new-title">Nieuw spel</h2>
+        <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
+      </header>
+      <form id="form-new">
+        <fieldset class="jg-fieldset">
+          <legend>Spelvorm</legend>
+          <label class="p-radio">
+            <input type="radio" class="p-radio__input" name="mode" value="spreuk" checked aria-labelledby="mode-spreuk">
+            <span class="p-radio__label" id="mode-spreuk"><strong>Spreuk bij spreuk</strong> — zoek twee keer dezelfde spreuk</span>
+          </label>
+          <label class="p-radio">
+            <input type="radio" class="p-radio__input" name="mode" value="bier" aria-labelledby="mode-bier">
+            <span class="p-radio__label" id="mode-bier"><strong>Bier bij spreuk</strong> — zoek bij elke spreuk het juiste bier (voor kenners)</span>
+          </label>
+        </fieldset>
+        <fieldset class="jg-fieldset">
+          <legend>Aantal kaarten</legend>
+          <div class="jg-sizes" id="size-options"></div>
+        </fieldset>
+        <footer class="p-modal__footer">
+          <button class="p-button u-no-margin--bottom" type="button" data-close>Annuleren</button>
+          <button class="p-button--positive u-no-margin--bottom" type="submit" id="btn-start">Start</button>
+        </footer>
+      </form>
+    </section>
+  </div>
+
+  <!-- Gewonnen -->
+  <div class="p-modal u-hide" id="modal-win">
+    <section class="p-modal__dialog jg-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-win-title">
+      <header class="p-modal__header">
+        <h2 class="p-modal__title" id="modal-win-title">Proost, alle paren gevonden!</h2>
+        <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
+      </header>
+      <p class="jg-result" id="win-summary"></p>
+      <form id="form-score" class="u-hide">
+        <label for="score-name">Jouw naam voor de ranglijst</label>
+        <input type="text" id="score-name" name="name" maxlength="20" autocomplete="nickname" required>
+        <p class="p-form-help-text">Maximaal 20 tekens. De naam is voor iedereen zichtbaar.</p>
+        <button class="p-button--positive" type="submit" id="btn-save">Op de ranglijst zetten</button>
+      </form>
+      <p class="jg-result__note u-hide" id="win-note"></p>
+      <div id="win-scores"></div>
+      <footer class="p-modal__footer">
+        <button class="p-button u-no-margin--bottom" type="button" data-close>Sluiten</button>
+        <button class="p-button--positive u-no-margin--bottom" type="button" id="btn-again">Nog een keer</button>
+      </footer>
+    </section>
+  </div>
+
+  <!-- Ranglijst -->
+  <div class="p-modal u-hide" id="modal-scores">
+    <section class="p-modal__dialog jg-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-scores-title">
+      <header class="p-modal__header">
+        <h2 class="p-modal__title" id="modal-scores-title">Ranglijst</h2>
+        <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
+      </header>
+      <form class="jg-scorepick" id="form-scores">
+        <div class="jg-scorepick__field">
+          <label for="scores-mode">Spelvorm</label>
+          <select id="scores-mode" name="mode">
+            <option value="spreuk">Spreuk bij spreuk</option>
+            <option value="bier">Bier bij spreuk</option>
+          </select>
+        </div>
+        <div class="jg-scorepick__field">
+          <label for="scores-pairs">Aantal kaarten</label>
+          <select id="scores-pairs" name="pairs"></select>
+        </div>
+      </form>
+      <div id="scores-list" aria-live="polite"></div>
+      <footer class="p-modal__footer">
+        <button class="p-button u-no-margin--bottom" type="button" data-close>Sluiten</button>
+      </footer>
+    </section>
+  </div>
+
+</body>
+</html>

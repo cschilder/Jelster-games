@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Installatiecontrole · Jelster Games</title>
+  <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="static/css/vanilla.min.css">
+  <link rel="stylesheet" href="static/css/jelster.css">
+  <meta name="jelster-api" content="api/memory.cgi cgi-bin/jelster-memory.cgi /cgi-bin/jelster-memory.cgi">
+  <script src="static/js/check.js" defer></script>
+</head>
+<body class="is-dark jg-page">
+  <main>
+    <section class="jg-hero">
+      <div class="row">
+        <div class="col-8">
+          <h1 class="p-heading--2 jg-hero__title">Installatiecontrole</h1>
+          <p class="jg-hero__lead">Deze pagina test of de spelletjes goed op de server staan. Alles groen? Dan kun je spelen. Staat er iets rood, dan zie je erbij wat je moet doen.</p>
+        </div>
+      </div>
+    </section>
+    <section class="p-strip is-shallow">
+      <div class="row">
+        <div class="col-8">
+          <ul class="jg-checks" id="checks"><li class="jg-check"><span class="jg-check__mark">…</span><span class="jg-check__title">Bezig met controleren</span></li></ul>
+          <p id="summary" role="status"></p>
+          <p><a class="p-button--positive" href="memory/">Naar het spel</a> <button class="p-button" type="button" id="again">Opnieuw controleren</button></p>
+          <noscript><p>Zet JavaScript aan om de controle uit te voeren.</p></noscript>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

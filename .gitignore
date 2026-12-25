@@ -1,0 +1,15 @@
+# Lokale spelstand en highscores (wordt door de server zelf aangemaakt)
+site/_var/*
+!site/_var/.htaccess
+!site/_var/index.html
+
+# Python
+__pycache__/
+*.pyc
+
+# CSS-bouwgereedschap
+node_modules/
+tools/css/build/
+
+# Eigen instellingen voor de server (bevat paden van jouw hosting)
+site/_app/config_local.py

@@ -1,0 +1,45 @@
+{
+  "uitleg": [
+    "De inhoud van het memoryspel: per bier één spreuk.",
+    "Een bier doet mee zodra 'naam' en 'spreuk' allebei zijn ingevuld. Zet 'actief' op false om een bier tijdelijk uit het spel te halen.",
+    "'gecontroleerd' is alleen een geheugensteuntje voor jezelf: zet het op true als je de spreuk met het echte etiket hebt vergeleken.",
+    "De spreuken hieronder zijn overgenomen uit zoekresultaten van de productpagina's op jelster.nl (december 2026) en zijn nog NIET met de etiketten vergeleken."
+  ],
+  "bieren": [
+    {"naam": "Bionic Blacksmith", "stijl": "Black IPA", "spreuk": "Bier waar je borsthaar van krijgt.", "bron": "https://jelster.nl/product/bionic-blacksmith/", "gecontroleerd": false},
+    {"naam": "Yellow Jelster", "stijl": "Belgisch blond", "spreuk": "Het is geel en het vliegt naar binnen …", "bron": "https://jelster.nl/product/yellow-jelster/", "gecontroleerd": false},
+    {"naam": "Hazy je wel", "stijl": "Hazy IPA", "spreuk": "Een tropisch hopsapje met een romig mondgevoel en een klein zoetje.", "bron": "https://jelster.nl/product/hazy-je-wel-ipa/", "gecontroleerd": false},
+    {"naam": "Niks geen tralala", "stijl": "Tripel", "spreuk": "Krachtig als een aangespoelde zeemansrochel", "bron": "https://jelster.nl/product/niks-geen-tralala/", "gecontroleerd": false},
+    {"naam": "Allemaal Tralala", "stijl": "Barrel aged imperial blond", "spreuk": "Liefde van het vat", "bron": "https://jelster.nl/product/allemaal-tralala/", "gecontroleerd": false},
+    {"naam": "She Likes The Dark", "stijl": "Imperial stout", "spreuk": "Dikke vette imperial stout.", "bron": "https://jelster.nl/product/she-likes-the-dark/", "gecontroleerd": false},
+    {"naam": "Stay Brutal", "stijl": "Mexicake stout", "spreuk": "Fire * Darkness * Chocolate * Cinnamon * Vanilla * in a METAL can", "bron": "https://jelster.nl/product/stay-brutal-stout/", "gecontroleerd": false},
+    {"naam": "Mango Warrior", "stijl": "Milkshake IPA", "spreuk": "Shake up your day with this mango IPA", "bron": "https://jelster.nl/product/mango-warrior/", "gecontroleerd": false},
+    {"naam": "More Mango Warrior", "stijl": "Milkshake DIPA", "spreuk": "Shake up our Birthday with this mango IPA", "bron": "https://jelster.nl/product/more-mango-warrior-milkshake-dipa/", "gecontroleerd": false},
+    {"naam": "Mini Mango", "stijl": "Fruity session IPA", "spreuk": "It Takes Two to tango with this mini mango", "bron": "https://jelster.nl/product/7953/", "gecontroleerd": false, "notitie": "Op dezelfde pagina staat ook: Sodemango!"},
+    {"naam": "Mastör", "stijl": "India black lager", "spreuk": "Barstensvol hop en zwart als de nacht.", "bron": "https://jelster.nl/product/mastor-ibl/", "gecontroleerd": false},
+    {"naam": "Nachtburgemeester", "stijl": "Rookporter", "spreuk": "Kampvuur in een flesje.", "bron": "https://jelster.nl/product/nachtburgemeester/", "gecontroleerd": false, "notitie": "Op dezelfde pagina staat ook: Voor al je avonturen in de avonduren."},
+    {"naam": "Elbow Sneezer", "stijl": "Pale ale", "spreuk": "Never sneeze into the arm that holds your beer", "bron": "https://jelster.nl/product/elbow-sneezer/", "gecontroleerd": false},
+    {"naam": "Witwasser", "stijl": "Witbier", "spreuk": "Orange is the new wit", "bron": "https://jelster.nl/product/witwasser/", "gecontroleerd": false},
+    {"naam": "Wijvenbier", "stijl": "Session IPA met framboos", "spreuk": "Een doordrinkbare IPA met framboos.", "bron": "https://jelster.nl/product/wijvenbier/", "gecontroleerd": false},
+    {"naam": "Koekje er bij?", "stijl": "Barley wine", "spreuk": "Niet lullen maar koekies!", "bron": "https://jelster.nl/product/koekje-er-bij-barley/", "gecontroleerd": false, "notitie": "Op dezelfde pagina staat ook: Kaakjes vullen geen gaatjes, NOM!"},
+    {"naam": "Totally Bananas", "stijl": "Candy stout", "spreuk": "ZO CANDY WEL WEER MET DIE BANAANTJES!", "bron": "https://jelster.nl/product/totally-bananas-candy-stout/", "gecontroleerd": false},
+    {"naam": "Black Cherry Sour", "stijl": "Sour", "spreuk": "WHOA BLACK CHERRY BAMBALAM!", "bron": "https://jelster.nl/product/black-cherry-sour/", "gecontroleerd": false},
+
+    {"naam": "Passie uit 't Kassie", "stijl": "IPA met passievrucht", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Vriend van Baroeg", "stijl": "Dark lager", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Hoppy Little Tree", "stijl": "IPA", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Land of Sunshine", "stijl": "Hoppy blond", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Dr. Philly", "stijl": "Fruited sour", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Kaapse Jelster", "stijl": "Hazy IPA", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Three Ninjas", "stijl": "Dark lager", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Elbow Freezer", "stijl": "Eisbock", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Weizbegeerte", "stijl": "Weizen", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Oranje Mafklapper", "stijl": "Tarwebier met sinaasappel", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Peaty Porter", "stijl": "Porter", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Nano NEIPA", "stijl": "NEIPA", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Grodzjelski", "stijl": "Gerookt tarwebier", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Get to the Choppaah!", "stijl": "DIPA", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Strawberry Red", "stijl": "Red ale met aardbei", "spreuk": "", "notitie": "Spreuk nog invullen"},
+    {"naam": "Winterjassie", "stijl": "Quadrupel", "spreuk": "", "notitie": "Spreuk nog invullen"}
+  ]
+}
