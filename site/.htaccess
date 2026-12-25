@@ -3,7 +3,7 @@
 # Geeft de hele site ineens "500 Internal Server Error"? Dan staat de server
 # een van deze regels niet toe. Haal dan eerst de regel "Options -Indexes"
 # weg en probeer opnieuw; helpt dat niet, haal dan de blokken "Tekstbestanden
-# gecomprimeerd" en "een dag laten onthouden" weg. De spelletjes werken ook
+# gecomprimeerd" en "Plaatjes een week laten onthouden" weg. De spelletjes werken ook
 # zonder; de mappen _app, _data en _var hebben hun eigen afscherming.
 
 # Geen lijst met bestanden tonen als iemand een map opvraagt.
@@ -24,11 +24,20 @@ Options -Indexes
     </IfModule>
 </IfModule>
 
-# Stijlen, scripts en plaatjes een dag laten onthouden door de browser.
+# Plaatjes een week laten onthouden door de browser.
 <IfModule mod_expires.c>
     ExpiresActive On
-    ExpiresByType text/css "access plus 1 day"
-    ExpiresByType application/javascript "access plus 1 day"
-    ExpiresByType text/javascript "access plus 1 day"
     ExpiresByType image/svg+xml "access plus 7 days"
+    ExpiresByType image/png "access plus 7 days"
+    ExpiresByType image/jpeg "access plus 7 days"
+    ExpiresByType image/webp "access plus 7 days"
+</IfModule>
+
+# Stijlen en scripts mag de browser bewaren, maar hij moet bij elk bezoek
+# even vragen of ze veranderd zijn. Zo is een nieuwe versie van de
+# spelletjes meteen zichtbaar, zonder dat bezoekers iets hoeven te wissen.
+<IfModule mod_headers.c>
+    <FilesMatch "\.(css|js)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
 </IfModule>
