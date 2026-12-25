@@ -188,6 +188,31 @@ class RulesTests(unittest.TestCase):
             self.assertLessEqual(sum(len(w["letters"]) for w in chosen), int(169 * wz.SIZES["groot"]["fill"]))
 
 
+    def test_words_are_spread_over_directions(self):
+        # Met de echte bierlijst: nooit een puzzel waarin (bijna) alles
+        # naast elkaar of onder elkaar ligt.
+        import config
+        real = bieren.load(os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                        "..", "site", "_data", "bieren.json"))
+        for size in ("middel", "groot"):
+            spec = wz.SIZES[size]
+            pool = wz.word_pool(real, spec["n"])
+            for seed in range(60):
+                state = wz.new_game(pool, size, random.Random(seed), 0)
+                count = {"liggend": 0, "staand": 0, "schuin": 0}
+                for place in state["places"]:
+                    count[wz.axis_of((place[2], place[3]))] += 1
+                self.assertLessEqual(max(count.values()), (len(state["places"]) + 1) // 2 + 1, (size, seed, count))
+                self.assertGreaterEqual(count["schuin"], 1, (size, seed, count))
+
+    def test_well_mixed(self):
+        dirs = wz.ACHT_RICHTINGEN
+        flat = [[r, 0, 0, 1] for r in range(7)]
+        self.assertFalse(wz.well_mixed(flat, dirs))
+        mixed = [[0, 0, 0, 1], [1, 0, 0, 1], [0, 5, 1, 0], [0, 6, 1, 0], [2, 0, 1, 1], [3, 0, 1, 1]]
+        self.assertTrue(wz.well_mixed(mixed, dirs))
+
+
 class ApiTests(Base):
     SPEL = "woordzoeker"
     fixture = WOORDEN

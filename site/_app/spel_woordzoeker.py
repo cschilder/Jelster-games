@@ -77,7 +77,8 @@ MIN_MS_PER_WORD = 1200
 BLACKLIST = ("KUT", "LUL", "PIK", "HOER", "SLET", "NEUK", "KANKER", "TYFUS", "TERING",
              "FUCK", "SHIT", "CUNT", "DICK", "COCK", "SEX", "NAZI", "PENIS", "ANUS")
 WORD_TRIES = 3              # zo vaak proberen we het met een andere keuze van woorden
-GRID_TRIES = 30             # zo vaak proberen we dezelfde woorden opnieuw te leggen
+GRID_TRIES = 60             # zo vaak proberen we dezelfde woorden opnieuw te leggen
+MIX_TRIES = 50              # zoveel van die pogingen eisen we een goede mix van richtingen
 FILL_TRIES = 40             # zo vaak mogen we per rooster de opvulling bijwerken
 
 
@@ -201,6 +202,24 @@ def occurrences(scanned, word):
     return list(found.values())
 
 
+def axis_of(direction):
+    """Op welke as ligt een richting: liggend, staand of schuin?"""
+    dr, dc = direction
+    return "liggend" if dr == 0 else "staand" if dc == 0 else "schuin"
+
+
+def well_mixed(places, dirs):
+    """Liggen de woorden genoeg door elkaar? Hooguit de helft (naar boven
+    afgerond) op dezelfde as, en minstens twee schuin als dat mag."""
+    count = {"liggend": 0, "staand": 0, "schuin": 0}
+    for place in places:
+        count[axis_of((place[2], place[3]))] += 1
+    if max(count.values()) > (len(places) + 1) // 2:
+        return False
+    diagonal = any(axis_of(d) == "schuin" for d in dirs)
+    return not diagonal or len(places) < 6 or count["schuin"] >= 2
+
+
 def place_words(words, n, dirs, rng):
     """Leg de woorden in een leeg rooster (langste eerst). Woorden mogen
     elkaar kruisen op een gelijke letter. Om de richtingen eerlijk te
@@ -210,6 +229,7 @@ def place_words(words, n, dirs, rng):
     grid = [[None] * n for _ in range(n)]
     places = [None] * len(words)
     used = dict((direction, 0) for direction in dirs)
+    axes = {"liggend": 0, "staand": 0, "schuin": 0}
     for index in sorted(range(len(words)), key=lambda i: -len(words[i])):
         word = words[index]
         last = len(word) - 1
@@ -225,9 +245,15 @@ def place_words(words, n, dirs, rng):
                         options.setdefault((dr, dc), []).append((r, c))
         if not options:
             return None
-        least = min(used[direction] for direction in options)
-        dr, dc = rng.choice(sorted(d for d in options if used[d] == least))
+        # Eerst de minst gebruikte AS (liggend, staand of schuin), daarbinnen
+        # de minst gebruikte richting. Anders komen er puzzels uit waarin
+        # bijna alles naast elkaar ligt.
+        least_axis = min(axes[axis_of(d)] for d in options)
+        on_axis = [d for d in options if axes[axis_of(d)] == least_axis]
+        least = min(used[d] for d in on_axis)
+        dr, dc = rng.choice(sorted(d for d in on_axis if used[d] == least))
         used[(dr, dc)] += 1
+        axes[axis_of((dr, dc))] += 1
         r, c = rng.choice(options[(dr, dc)])
         for k, letter in enumerate(word):
             grid[r + dr * k][c + dc * k] = letter
@@ -274,11 +300,15 @@ def make_grid(words, n, dirs, rng):
     net zo lang tot alles klopt. Bestaat zo'n toevalstreffer alleen uit
     letters van gelegde woorden, dan leggen we de woorden opnieuw."""
     alphabet = "".join(words)        # opvullen met letters die ook in de woorden zitten
-    for _ in range(GRID_TRIES):
+    for attempt in range(GRID_TRIES):
         placed = place_words(words, n, dirs, rng)
         if placed is None:
             continue
         base, places = placed
+        # De eerste pogingen eisen we een goede mix van richtingen; lukt dat
+        # met deze woorden steeds niet, dan nemen we wat er wel past.
+        if attempt < MIX_TRIES and not well_mixed(places, dirs):
+            continue
         grid = [[base[r][c] or rng.choice(alphabet) for c in range(n)] for r in range(n)]
         for _ in range(FILL_TRIES):
             wrong = unwanted(grid, words, places)
