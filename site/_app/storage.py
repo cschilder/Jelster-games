@@ -1,16 +1,20 @@
 # -*- coding: utf-8 -*-
-"""Bewaren van spelstand en scores in gewone JSON-bestanden.
+"""Bewaren van spelstanden en ranglijsten in gewone JSON-bestanden.
 
 Waarom bestanden en geen database? Op gedeelde hosting start de webserver voor
-ieder verzoek een nieuw Python-proces (CGI). Kleine JSON-bestanden met een
-slot erop zijn dan het eenvoudigst en hebben niets extra's nodig.
+ieder verzoek een nieuw Python-proces (CGI). Kleine JSON-bestanden hebben dan
+niets extra's nodig.
 
 Twee dingen zijn hier belangrijk:
 
-* **Slot (lock)**: twee verzoeken tegelijk voor hetzelfde spel mogen elkaar
-  niet in de weg zitten. Anders zou je met twee snelle klikken tegelijk een
-  extra kaart kunnen zien.
-* **Geheime map**: alles komt in een submap met een willekeurige naam, zodat
+* **Nooit twee tegelijk.** Twee verzoeken voor hetzelfde spel mogen niet
+  allebei doorgaan; anders zou je met twee snelle klikken een extra kaart
+  kunnen zien. Dat regelen we met *versienummers*: wie versie 8 wil opslaan,
+  moet eerst het bestandje ``<naam>.r8`` aanmaken. Het besturingssysteem laat
+  dat maar bij een proces lukken. De ander krijgt te horen dat hij te laat
+  was (``Conflict``) en er verandert niets. Dit werkt ook op netwerkschijven,
+  waar een gewoon slot (flock) niet te vertrouwen is.
+* **Geheime map.** Alles komt in een submap met een willekeurige naam, zodat
   de bestanden ook bij een verkeerd ingestelde webserver niet te raden zijn.
 """
 import errno
@@ -20,14 +24,12 @@ import os
 import secrets
 import time
 
-try:
-    import fcntl
-except ImportError:  # Windows (alleen bij lokaal uitproberen)
-    fcntl = None
-
 SECRET_PREFIX = "s-"
-LOCK_WAIT_SECONDS = 10
-LOCK_STALE_SECONDS = 30
+VAR_MARKER = "jelster-var"          # staat in _var/index.html; zie check.js
+STALE_CLAIM_SECONDS = 60            # zo oud is een claim van een omgevallen proces
+CLEANUP_EVERY_SECONDS = 600
+TOKEN_CHARS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
+
 _HTACCESS_DENY = (
     "# Niemand mag deze map via de browser lezen.\n"
     "<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n"
@@ -36,7 +38,11 @@ _HTACCESS_DENY = (
 
 
 class StorageError(Exception):
-    pass
+    """De schijf werkt niet mee (geen rechten, vol, beschadigd bestand)."""
+
+
+class Conflict(Exception):
+    """Een ander verzoek was ons voor; er is niets opgeslagen."""
 
 
 def _mkdir(path):
@@ -48,45 +54,195 @@ def _mkdir(path):
 
 
 def _write_if_missing(path, content):
-    if os.path.exists(path):
-        return
     try:
-        with open(path, "x") as handle:
+        with open(path, "x", encoding="utf-8") as handle:
             handle.write(content)
     except OSError:
         pass
 
 
+def _remove(path):
+    try:
+        os.remove(path)
+    except OSError:
+        pass
+
+
+def _secret_dirs(var_dir):
+    return sorted(
+        name for name in os.listdir(var_dir)
+        if name.startswith(SECRET_PREFIX) and os.path.isdir(os.path.join(var_dir, name))
+    )
+
+
 def secret_root(var_dir):
     """Geef de geheime werkmap terug (en maak hem de eerste keer aan)."""
     _mkdir(var_dir)
-    _write_if_missing(os.path.join(var_dir, ".htaccess"), _HTACCESS_DENY)
-    # Een leeg index.html voorkomt een mappenlijst als .htaccess niet werkt.
-    _write_if_missing(os.path.join(var_dir, "index.html"), "")
-    found = sorted(
-        name for name in os.listdir(var_dir)
-        if name.startswith(SECRET_PREFIX) and os.path.isdir(os.path.join(var_dir, name))
-    )
+    found = _secret_dirs(var_dir)
     if found:
         return os.path.join(var_dir, found[0])
-    path = os.path.join(var_dir, SECRET_PREFIX + secrets.token_hex(16))
-    _mkdir(path)
-    # Als twee verzoeken tegelijk de eerste waren: allebei dezelfde map kiezen.
-    found = sorted(
-        name for name in os.listdir(var_dir)
-        if name.startswith(SECRET_PREFIX) and os.path.isdir(os.path.join(var_dir, name))
-    )
-    chosen = os.path.join(var_dir, found[0])
-    if chosen != path:
+
+    _write_if_missing(os.path.join(var_dir, ".htaccess"), _HTACCESS_DENY)
+    # index.html voorkomt een mappenlijst als .htaccess niet werkt. De tekst
+    # erin gebruikt check.html om te zien of de map echt is afgeschermd.
+    _write_if_missing(os.path.join(var_dir, "index.html"), VAR_MARKER + "\n")
+
+    # Allereerste verzoek: zorg dat twee bezoekers die tegelijk komen niet elk
+    # een eigen map maken. Wie de hulpmap ".init" mag aanmaken is aan de beurt;
+    # de rest wacht even en gebruikt daarna de map die er dan staat.
+    mutex = os.path.join(var_dir, ".init")
+    owner = False
+    deadline = time.time() + 3
+    while True:
         try:
-            os.rmdir(path)
+            os.mkdir(mutex)
+            owner = True
+            break
+        except OSError as exc:
+            if exc.errno != errno.EEXIST or time.time() > deadline:
+                break
+        found = _secret_dirs(var_dir)
+        if found:
+            return os.path.join(var_dir, found[0])
+        time.sleep(0.02)
+    try:
+        found = _secret_dirs(var_dir)
+        if not found:
+            _mkdir(os.path.join(var_dir, SECRET_PREFIX + secrets.token_hex(16)))
+            found = _secret_dirs(var_dir)
+        return os.path.join(var_dir, found[0])
+    finally:
+        if owner:
+            try:
+                os.rmdir(mutex)
+            except OSError:
+                pass
+
+
+class Doc(object):
+    """Een JSON-bestand met een versienummer.
+
+    ``data`` is de inhoud, ``rev`` het versienummer (0 = bestaat nog niet).
+    Gebruik: ``doc = Doc(pad).load()``, ``doc.data`` aanpassen, ``doc.save()``.
+    """
+
+    def __init__(self, path):
+        self.path = path
+        self.data = None
+        self.rev = 0
+        self.exists = False
+
+    # -- lezen ------------------------------------------------------------
+
+    def load(self):
+        try:
+            with open(self.path, "r", encoding="utf-8") as handle:
+                text = handle.read()
+        except OSError as exc:
+            if exc.errno == errno.ENOENT:
+                self.data, self.rev, self.exists = None, 0, False
+                return self
+            raise StorageError("lezen mislukt: %s" % exc.strerror)
+        try:
+            wrapper = json.loads(text)
+            self.rev = int(wrapper["r"])
+            self.data = wrapper["d"]
+        except (ValueError, KeyError, TypeError, RecursionError):
+            raise StorageError("bestand is beschadigd: %s" % os.path.basename(self.path))
+        self.exists = True
+        return self
+
+    # -- schrijven --------------------------------------------------------
+
+    def _claim_path(self, rev):
+        return "%s.r%d" % (self.path, rev)
+
+    def _disk_rev(self):
+        try:
+            return Doc(self.path).load().rev
+        except StorageError:
+            return -1
+
+    def _owner_of(self, rev):
+        try:
+            with open(self._claim_path(rev), "r", encoding="utf-8") as handle:
+                return handle.read(64)
         except OSError:
-            pass
-    return chosen
+            return None
+
+    def _claim(self, rev, owner):
+        """Leg versie ``rev`` vast. Lukt maar bij een proces tegelijk."""
+        path = self._claim_path(rev)
+        for attempt in (0, 1):
+            try:
+                fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            except OSError as exc:
+                if exc.errno != errno.EEXIST:
+                    raise StorageError("schrijven mislukt: %s" % exc.strerror)
+            else:
+                try:
+                    os.write(fd, owner.encode("ascii"))
+                finally:
+                    os.close(fd)
+                return True
+            if attempt:
+                return False
+            # De claim bestaat al. Is hij oud terwijl die versie er nooit is
+            # gekomen? Dan is dat proces omgevallen en ruimen we de claim op.
+            # Hernoemen lukt maar een proces, dus ook dit gebeurt niet dubbel.
+            try:
+                age = time.time() - os.path.getmtime(path)
+            except OSError:
+                continue
+            if age < STALE_CLAIM_SECONDS or self._disk_rev() >= rev:
+                return False
+            trash = "%s.oud-%s" % (path, secrets.token_hex(4))
+            try:
+                os.rename(path, trash)
+            except OSError:
+                return False
+            _remove(trash)
+        return False
+
+    def save(self):
+        """Sla ``data`` op als de volgende versie.
+
+        Geeft :class:`Conflict` als een ander verzoek ons voor was. Er is dan
+        niets veranderd; lees opnieuw als je het nog eens wilt proberen.
+        """
+        new_rev = self.rev + 1
+        owner = secrets.token_hex(8)
+        claim = self._claim_path(new_rev)
+        if not self._claim(new_rev, owner):
+            raise Conflict()
+        # Wij hebben de claim. Controleer dat het bestand nog de versie is die
+        # wij gelezen hebben (een heel traag verzoek kan achterlopen).
+        if self._disk_rev() != self.rev:
+            _remove(claim)
+            raise Conflict()
+        text = json.dumps({"r": new_rev, "d": self.data}, ensure_ascii=False, separators=(",", ":"))
+        tmp = "%s.%s.tmp" % (self.path, secrets.token_hex(6))
+        try:
+            with open(tmp, "w", encoding="utf-8") as handle:
+                handle.write(text)
+                handle.flush()
+            if self._owner_of(new_rev) != owner:
+                # Onze claim is als "omgevallen" opgeruimd: te lang onderweg.
+                _remove(tmp)
+                raise Conflict()
+            os.replace(tmp, self.path)
+        except OSError as exc:
+            _remove(tmp)
+            _remove(claim)
+            raise StorageError("schrijven mislukt: %s" % exc.strerror)
+        if self.rev > 0:
+            _remove(self._claim_path(self.rev))
+        self.rev = new_rev
+        self.exists = True
 
 
 class Store(object):
-    """Toegang tot de bestanden van het spel."""
+    """Toegang tot de bestanden van alle spelletjes."""
 
     def __init__(self, var_dir):
         try:
@@ -97,8 +253,21 @@ class Store(object):
             _mkdir(self.rate_dir)
         except OSError as exc:
             raise StorageError("kan de opslagmap niet gebruiken: %s" % exc.strerror)
-        self.scores_path = os.path.join(self.root, "scores.json")
         self._salt = None
+
+    # -- geheim van deze installatie ---------------------------------------
+
+    def salt(self):
+        """Een willekeurige tekst die alleen deze installatie kent."""
+        if self._salt is None:
+            path = os.path.join(self.root, "salt")
+            _write_if_missing(path, secrets.token_hex(16))
+            try:
+                with open(path, encoding="utf-8") as handle:
+                    self._salt = handle.read().strip() or "x"
+            except OSError:
+                self._salt = "x"
+        return self._salt
 
     # -- spellen ----------------------------------------------------------
 
@@ -110,47 +279,141 @@ class Store(object):
     def game_path(self, token):
         if not isinstance(token, str) or not (16 <= len(token) <= 64):
             return None
-        allowed = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_"
-        if not all(ch in allowed for ch in token):
+        if not all(ch in TOKEN_CHARS for ch in token):
             return None
         # De bestandsnaam is een hash van het kaartje. Wie de bestandsnaam
         # kent, kent daarmee het kaartje nog niet.
         digest = hashlib.sha256(token.encode("ascii")).hexdigest()[:40]
         return os.path.join(self.games_dir, digest + ".json")
 
-    def game(self, token):
-        """Open een spel met een slot erop. Gebruik: ``with store.game(t) as doc:``."""
-        return LockedJson(self.game_path(token))
+    def game_id(self, token):
+        """Korte kenmerk van een spel (voor de ranglijst, niet geheim)."""
+        return hashlib.sha256(("id|" + token).encode("ascii")).hexdigest()[:16]
 
-    def scores(self):
-        return LockedJson(self.scores_path)
+    def game(self, token):
+        """Het spel bij dit kaartje, of ``None`` als het kaartje niet deugt.
+
+        Een onbekend kaartje maakt geen bestanden aan.
+        """
+        path = self.game_path(token)
+        if path is None:
+            return None
+        return Doc(path).load()
+
+    # -- ranglijsten ------------------------------------------------------
+
+    def scores_path(self, spel):
+        return os.path.join(self.root, "scores-%s.json" % spel)
+
+    def scores(self, spel):
+        """De ranglijsten van een spel. Een beschadigd bestand wordt apart
+        gezet (zodat het nog te redden is) en we beginnen met een lege lijst."""
+        path = self.scores_path(spel)
+        try:
+            doc = Doc(path).load()
+        except StorageError:
+            aside = "%s.kapot-%d" % (path, int(time.time()))
+            try:
+                os.rename(path, aside)
+            except OSError:
+                raise StorageError("ranglijst is beschadigd en kan niet apart gezet worden")
+            doc = Doc(path).load()
+        if not isinstance(doc.data, dict):
+            doc.data = {}
+        return doc
+
+    def update_scores(self, spel, change, attempts=25):
+        """Pas de ranglijsten aan met ``change(data)`` en bewaar ze.
+
+        Zit een ander verzoek ons net voor, dan lezen we opnieuw en proberen
+        het nog eens. Zo raakt er geen score kwijt als twee spelers tegelijk
+        klaar zijn.
+        """
+        for attempt in range(attempts):
+            doc = self.scores(spel)
+            result = change(doc.data)
+            try:
+                doc.save()
+                return result
+            except Conflict:
+                time.sleep(0.01 * (attempt + 1))
+        raise StorageError("de ranglijst is te druk bezet")
+
+    # -- werkt de schijf? ---------------------------------------------------
+
+    def probe(self):
+        """Voor de installatiecontrole: kunnen we schrijven, en lukt het
+        'maar een tegelijk' echt? Geeft ``(schrijven, een_tegelijk)`` terug."""
+        path = os.path.join(self.games_dir, "proef-%s.json" % secrets.token_hex(8))
+        doc = Doc(path)
+        doc.data = {"t": 1}
+        writable = exclusive = False
+        try:
+            doc.save()
+            writable = Doc(path).load().data == {"t": 1}
+            second = Doc(path)
+            second.rev = 0          # doet alsof hij niets gelezen heeft
+            second.data = {"t": 2}
+            try:
+                second.save()
+            except Conflict:
+                exclusive = True
+        except (StorageError, OSError):
+            pass
+        for name in (path, path + ".r1", path + ".r2"):
+            _remove(name)
+        return writable, exclusive
 
     # -- opruimen ---------------------------------------------------------
 
-    def cleanup(self, max_age_seconds, now=None, limit=2000):
-        """Gooi oude spellen en verlopen tellers weg."""
+    def cleanup_due(self, now=None):
+        """Is het tijd om op te ruimen? (Hooguit eens per tien minuten.)"""
+        now = time.time() if now is None else now
+        stamp = os.path.join(self.root, "opgeruimd")
+        try:
+            if abs(now - os.path.getmtime(stamp)) < CLEANUP_EVERY_SECONDS:
+                return False
+        except OSError:
+            pass
+        try:
+            with open(stamp, "w", encoding="utf-8") as handle:
+                handle.write("")
+            os.utime(stamp, (now, now))
+        except OSError:
+            pass
+        return True
+
+    def cleanup(self, max_age_seconds, now=None):
+        """Gooi oude spellen, losse claims en verlopen tellers weg."""
         now = time.time() if now is None else now
         removed = 0
         for folder, age in ((self.games_dir, max_age_seconds), (self.rate_dir, 3600)):
             try:
-                names = set(os.listdir(folder)[:limit])
+                entries = list(os.scandir(folder))
             except OSError:
                 continue
-            for name in names:
-                path = os.path.join(folder, name)
+            alive = set()
+            old = []
+            for entry in entries:
                 try:
-                    old = now - os.path.getmtime(path) > age
-                    if name.endswith(".json") and old:
-                        os.remove(path)
-                        removed += 1
-                        if name + ".lock" in names:
-                            os.remove(path + ".lock")
-                    elif name.endswith(".tmp") and old:
-                        os.remove(path)
-                    elif name.endswith(".lock") and old and name[:-5] not in names:
-                        os.remove(path)
-                    elif name.endswith(".lock.d") and old:
-                        os.rmdir(path)
+                    is_old = now - entry.stat().st_mtime > age
+                except OSError:
+                    continue
+                if is_old:
+                    old.append(entry)
+                elif entry.name.endswith(".json"):
+                    alive.add(entry.name)
+            for entry in old:
+                # Een claim (naam.json.r12) hoort bij een spel; laat hem staan
+                # zolang dat spel zelf nog leeft.
+                base = entry.name.split(".json")[0] + ".json"
+                is_claim = entry.name != base and not entry.name.endswith(".tmp") \
+                    and ".oud-" not in entry.name
+                if is_claim and base in alive:
+                    continue
+                try:
+                    os.remove(entry.path)
+                    removed += 1
                 except OSError:
                     pass
         return removed
@@ -158,151 +421,41 @@ class Store(object):
     # -- rem per bezoeker -------------------------------------------------
 
     def _visitor_key(self, address):
-        """Een hash van het IP-adres; het adres zelf wordt nergens bewaard."""
-        if self._salt is None:
-            salt_path = os.path.join(self.root, "salt")
-            _write_if_missing(salt_path, secrets.token_hex(16))
-            try:
-                with open(salt_path) as handle:
-                    self._salt = handle.read().strip() or "x"
-            except OSError:
-                self._salt = "x"
-        data = (self._salt + "|" + (address or "?")).encode("utf-8", "replace")
+        """Een hash van het netwerkadres; het adres zelf wordt nergens bewaard.
+
+        Bij IPv6 heeft een aansluiting miljarden adressen; daarom telt alleen
+        het eerste deel (het /64-blok) mee.
+        """
+        address = (address or "?").strip().lower()
+        if ":" in address and "." not in address:
+            address = ":".join(address.split("%")[0].split(":")[:4])
+        data = (self.salt() + "|" + address).encode("utf-8", "replace")
         return hashlib.sha256(data).hexdigest()[:24]
 
     def allow(self, address, bucket, limit, window_seconds, now=None):
-        """Mag deze bezoeker dit nog doen? Telt per tijdvak."""
+        """Mag deze bezoeker dit nog doen? Telt per tijdvak.
+
+        Dit is een rem, geen boekhouding: bij twijfel (schijffout, twee
+        verzoeken precies tegelijk) laten we de speler gewoon door.
+        """
         now = time.time() if now is None else now
         path = os.path.join(self.rate_dir, self._visitor_key(address) + ".json")
         window = int(now // window_seconds)
         try:
-            with LockedJson(path) as doc:
-                data = doc.data if isinstance(doc.data, dict) else {}
-                if data.get("w") != window:
-                    data = {"w": window}
-                count = int(data.get(bucket, 0)) + 1
-                data[bucket] = count
-                doc.data = data
-            return count <= limit
-        except (OSError, ValueError, StorageError):
-            # Liever een speler te veel doorlaten dan het spel blokkeren.
-            return True
-
-
-class LockedJson(object):
-    """Een JSON-bestand dat je leest, aanpast en veilig terugschrijft.
-
-    Het slot zit op een apart ``.lock``-bestand. Het echte bestand wordt altijd
-    in één keer vervangen (eerst een tijdelijk bestand, dan hernoemen), zodat
-    er nooit een half geschreven spelstand kan achterblijven.
-    """
-
-    def __init__(self, path):
-        if path is None:
-            raise StorageError("ongeldige sleutel")
-        self.path = path
-        self.lock_path = path + ".lock"
-        self.data = None
-        self.exists = False
-        self._original = None
-        self._lock_handle = None
-        self._lock_dir = None
-
-    def __enter__(self):
-        self._acquire()
-        try:
-            with open(self.path, "r", encoding="utf-8") as handle:
-                text = handle.read()
-            self.data = json.loads(text)
-            self._original = text
-            self.exists = True
-        except (IOError, OSError):
-            self.data = None
-        except ValueError:
-            self.data = None  # beschadigd bestand: behandel als leeg
-        return self
-
-    def __exit__(self, exc_type, exc, tb):
-        try:
-            if exc_type is None:
-                if self.data is not None:
-                    text = json.dumps(self.data, ensure_ascii=False, separators=(",", ":"))
-                    if text != self._original:
-                        self._write(text)
-        finally:
-            self._release()
-        return False
-
-    def _write(self, text):
-        tmp = "%s.%s.tmp" % (self.path, secrets.token_hex(6))
-        try:
+            data = {}
+            try:
+                with open(path, "r", encoding="utf-8") as handle:
+                    data = json.load(handle)
+            except (OSError, ValueError):
+                data = {}
+            if not isinstance(data, dict) or data.get("w") != window:
+                data = {"w": window}
+            count = int(data.get(bucket, 0)) + 1
+            data[bucket] = count
+            tmp = "%s.%s.tmp" % (path, secrets.token_hex(4))
             with open(tmp, "w", encoding="utf-8") as handle:
-                handle.write(text)
-                handle.flush()
-            os.replace(tmp, self.path)
-        except (IOError, OSError) as exc:
-            self._remove(tmp)
-            raise StorageError("schrijven mislukt: %s" % exc.strerror)
-
-    @staticmethod
-    def _remove(path):
-        try:
-            os.remove(path)
-        except OSError:
-            pass
-
-    def _acquire(self):
-        """Zet het slot. Eerst de gewone manier (flock); lukt dat niet, zoals
-        op sommige netwerkschijven, dan met een slotmap."""
-        if fcntl is not None:
-            try:
-                self._lock_handle = open(self.lock_path, "a")
-                fcntl.flock(self._lock_handle.fileno(), fcntl.LOCK_EX)
-                return
-            except (IOError, OSError):
-                self._close_handle()
-        self._acquire_dir()
-
-    def _acquire_dir(self):
-        """Een map aanmaken lukt altijd maar één proces tegelijk, overal."""
-        lock_dir = self.lock_path + ".d"
-        deadline = time.time() + LOCK_WAIT_SECONDS
-        while True:
-            try:
-                os.mkdir(lock_dir)
-                self._lock_dir = lock_dir
-                return
-            except OSError:
-                pass
-            try:
-                # Een slot van een proces dat is omgevallen ruimen we op.
-                if time.time() - os.path.getmtime(lock_dir) > LOCK_STALE_SECONDS:
-                    os.rmdir(lock_dir)
-                    continue
-            except OSError:
-                pass
-            if time.time() > deadline:
-                raise StorageError("slot zetten duurde te lang")
-            time.sleep(0.01)
-
-    def _release(self):
-        if self._lock_handle is not None:
-            try:
-                fcntl.flock(self._lock_handle.fileno(), fcntl.LOCK_UN)
-            except (IOError, OSError):
-                pass
-            self._close_handle()
-        if self._lock_dir is not None:
-            try:
-                os.rmdir(self._lock_dir)
-            except OSError:
-                pass
-            self._lock_dir = None
-
-    def _close_handle(self):
-        if self._lock_handle is not None:
-            try:
-                self._lock_handle.close()
-            except (IOError, OSError):
-                pass
-            self._lock_handle = None
+                json.dump(data, handle)
+            os.replace(tmp, path)
+            return count <= limit
+        except (OSError, ValueError, TypeError):
+            return True

@@ -10,10 +10,11 @@
   <link rel="stylesheet" href="../static/css/vanilla.min.css">
   <link rel="stylesheet" href="../static/css/jelster.css">
   <!-- Waar het spel de server kan vinden. De eerste die antwoordt wordt gebruikt. -->
-  <meta name="jelster-api" content="../api/memory.cgi ../cgi-bin/jelster-memory.cgi /cgi-bin/jelster-memory.cgi">
+  <meta name="jelster-api" content="../api/jelster.cgi ../cgi-bin/jelster.cgi /cgi-bin/jelster.cgi">
+  <script src="../static/js/kern.js" defer></script>
   <script src="../static/js/memory.js" defer></script>
 </head>
-<body class="is-dark jg-page jg-page--game">
+<body class="is-dark jg-page jg-page--game" data-root="../">
 
   <header class="p-navigation is-dark jg-nav" id="navigation">
     <div class="p-navigation__row">
@@ -64,7 +65,7 @@
       </div>
     </div>
 
-    <div class="jg-notice u-hide" id="notice" role="alert"></div>
+    <div class="jg-players u-hide" id="players" aria-label="Stand per speler"></div>
 
     <div class="jg-board-wrap" id="board-wrap">
       <div class="jg-board" id="board" role="group" aria-label="Speelbord"></div>
@@ -84,77 +85,30 @@
         <h2 class="p-modal__title" id="modal-new-title">Nieuw spel</h2>
         <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
       </header>
+      <div class="jg-daily u-hide" id="daily-box">
+        <h3 class="jg-daily__title">Bord van de dag</h3>
+        <p class="jg-daily__text" id="daily-text"></p>
+        <button class="p-button--positive u-no-margin--bottom" type="button" id="btn-daily">Speel het bord van vandaag</button>
+      </div>
       <form id="form-new">
         <fieldset class="jg-fieldset">
           <legend>Spelvorm</legend>
-          <label class="p-radio">
-            <input type="radio" class="p-radio__input" name="mode" value="spreuk" checked aria-labelledby="mode-spreuk">
-            <span class="p-radio__label" id="mode-spreuk"><strong>Spreuk bij spreuk</strong> — zoek twee keer dezelfde spreuk</span>
-          </label>
-          <label class="p-radio">
-            <input type="radio" class="p-radio__input" name="mode" value="bier" aria-labelledby="mode-bier">
-            <span class="p-radio__label" id="mode-bier"><strong>Bier bij spreuk</strong> — zoek bij elke spreuk het juiste bier (voor kenners)</span>
-          </label>
+          <div id="mode-options"></div>
         </fieldset>
         <fieldset class="jg-fieldset">
           <legend>Aantal kaarten</legend>
           <div class="jg-sizes" id="size-options"></div>
+        </fieldset>
+        <fieldset class="jg-fieldset">
+          <legend>Spelers</legend>
+          <div class="jg-sizes" id="player-options"></div>
+          <p class="p-form-help-text">Samen spelen doe je om de beurt op hetzelfde scherm. Dat telt niet mee voor de ranglijst.</p>
         </fieldset>
         <footer class="p-modal__footer">
           <button class="p-button u-no-margin--bottom" type="button" data-close>Annuleren</button>
           <button class="p-button--positive u-no-margin--bottom" type="submit" id="btn-start">Start</button>
         </footer>
       </form>
-    </section>
-  </div>
-
-  <!-- Gewonnen -->
-  <div class="p-modal u-hide" id="modal-win">
-    <section class="p-modal__dialog jg-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-win-title">
-      <header class="p-modal__header">
-        <h2 class="p-modal__title" id="modal-win-title">Proost, alle paren gevonden!</h2>
-        <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
-      </header>
-      <p class="jg-result" id="win-summary"></p>
-      <form id="form-score" class="u-hide">
-        <label for="score-name">Jouw naam voor de ranglijst</label>
-        <input type="text" id="score-name" name="name" maxlength="20" autocomplete="nickname" required>
-        <p class="p-form-help-text">Maximaal 20 tekens. De naam is voor iedereen zichtbaar.</p>
-        <button class="p-button--positive" type="submit" id="btn-save">Op de ranglijst zetten</button>
-      </form>
-      <p class="jg-result__note u-hide" id="win-note"></p>
-      <div id="win-scores"></div>
-      <footer class="p-modal__footer">
-        <button class="p-button u-no-margin--bottom" type="button" data-close>Sluiten</button>
-        <button class="p-button--positive u-no-margin--bottom" type="button" id="btn-again">Nog een keer</button>
-      </footer>
-    </section>
-  </div>
-
-  <!-- Ranglijst -->
-  <div class="p-modal u-hide" id="modal-scores">
-    <section class="p-modal__dialog jg-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-scores-title">
-      <header class="p-modal__header">
-        <h2 class="p-modal__title" id="modal-scores-title">Ranglijst</h2>
-        <button class="p-modal__close" type="button" data-close aria-label="Sluiten">Sluiten</button>
-      </header>
-      <form class="jg-scorepick" id="form-scores">
-        <div class="jg-scorepick__field">
-          <label for="scores-mode">Spelvorm</label>
-          <select id="scores-mode" name="mode">
-            <option value="spreuk">Spreuk bij spreuk</option>
-            <option value="bier">Bier bij spreuk</option>
-          </select>
-        </div>
-        <div class="jg-scorepick__field">
-          <label for="scores-pairs">Aantal kaarten</label>
-          <select id="scores-pairs" name="pairs"></select>
-        </div>
-      </form>
-      <div id="scores-list" aria-live="polite"></div>
-      <footer class="p-modal__footer">
-        <button class="p-button u-no-margin--bottom" type="button" data-close>Sluiten</button>
-      </footer>
     </section>
   </div>
 

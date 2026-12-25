@@ -1,6 +1,10 @@
 # Algemene instellingen voor de Jelster-spelletjes (Apache / Strato).
-# Alles staat in <IfModule>-blokken: ontbreekt een onderdeel op de server,
-# dan wordt die regel overgeslagen in plaats van dat de site een fout geeft.
+#
+# Geeft de hele site ineens "500 Internal Server Error"? Dan staat de server
+# een van deze regels niet toe. Haal dan eerst de regel "Options -Indexes"
+# weg en probeer opnieuw; helpt dat niet, haal dan de blokken "Tekstbestanden
+# gecomprimeerd" en "een dag laten onthouden" weg. De spelletjes werken ook
+# zonder; de mappen _app, _data en _var hebben hun eigen afscherming.
 
 # Geen lijst met bestanden tonen als iemand een map opvraagt.
 Options -Indexes
@@ -15,7 +19,9 @@ Options -Indexes
 
 # Tekstbestanden gecomprimeerd versturen (scheelt veel op mobiel internet).
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+    <IfModule mod_filter.c>
+        AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+    </IfModule>
 </IfModule>
 
 # Stijlen, scripts en plaatjes een dag laten onthouden door de browser.

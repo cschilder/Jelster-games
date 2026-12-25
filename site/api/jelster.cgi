@@ -1,6 +1,6 @@
 #!/usr/bin/python3
 # -*- coding: utf-8 -*-
-"""CGI-ingang van het memoryspel.
+"""CGI-ingang van alle Jelster-spelletjes.
 
 De webserver (Apache bij Strato) start dit bestand voor ieder verzoek. Het
 leest het verzoek uit de omgeving, laat ``_app/webapi.py`` het werk doen en
@@ -22,23 +22,32 @@ import sys
 SITE_DIR = ""
 
 
+class _Ambiguous(Exception):
+    pass
+
+
 def _find_app_dir():
     """Zoek de map ``_app``: naast de map van dit bestand, of (als dit bestand
     in de cgi-bin van Strato staat) in een van de mappen ernaast."""
     here = os.path.dirname(os.path.abspath(__file__))
     parent = os.path.dirname(here)
-    candidates = [os.environ.get("JELSTER_APP_DIR"),
-                  os.path.join(SITE_DIR, "_app") if SITE_DIR else None,
-                  os.path.join(parent, "_app")]
-    try:
-        for name in sorted(os.listdir(parent)):
-            candidates.append(os.path.join(parent, name, "_app"))
-    except OSError:
-        pass
-    for path in candidates:
+    for path in (os.environ.get("JELSTER_APP_DIR"),
+                 os.path.join(SITE_DIR, "_app") if SITE_DIR else None,
+                 os.path.join(parent, "_app")):
         if path and os.path.isfile(os.path.join(path, "webapi.py")):
             return path
-    return None
+    found = []
+    try:
+        for name in sorted(os.listdir(parent)):
+            path = os.path.join(parent, name, "_app")
+            if os.path.isfile(os.path.join(path, "webapi.py")):
+                found.append(path)
+    except OSError:
+        pass
+    if len(found) > 1:
+        # Twee kopieen van de site (bijvoorbeeld een reservekopie): niet gokken.
+        raise _Ambiguous()
+    return found[0] if found else None
 
 
 def _respond(status, headers, body):
@@ -66,9 +75,14 @@ def main():
     if sys.version_info < (3, 6):
         _fail("Python 3.6 of nieuwer is nodig.")
         return
-    app_dir = _find_app_dir()
+    try:
+        app_dir = _find_app_dir()
+    except _Ambiguous:
+        _fail("Er staan meerdere kopieen van de spelletjes op de server. "
+              "Vul SITE_DIR in bovenaan het .cgi-bestand.")
+        return
     if app_dir is None:
-        _fail("De map _app is niet gevonden. Vul SITE_DIR in bovenaan memory.cgi.")
+        _fail("De map _app is niet gevonden. Vul SITE_DIR in bovenaan het .cgi-bestand.")
         return
     sys.path.insert(0, app_dir)
     try:
@@ -109,7 +123,7 @@ def _log_error(config):
     import traceback
     text = traceback.format_exc()
     try:
-        sys.stderr.write(text)
+        sys.stderr.write(text.encode("ascii", "backslashreplace").decode("ascii"))
     except Exception:  # noqa: BLE001
         pass
     if config is None:
@@ -121,7 +135,7 @@ def _log_error(config):
         if os.path.exists(path) and os.path.getsize(path) > 200000:
             mode = "w"
         import time
-        with open(path, mode) as handle:
+        with open(path, mode, encoding="utf-8", errors="replace") as handle:
             handle.write("--- %s\n%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), text))
     except Exception:  # noqa: BLE001
         pass

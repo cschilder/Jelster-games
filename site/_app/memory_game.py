@@ -17,16 +17,23 @@ Een spel is een gewone dict (zodat hij als JSON bewaard kan worden)::
       "open": null,            # index van de eerste kaart van de beurt
       "flips": 0,              # aantal omgedraaide kaarten
       "moves": 0,              # aantal beurten (2 kaarten = 1 beurt)
-      "created": 0.0, "started": null, "finished": null, "touched": 0.0,
+      "started": null, "finished": null,
       "last": null,            # laatste antwoord, voor veilig opnieuw versturen
-      "score_saved": false
+      "players": 1,            # samen op een tablet: 2 t/m 4
+      "turn": 0,               # wie is er aan de beurt (0 = speler 1)
+      "points": [0],           # gevonden paren per speler
+      "daily": null            # datum bij "het bord van de dag"
     }
 """
+import hashlib
+import random
 
-STATE_VERSION = 1
+STATE_VERSION = 2
 
 KIND_SLOGAN = "spreuk"
 KIND_BEER = "bier"
+KIND_LABEL = "etiket"
+MODES = (KIND_SLOGAN, KIND_BEER, KIND_LABEL)
 
 
 class GameError(Exception):
@@ -44,52 +51,6 @@ class GameError(Exception):
 # Inhoud
 # ---------------------------------------------------------------------------
 
-def clean_text(value, max_length=160):
-    """Maak van een waarde een nette, korte regel tekst."""
-    if not isinstance(value, str):
-        return ""
-    text = " ".join(value.split())
-    return text[:max_length]
-
-
-def usable_entries(raw):
-    """Haal de bruikbare bieren uit de ingelezen ``spreuken.json``.
-
-    Een bier doet mee als het een naam en een spreuk heeft. Dubbele spreuken
-    en dubbele namen worden overgeslagen: anders zouden er kaarten zijn die er
-    hetzelfde uitzien maar toch geen paar vormen.
-    """
-    entries = []
-    seen_slogans = set()
-    seen_names = set()
-    items = raw.get("bieren") if isinstance(raw, dict) else None
-    if not isinstance(items, list):
-        return entries
-    for item in items:
-        if not isinstance(item, dict):
-            continue
-        if item.get("actief") is False:
-            continue
-        name = clean_text(item.get("naam"), 60)
-        slogan = clean_text(item.get("spreuk"))
-        if not name or not slogan:
-            continue
-        key_slogan = slogan.casefold()
-        key_name = name.casefold()
-        if key_slogan in seen_slogans or key_name in seen_names:
-            continue
-        # Een spreuk die gelijk is aan een biernaam zou in de spelvorm "bier"
-        # twee kaarten met dezelfde tekst opleveren.
-        if key_slogan == key_name:
-            continue
-        seen_slogans.add(key_slogan)
-        seen_names.add(key_name)
-        entries.append({"naam": name, "spreuk": slogan})
-    # Ook kruislings geen dubbelen (spreuk van bier A == naam van bier B).
-    names = set(e["naam"].casefold() for e in entries)
-    return [e for e in entries if e["spreuk"].casefold() not in names]
-
-
 def available_pairs(entry_count, pair_options):
     """Welke bordformaten kunnen met dit aantal spreuken gespeeld worden?"""
     return [p for p in pair_options if p <= entry_count]
@@ -99,44 +60,63 @@ def available_pairs(entry_count, pair_options):
 # Nieuw spel
 # ---------------------------------------------------------------------------
 
-def new_game(entries, mode, pairs, rng, now):
+def daily_choice(entries, pairs, date_text, secret):
+    """De bieren van "het bord van de dag": voor iedereen dezelfde.
+
+    De keuze hangt af van de datum en van een geheim van deze installatie,
+    zodat niemand het bord van morgen kan uitrekenen. De PLEK van de kaarten
+    wordt per spel opnieuw geschud; anders kon je een keer oefenen en daarna
+    foutloos spelen.
+    """
+    seed = hashlib.sha256(("%s|%s" % (secret, date_text)).encode("utf-8")).hexdigest()
+    ordered = sorted(entries, key=lambda e: e["naam"].casefold())
+    return random.Random(int(seed, 16)).sample(ordered, pairs)
+
+
+def new_game(entries, mode, pairs, rng, now, players=1, chosen=None, daily=None):
     """Maak een nieuw, geschud spel.
 
     ``rng`` moet een onvoorspelbare bron zijn (``random.SystemRandom``), zodat
-    niemand de volgorde van de kaarten kan uitrekenen.
+    niemand de volgorde van de kaarten kan uitrekenen. ``chosen`` legt vast
+    welke bieren meedoen (voor het bord van de dag).
     """
-    if mode not in (KIND_SLOGAN, KIND_BEER):
+    if mode not in MODES:
         raise GameError("bad_mode", "Onbekende spelvorm.")
-    if not isinstance(pairs, int) or isinstance(pairs, bool) or pairs < 2:
+    if not _is_int(pairs) or pairs < 2:
         raise GameError("bad_pairs", "Ongeldig aantal paren.")
-    if pairs > len(entries):
-        raise GameError("bad_pairs", "Zoveel spreuken zijn er (nog) niet.")
+    if not _is_int(players) or players < 1 or players > 8:
+        raise GameError("bad_players", "Ongeldig aantal spelers.")
+    if chosen is None:
+        if pairs > len(entries):
+            raise GameError("bad_pairs", "Zoveel spreuken zijn er (nog) niet.")
+        chosen = rng.sample(list(entries), pairs)
 
-    chosen = rng.sample(list(entries), pairs)
     deck = []
     for pair_index, entry in enumerate(chosen):
         deck.append({"p": pair_index, "k": KIND_SLOGAN, "t": entry["spreuk"]})
         if mode == KIND_BEER:
             deck.append({"p": pair_index, "k": KIND_BEER, "t": entry["naam"]})
+        elif mode == KIND_LABEL:
+            deck.append({"p": pair_index, "k": KIND_LABEL, "t": entry["naam"], "i": entry["afbeelding"]})
         else:
             deck.append({"p": pair_index, "k": KIND_SLOGAN, "t": entry["spreuk"]})
     rng.shuffle(deck)
 
     return {
-        "v": STATE_VERSION,
         "mode": mode,
-        "pairs": pairs,
+        "pairs": len(chosen),
         "deck": deck,
         "matched": [False] * len(deck),
         "open": None,
         "flips": 0,
         "moves": 0,
-        "created": now,
         "started": None,
         "finished": None,
-        "touched": now,
         "last": None,
-        "score_saved": False,
+        "players": players,
+        "turn": 0,
+        "points": [0] * players,
+        "daily": daily,
     }
 
 
@@ -147,7 +127,10 @@ def new_game(entries, mode, pairs, rng, now):
 def face(state, index):
     """De voorkant van één kaart. Let op: het paarnummer gaat NIET mee."""
     card = state["deck"][index]
-    return {"kind": card["k"], "text": card["t"]}
+    shown = {"kind": card["k"], "text": card["t"]}
+    if card.get("i"):
+        shown["img"] = card["i"]
+    return shown
 
 
 def elapsed_ms(state, now):
@@ -187,6 +170,10 @@ def public_state(state, now):
         "finished": state["finished"] is not None,
         "elapsed_ms": elapsed_ms(state, now),
         "score_saved": bool(state.get("score_saved")),
+        "players": state["players"],
+        "turn": state["turn"],
+        "points": list(state["points"]),
+        "daily": state.get("daily"),
     }
 
 
@@ -224,7 +211,7 @@ def flip(state, index, seq, now):
     if state["started"] is None:
         state["started"] = now
     state["flips"] += 1
-    state["touched"] = now
+    player = state["turn"]
 
     if state["open"] is None:
         state["open"] = index
@@ -236,6 +223,9 @@ def flip(state, index, seq, now):
             "moves": state["moves"],
             "found": pairs_found(state),
             "finished": False,
+            "player": player,
+            "turn_next": player,
+            "points": list(state["points"]),
         }
     else:
         first = state["open"]
@@ -243,10 +233,14 @@ def flip(state, index, seq, now):
         state["moves"] += 1
         match = state["deck"][first]["p"] == state["deck"][index]["p"]
         if match:
+            # Een paar: punt erbij en dezelfde speler mag nog een keer.
             state["matched"][first] = True
             state["matched"][index] = True
+            state["points"][player] += 1
             if all(state["matched"]):
                 state["finished"] = now
+        else:
+            state["turn"] = (player + 1) % state["players"]
         result = {
             "turn": 2,
             "index": index,
@@ -257,6 +251,9 @@ def flip(state, index, seq, now):
             "moves": state["moves"],
             "found": pairs_found(state),
             "finished": state["finished"] is not None,
+            "player": player,
+            "turn_next": state["turn"],
+            "points": list(state["points"]),
         }
         if state["finished"] is not None:
             result["elapsed_ms"] = elapsed_ms(state, now)
@@ -266,16 +263,14 @@ def flip(state, index, seq, now):
 
 
 # ---------------------------------------------------------------------------
-# Scores
+# Uitslag
 # ---------------------------------------------------------------------------
 
-def board_key(mode, pairs):
-    return "%s-%d" % (mode, pairs)
-
-
-def score_tuple(entry):
-    """Sorteersleutel: eerst zo min mogelijk beurten, dan de snelste tijd."""
-    return (entry["moves"], entry["ms"], entry.get("at", 0))
+def board_key(state):
+    """Op welke ranglijst hoort dit spel?"""
+    if state.get("daily"):
+        return "dag-%s" % state["daily"]
+    return "%s-%d" % (state["mode"], state["pairs"])
 
 
 def is_plausible(state, min_ms_per_flip):
@@ -291,34 +286,10 @@ def is_plausible(state, min_ms_per_flip):
     return elapsed_ms(state, state["finished"]) >= min_ms_per_flip * state["flips"]
 
 
-def clean_name(value, max_length):
-    """Maak een naam geschikt voor de ranglijst (of geef '' als hij niet deugt)."""
-    if not isinstance(value, str):
-        return ""
-    # Geen stuurtekens of onzichtbare tekens; witruimte samenvoegen.
-    kept = []
-    for ch in value:
-        if ch.isspace():
-            kept.append(" ")
-        elif ch.isprintable() and ch not in "<>&\"'`\\":
-            kept.append(ch)
-    name = " ".join("".join(kept).split())
-    return name[:max_length].strip()
-
-
-def insert_score(scores, entry, keep):
-    """Voeg een score toe aan een gesorteerde lijst; geef de plaats terug (1 = beste)."""
-    scores.append(entry)
-    scores.sort(key=score_tuple)
-    rank = scores.index(entry) + 1
-    del scores[keep:]
-    return rank if rank <= keep else None
-
-
-def rank_for(scores, moves, ms):
-    """Op welke plaats zou deze uitslag komen?"""
-    better = sum(1 for s in scores if (s["moves"], s["ms"]) <= (moves, ms))
-    return better + 1
+def winners(state):
+    """Bij samen spelen: wie heeft de meeste paren? (kan gelijkspel zijn)"""
+    best = max(state["points"])
+    return [i for i, p in enumerate(state["points"]) if p == best]
 
 
 def _is_int(value):

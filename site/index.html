@@ -9,9 +9,9 @@
   <link rel="icon" href="static/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="static/css/vanilla.min.css">
   <link rel="stylesheet" href="static/css/jelster.css">
-  <script src="static/js/site.js" defer></script>
+  <script src="static/js/kern.js" defer></script>
 </head>
-<body class="is-dark jg-page">
+<body class="is-dark jg-page" data-root="./">
 
   <header class="p-navigation is-dark jg-nav" id="navigation">
     <div class="p-navigation__row">
@@ -32,7 +32,6 @@
       <nav class="p-navigation__nav" id="hoofdmenu" aria-label="Hoofdmenu">
         <ul class="p-navigation__items">
           <li class="p-navigation__item is-selected"><a class="p-navigation__link" href="./" aria-current="page">Alle spelletjes</a></li>
-          <li class="p-navigation__item"><a class="p-navigation__link" href="memory/">Memory</a></li>
         </ul>
       </nav>
     </div>
@@ -52,16 +51,50 @@
       <div class="row">
         <div class="col-4 col-medium-3">
           <article class="p-card jg-tile">
-            <img class="jg-tile__art" src="static/img/tegel-memory.svg" alt="" width="320" height="150">
+            <img class="jg-tile__art" src="static/img/tegel-memory.svg" alt="" width="480" height="270">
             <h2 class="p-heading--4">Memory</h2>
-            <p class="p-card__content">Draai de kaarten om en vind de paren: de spreuken van de Jelster-bieren. Hoe minder beurten, hoe hoger je op de ranglijst komt.</p>
+            <p class="p-card__content">Draai de kaarten om en vind de paren: de spreuken van de Jelster-bieren. Alleen, met z’n vieren om de beurt, of het bord van de dag.</p>
             <a class="p-button--positive" href="memory/">Speel Memory</a>
           </article>
         </div>
         <div class="col-4 col-medium-3">
-          <article class="p-card jg-tile jg-tile--soon">
-            <h2 class="p-heading--4">Meer spelletjes volgen</h2>
-            <p class="p-card__content">Deze pagina is gemaakt om te groeien: elk nieuw spel krijgt hier zijn eigen tegel.</p>
+          <article class="p-card jg-tile">
+            <img class="jg-tile__art" src="static/img/tegel-quiz.svg" alt="" width="480" height="270">
+            <h2 class="p-heading--4">Bierquiz</h2>
+            <p class="p-card__content">Tien vragen over spreuken, bierstijlen en alcoholpercentages. Snel én goed antwoorden levert de meeste punten op.</p>
+            <a class="p-button--positive" href="quiz/">Start de quiz</a>
+          </article>
+        </div>
+        <div class="col-4 col-medium-3">
+          <article class="p-card jg-tile">
+            <img class="jg-tile__art" src="static/img/tegel-raad.svg" alt="" width="480" height="270">
+            <h2 class="p-heading--4">Raad het bier</h2>
+            <p class="p-card__content">Welk bier zoeken we? Elke hint kost punten. Hoe eerder je het raadt, hoe meer er overblijft.</p>
+            <a class="p-button--positive" href="raad/">Raad het bier</a>
+          </article>
+        </div>
+        <div class="col-4 col-medium-3">
+          <article class="p-card jg-tile">
+            <img class="jg-tile__art" src="static/img/tegel-sterker.svg" alt="" width="480" height="270">
+            <h2 class="p-heading--4">Wat is sterker?</h2>
+            <p class="p-card__content">Twee bieren naast elkaar: is het tweede sterker of lichter? Hoe lang houd jij je reeks vol?</p>
+            <a class="p-button--positive" href="sterker/">Speel Wat is sterker?</a>
+          </article>
+        </div>
+        <div class="col-4 col-medium-3">
+          <article class="p-card jg-tile">
+            <img class="jg-tile__art" src="static/img/tegel-woordzoeker.svg" alt="" width="480" height="270">
+            <h2 class="p-heading--4">Woordzoeker</h2>
+            <p class="p-card__content">Zoek de namen van de bieren in het letterveld: horizontaal, verticaal en schuin.</p>
+            <a class="p-button--positive" href="woordzoeker/">Zoek de woorden</a>
+          </article>
+        </div>
+        <div class="col-4 col-medium-3">
+          <article class="p-card jg-tile">
+            <img class="jg-tile__art" src="static/img/tegel-schuif.svg" alt="" width="480" height="270">
+            <h2 class="p-heading--4">Schuifpuzzel</h2>
+            <p class="p-card__content">Schuif de stukjes terug op hun plek tot het plaatje weer klopt. In zo min mogelijk zetten.</p>
+            <a class="p-button--positive" href="schuif/">Schuif maar</a>
           </article>
         </div>
       </div>

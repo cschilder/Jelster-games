@@ -1,5 +1,5 @@
 # Laat de webserver *.cgi-bestanden in deze map uitvoeren als programma.
 # Werkt dit niet bij jouw pakket (foutmelding 500 of je ziet de broncode)?
-# Zet memory.cgi dan in de map cgi-bin; zie docs/HANDLEIDING.md, stap 4.
+# Zet jelster.cgi dan in de map cgi-bin; zie docs/HANDLEIDING.md, stap 5.5.
 Options +ExecCGI
 AddHandler cgi-script .cgi

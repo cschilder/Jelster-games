@@ -18,6 +18,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlsplit
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "site")
+DEV_VAR = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".dev-var")
 BLOCKED = ("_app", "_data", "_var")
 CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
        "base-uri 'self'; form-action 'self'; frame-ancestors 'self'")
@@ -71,6 +72,8 @@ class Handler(SimpleHTTPRequestHandler):
             "SERVER_NAME": "localhost",
             "SCRIPT_FILENAME": script,
         })
+        # Proefspellen en proefscores horen niet in de map die je uploadt.
+        env.setdefault("JELSTER_VAR_DIR", DEV_VAR)
         proc = subprocess.run([sys.executable, script], input=body, env=env,
                               stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         if proc.stderr:

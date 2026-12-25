@@ -47,6 +47,7 @@ html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 
 body.jg-page {
   min-height: 100vh;
+  min-height: 100svh;
   background-color: var(--jg-night);
   background-image: radial-gradient(1200px 500px at 50% -120px, #3a2c12 0%, rgba(58, 44, 18, 0) 70%);
   background-repeat: no-repeat;
@@ -73,8 +74,12 @@ body.jg-has-modal { overflow: hidden; }
   white-space: nowrap;
 }
 .jg-brand:hover, .jg-brand:visited { color: var(--jg-cream); text-decoration: none; }
-.jg-brand__mark { display: block; width: 28px; height: 28px; }
-.jg-brand__name { font-size: 1.05rem; }
+.jg-brand { min-width: 0; }
+.jg-brand__mark { display: block; flex: 0 0 auto; width: 28px; height: 28px; }
+.jg-brand__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 1.05rem; }
+/* Bij grote letters mag de naam inkorten; de menuknop blijft altijd in beeld. */
+.jg-nav .p-navigation__logo { flex: 0 1 auto; min-width: 0; }
+.jg-nav .jg-nav__toggle { flex: 0 0 auto; }
 
 /* ------------------------------------------------------------------ */
 /* Spelpagina                                                          */
@@ -111,6 +116,18 @@ body.jg-has-modal { overflow: hidden; }
 }
 .jg-bar .jg-actions__btn { margin: 0; }
 
+/* Meldingen liggen over de pagina heen, zodat het speelveld niet verspringt. */
+.jg-toast {
+  position: fixed;
+  z-index: 140;
+  top: 0.5rem;
+  left: 0.5rem;
+  right: 0.5rem;
+  max-width: 40rem;
+  margin: 0 auto;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.6);
+}
+.jg-toast [class*="p-notification"] { margin-bottom: 0; }
 .jg-notice { margin-bottom: 0.6rem; }
 .jg-notice [class*="p-notification"] { margin-bottom: 0; }
 
@@ -159,8 +176,9 @@ button.jg-card {
   user-select: none;
 }
 button.jg-card:hover, button.jg-card:active { background: none; border: 0; }
-button.jg-card:focus { outline: none; }
-button.jg-card:focus-visible { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+/* Oudere browsers kennen :focus-visible niet; die krijgen altijd een rand. */
+button.jg-card:focus { outline: 3px solid var(--jg-amber-2); outline-offset: 2px; }
+button.jg-card:focus:not(:focus-visible) { outline: none; }
 
 .jg-card__inner {
   position: relative;
@@ -224,8 +242,10 @@ button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9
   text-align: center;
   opacity: 0.7;
 }
-/* Alleen bij "bier bij spreuk" zeggen we erbij wat voor kaart het is. */
-.jg-board--bier .jg-card__kind { display: block; }
+/* Alleen als er twee soorten kaarten zijn zeggen we erbij wat het is. Op
+   kleine kaarten laten we het weg: de kleur zegt het dan al. */
+.jg-board--mixed .jg-card__kind { display: block; }
+.jg-board--small .jg-card__kind { display: none; }
 
 .jg-card__text {
   flex: 0 1 auto;
@@ -239,6 +259,10 @@ button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9
   word-break: break-word;
   -webkit-hyphens: auto;
   hyphens: auto;
+  /* Past de tekst echt niet, dan eindigt hij op "…" (de hele tekst staat
+     altijd groot in de leesregel onder het bord). */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
 }
 
 .jg-card--bier .jg-card__front {
@@ -247,6 +271,11 @@ button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9
   border-color: var(--jg-hop);
 }
 .jg-card--bier .jg-card__text { font-weight: 750; letter-spacing: 0.01em; }
+
+/* Kaart met een plaatje van het etiket. */
+.jg-card--etiket .jg-card__front { padding: 4%; background: #fff; border-color: var(--jg-amber); }
+.jg-card--etiket .jg-card__kind { display: none; }
+.jg-card__img { display: block; flex: 1 1 auto; min-height: 0; width: 100%; height: 100%; object-fit: contain; }
 
 .jg-card.is-matched { cursor: default; }
 .jg-card.is-matched .jg-card__front {
@@ -301,7 +330,7 @@ button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9
 .jg-readout__text {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   overflow: hidden;
   font-size: 1.05rem;
   line-height: 1.3;
@@ -332,21 +361,60 @@ button.jg-card:hover .jg-card__back { box-shadow: inset 0 0 0 3px rgba(27, 21, 9
 .jg-fieldset { margin: 0 0 1rem; padding: 0; border: 0; background: none; }
 .jg-fieldset .p-radio { display: block; margin: 0; padding-top: 0.25rem; padding-bottom: 0.25rem; }
 .jg-fieldset legend { margin-bottom: 0.4rem; font-weight: 700; color: var(--jg-amber-2); }
+.jg-fieldset .p-form-help-text { margin-top: 0.4rem; margin-bottom: 0; }
 .jg-sizes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
 @media (min-width: 460px) {
   .jg-sizes { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
+/* Samen spelen: wie is er aan de beurt */
+.jg-players { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+.jg-player {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid #4a4234;
+  border-radius: 999px;
+  background: var(--jg-coal);
+  color: var(--vf-color-text-muted);
+  font-size: 0.9rem;
+}
+.jg-player__points { font-weight: 800; font-variant-numeric: tabular-nums; color: var(--jg-cream); }
+.jg-player.is-turn { border-color: var(--jg-amber); background: var(--jg-amber); color: var(--jg-ink); font-weight: 700; }
+.jg-player.is-turn .jg-player__points { color: var(--jg-ink); }
+
+/* Bord van de dag (in het venster "Nieuw spel") */
+.jg-daily {
+  margin-bottom: 1.25rem;
+  padding: 0.75rem 0.9rem 0.9rem;
+  border: 1px solid var(--jg-amber-deep);
+  border-left: 4px solid var(--jg-amber);
+  border-radius: 6px;
+  background: var(--jg-coal-2);
+}
+.jg-daily__title { margin: 0 0 0.25rem; padding: 0; font-size: 1rem; font-weight: 700; color: var(--jg-amber-2); }
+.jg-daily__text { margin: 0 0 0.6rem; padding: 0; max-width: none; font-size: 0.9rem; }
+
 .jg-result { font-size: 1.1rem; font-weight: 600; max-width: none; }
 .jg-result__note { color: var(--jg-amber-2); max-width: none; }
 
-.jg-scorepick { display: flex; flex-wrap: wrap; gap: 0 1rem; }
-.jg-scorepick__field { flex: 1 1 11rem; }
+.jg-scorepick { margin-bottom: 0.5rem; }
+.jg-dialog__body > :last-child { margin-bottom: 0; }
+.jg-result__note:focus { outline: none; }
+@media (min-width: 1036px) {
+  .p-modal__dialog.jg-dialog--wide { width: 44rem; max-width: 44rem; }
+}
 
-table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 1rem; font-variant-numeric: tabular-nums; }
+.jg-scores-wrap { overflow-x: auto; margin-bottom: 1rem; }
+table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 0; font-variant-numeric: tabular-nums; }
 .jg-scores th, .jg-scores td { padding-left: 0.3rem; padding-right: 0.3rem; overflow: hidden; text-overflow: ellipsis; }
 .jg-scores__num { width: 1%; white-space: nowrap; text-align: right; }
 .jg-scores__name { max-width: 9rem; white-space: nowrap; }
+@media (max-width: 359px) {
+  .jg-scores__name { max-width: 5.5rem; }
+  .jg-scores th, .jg-scores td { padding-left: 0.2rem; padding-right: 0.2rem; font-size: 0.9rem; }
+}
 .jg-scores tr.is-you td { color: var(--jg-ink); background: var(--jg-amber); font-weight: 700; }
 .jg-scores__empty { color: var(--vf-color-text-muted); }
 @media (max-width: 459px) {
@@ -372,6 +440,8 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 1rem; font-var
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
   margin-bottom: 0.75rem;
   border-radius: 6px;
   background: var(--jg-coal-2);
@@ -410,9 +480,11 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 1rem; font-var
 @media (max-height: 480px) {
   .jg-game { padding-top: 0.35rem; }
   .jg-bar { margin-bottom: 0.35rem; }
-  .jg-readout { flex-direction: row; align-items: baseline; gap: 0.6rem; min-height: 2.4rem; margin-top: 0.4rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
+  .jg-players { margin-bottom: 0.35rem; }
+  /* De leesregel blijft onderaan in beeld, ook als het bord niet helemaal past. */
+  .jg-readout { position: sticky; bottom: 0; z-index: 2; flex-direction: row; align-items: baseline; gap: 0.6rem; min-height: 2.4rem; margin-top: 0.4rem; padding-top: 0.25rem; padding-bottom: 0.25rem; }
   .jg-readout__label { flex: 0 0 auto; }
-  .jg-readout__text { -webkit-line-clamp: 1; font-size: 0.95rem; }
+  .jg-readout__text { -webkit-line-clamp: 2; font-size: 0.95rem; }
 }
 
 /* Wie minder beweging wil, krijgt geen draaiende of schuddende kaarten. */

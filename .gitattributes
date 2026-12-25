@@ -1,0 +1,8 @@
+# Altijd Unix-regeleinden (LF), ook als je op Windows werkt. Een .cgi-bestand
+# met Windows-regeleinden geeft op de server "500 Internal Server Error".
+* text=auto eol=lf
+*.cgi text eol=lf
+*.py text eol=lf
+*.png binary
+*.jpg binary
+*.webp binary

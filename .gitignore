@@ -13,3 +13,10 @@ tools/css/build/
 
 # Eigen instellingen voor de server (bevat paden van jouw hosting)
 site/_app/config_local.py
+
+# Proefspellen van de lokale testserver
+.dev-var/
+
+# Etiketplaatjes zet je er zelf in (zie de handleiding)
+site/static/img/etiketten/*
+!site/static/img/etiketten/LEESMIJ.txt
