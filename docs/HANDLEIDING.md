@@ -423,6 +423,21 @@ Wees hier eerlijk over tegen spelers als er iets te winnen valt: bij de
 woordzoeker en de schuifpuzzel kan de server niet bewijzen dat een mens heeft
 gespeeld.
 
+### Rechtermuisknop en "bron bekijken"
+
+Op elke pagina staat `static/js/slot.js`. Dat script zet de rechtermuisknop
+(op een telefoon: lang drukken) en de sneltoetsen F12, Ctrl+U, Ctrl+S en
+Ctrl+Shift+I/J/C uit. In invulvelden blijft alles gewoon werken.
+
+**Dit is een drempel, geen slot.** Een browser moet de pagina's, de opmaak en
+de scripts kunnen ophalen om ze te tonen, dus ze zijn nooit echt te
+verbergen. Wie wil, opent de ontwikkelhulpmiddelen via het menu van de
+browser of typt `view-source:` voor het adres. Dat is niet erg: wat een
+valsspeler daar vindt is alleen de tekenkant van het spel. De antwoorden, de
+kaarten en de ranglijst staan op de server (zie de tabellen hierboven).
+
+Uitzetten: zet bovenaan `slot.js` de regel `var AAN = true;` op `false`.
+
 ### Privacy
 
 - Geen cookies, geen volgsoftware, geen lettertypen of scripts van andere
