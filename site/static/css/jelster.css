@@ -523,8 +523,8 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 0; font-varian
    alles leesbaar blijft. Het standaardschema (Jelle, amber) staat
    bovenaan dit bestand. De lijst met namen staat in static/js/thema.js. */
 [data-thema="witwasser"], [data-thema="witwasser"] .is-dark {
-  --jg-amber: #f08a24; --jg-amber-2: #ffab57; --jg-amber-3: #ffc88f;
-  --jg-amber-deep: #b55a08; --jg-glow: #3d2410;
+  --jg-amber: #f36a12; --jg-amber-2: #ff8f4a; --jg-amber-3: #ffb88a;
+  --jg-amber-deep: #b0420a; --jg-glow: #3f1a0a;
 }
 [data-thema="yellow"], [data-thema="yellow"] .is-dark {
   --jg-amber: #f0e23a; --jg-amber-2: #fff06b; --jg-amber-3: #fff7a6;
@@ -567,7 +567,7 @@ table.jg-scores { table-layout: auto; width: 100%; margin-bottom: 0; font-varian
 
 /* De plaatjes (logo, tegels) zijn losse bestanden in amber. We draaien hun
    kleur mee met het schema, zodat alles bij elkaar past. */
-[data-thema="witwasser"] .jg-tile__art, [data-thema="witwasser"] .jg-brand__mark { filter: hue-rotate(-12deg); }
+[data-thema="witwasser"] .jg-tile__art, [data-thema="witwasser"] .jg-brand__mark { filter: hue-rotate(-17deg) saturate(1.15); }
 [data-thema="yellow"] .jg-tile__art, [data-thema="yellow"] .jg-brand__mark { filter: hue-rotate(18deg) brightness(1.12); }
 [data-thema="wijvenbier"] .jg-tile__art, [data-thema="wijvenbier"] .jg-brand__mark { filter: hue-rotate(-72deg) saturate(0.7) brightness(1.2); }
 [data-thema="minimango"] .jg-tile__art, [data-thema="minimango"] .jg-brand__mark { filter: hue-rotate(30deg) brightness(1.05); }
