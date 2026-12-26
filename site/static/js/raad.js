@@ -193,7 +193,7 @@
     extra.appendChild(roundsList());
     if (data.eligible === false) {
       extra.appendChild(JG.el('p', 'raad-note raad-note--warn',
-        'Dit spel ging te snel om op de ranglijst te komen.'));
+        'Deze uitslag komt niet op de ranglijst.'));
     }
     JG.finish({
       spel: 'raad',
@@ -365,7 +365,7 @@
       return;
     }
     names = info.beers;
-    ui.introLead.textContent = 'De server kiest een geheim bier. Jij krijgt hints, van vaag naar duidelijk. Welk bier is het?';
+    ui.introLead.textContent = 'We zoeken een bier. Jij krijgt hints, van vaag naar duidelijk. Welk bier is het?';
     show(ui.rules, true);
     show(ui.start, true);
     ui.newGame.disabled = false;

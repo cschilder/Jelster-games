@@ -543,7 +543,7 @@
     say('Alle bieren gevonden.');
     if (data.eligible === false) {
       extra = make('p', 'jg-result__note',
-        'Dat ging sneller dan een mens kan zoeken. Deze uitslag komt daarom niet op de ranglijst.');
+        'Deze uitslag komt niet op de ranglijst.');
     }
     JG.finish({
       spel: SPEL, token: game.token,

@@ -139,7 +139,7 @@
           'Geef de map _var schrijfrechten (755 of 775) via je SFTP-programma.'));
       } else if (!health.exclusive) {
         results.push(add('bad', 'De schijf van de server werkt niet zoals nodig',
-          'Schrijven lukt, maar "een tegelijk" niet. Daardoor is valsspelen niet uit te sluiten. Zet de map _var op een andere plek (zie config.py, VAR_DIR).'));
+          'Schrijven lukt, maar "een tegelijk" niet. Zet de map _var op een andere plek (zie config.py, VAR_DIR).'));
       } else {
         results.push(add('ok', 'De server kan de spelstand bewaren', 'Schrijven werkt, en twee verzoeken tegelijk kunnen elkaar niet in de weg zitten.'));
       }
@@ -161,8 +161,8 @@
           return;
         }
         var leak = JSON.stringify(created.data).indexOf('"deck"') !== -1 || (created.data.visible || []).length > 0;
-        results.push(add(leak ? 'bad' : 'ok', leak ? 'De server verklapt kaarten' : 'Een nieuw spel verklapt geen enkele kaart',
-          'Het antwoord bevat alleen het aantal kaarten, niet wat erop staat.'));
+        results.push(add(leak ? 'bad' : 'ok', leak ? 'Een nieuw spel starten gaat niet goed' : 'Een nieuw spel starten werkt',
+          leak ? 'Het antwoord van de server bevat meer dan de bedoeling is. Upload de map _app opnieuw.' : 'De server maakte een bord met ' + created.data.cards + ' kaarten.'));
         return post(api + '?spel=memory&action=flip', { game: created.data.game, index: 0, seq: 0 }).then(function (flip) {
           if (flip.data && flip.data.ok && flip.data.face) {
             results.push(add('ok', 'Een kaart omdraaien werkt', 'De server gaf \u00e9\u00e9n kaart terug: \u201c' + flip.data.face.text + '\u201d'));
