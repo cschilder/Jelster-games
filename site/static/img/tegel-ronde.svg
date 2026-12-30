@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Laatste Ronde">
+  <defs>
+    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1c0e"/><stop offset="1" stop-color="#0f0b07"/></linearGradient>
+    <radialGradient id="l" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffc85a" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="480" height="270" fill="url(#v)"/>
+  <polygon points="0,0 170,95 310,95 480,0" fill="#1a120a"/>
+  <polygon points="0,270 170,175 310,175 480,270" fill="#5a3a1c"/>
+  <polygon points="0,0 170,95 170,175 0,270" fill="#7a4d24"/>
+  <polygon points="480,0 310,95 310,175 480,270" fill="#6a421f"/>
+  <rect x="170" y="95" width="140" height="80" fill="#3a2412"/>
+  <circle cx="240" cy="86" r="46" fill="url(#l)"/>
+  <g transform="translate(240 150)">
+    <circle r="34" fill="#1f8a45" stroke="#0f5a2c" stroke-width="5"/>
+    <polygon points="6,0 40,-12 40,12" fill="#3a2412"/>
+    <text x="-12" y="22" font-family="sans-serif" font-weight="700" font-size="26" fill="#fff" text-anchor="middle">H</text>
+    <circle cx="-12" cy="-12" r="6" fill="#e0241b"/><circle cx="6" cy="-18" r="5" fill="#e0241b"/>
+  </g>
+  <g transform="translate(380 250) rotate(-16)">
+    <path d="M-10 0V-70Q-28 -78 -24 -104Q0 -128 24 -104Q28 -78 10 -70V0Z" fill="#f9b233" stroke="#1b1509" stroke-width="4"/>
+    <ellipse cx="0" cy="-98" rx="13" ry="9" fill="#5a3a1c"/>
+  </g>
+</svg>

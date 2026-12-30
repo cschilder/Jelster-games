@@ -1,0 +1,234 @@
+/* Laatste Ronde - de gegevens: levels, verhaal, truien, vijanden en wapens.
+ *
+ * Een level is een plattegrond van tekens. Elke regel is een rij vakjes.
+ *
+ *   #  %  =   muur (drie soorten, het uiterlijk staat bij het level)
+ *   .         vloer
+ *   D         deur (gaat vanzelf open)
+ *   S         geheime muur (gaat open als je er "gebruik" op doet)
+ *   X         de uitgang (hier zit een puzzeltje op)
+ *   P         hier begint de speler
+ *   L         lamp
+ *   O         houten vat (staat in de weg)
+ *   M         puzzelkist (in een geheime kamer)
+ *   g p f k u v Z   vijanden: glas, pul, fust, tapkraan, tapunit, viltje, eindbaas
+ *   b h t     bieren: licht (leven), zwaar (veel leven), donker (vertraagde tijd)
+ *   c o       kroonkurken en CO2 (munitie)
+ *   2 3 4     wapens: kurkenschieter, tapsleutel, CO2-fles
+ */
+(function () {
+  'use strict';
+  var LR = window.LR = window.LR || {};
+
+  LR.WAPENS = [
+    { id: 1, naam: 'Sleutelhanger-opener', soort: 'slag', bereik: 1.25, hoek: 0.5, schade: 22, tempo: 0.32, munitie: null },
+    { id: 2, naam: 'Kurkenschieter', soort: 'schot', schade: 18, tempo: 0.2, munitie: 'kurken' },
+    { id: 3, naam: 'Tapsleutel', soort: 'slag', bereik: 1.7, hoek: 0.95, schade: 60, tempo: 0.62, munitie: null, duw: 3 },
+    { id: 4, naam: 'CO2-fles', soort: 'wolk', bereik: 5.5, hoek: 0.42, schade: 34, tempo: 0.75, munitie: 'co2', duw: 6 }
+  ];
+
+  LR.VIJANDEN = {
+    g: { naam: 'Leeg glas', beeld: 'glas', hp: 20, snel: 2.5, r: 0.22, h: 0.55, gedrag: 'bijt', schade: 6, tempo: 0.7 },
+    p: { naam: 'Lege pul', beeld: 'pul', hp: 60, snel: 1.7, r: 0.27, h: 0.62, gedrag: 'bijt', schade: 12, tempo: 0.9 },
+    f: { naam: 'Fust', beeld: 'fust', hp: 110, snel: 1.0, r: 0.32, h: 0.7, gedrag: 'rol', schade: 22, tempo: 2.6 },
+    k: { naam: 'Tapkraan', beeld: 'kraan', hp: 50, snel: 0, r: 0.25, h: 0.85, gedrag: 'toren', schade: 9, tempo: 1.6 },
+    u: { naam: 'Tapunit', beeld: 'unit', hp: 80, snel: 1.1, r: 0.33, h: 0.8, gedrag: 'schutter', schade: 9, tempo: 2.2 },
+    v: { naam: 'Groen viltje', beeld: 'viltje', hp: 45, snel: 2.15, r: 0.3, h: 0.9, gedrag: 'bijt', schade: 14, tempo: 0.8 },
+    Z: { naam: 'De Hoofdkraan', beeld: 'baas', hp: 900, snel: 0.45, r: 0.6, h: 1.0, gedrag: 'baas', schade: 10, tempo: 1.8 }
+  };
+
+  LR.BIEREN = {
+    b: { namen: ['Jelle', 'Yellow Jelster', 'Witwasser', 'Mini Mango'], kleur: '#f2c23a', tekst: '+20 leven' },
+    h: { namen: ['Niks geen tralala', 'Koekje er bij?', 'Allemaal Tralala'], kleur: '#d9661f', tekst: '+50 leven' },
+    t: { namen: ['She Likes The Dark', 'Mastör', 'Nacht burgemeester'], kleur: '#3a2a22', tekst: 'vertraagde tijd bijgevuld' }
+  };
+
+  /* Truien. "hoe" zegt hoe je hem krijgt: start, einde van level n, of het geheim van level n. */
+  LR.TRUIEN = [
+    { id: 'jelster', kleur: '#f9b233', inkt: '#1b1509', tekst: 'J*', hoe: 'start' },
+    { id: 'jelle', kleur: '#e9d9a6', inkt: '#3a2a10', tekst: 'Door Jelle, voor Jelle', hoe: 'einde1' },
+    { id: 'hammer', kleur: '#1d1d22', inkt: '#f9b233', tekst: 'Stop! Hammer time', hoe: 'geheim1' },
+    { id: 'vat', kleur: '#7a3b1d', inkt: '#f6e7c8', tekst: 'Liefde van het vat.', hoe: 'einde2' },
+    { id: 'koekies', kleur: '#c98a3c', inkt: '#2a1606', tekst: 'Niet lullen maar koekies!', hoe: 'geheim2' },
+    { id: 'avond', kleur: '#27304f', inkt: '#f2d98a', tekst: 'Voor al je avonturen in de avonduren.', hoe: 'einde3' },
+    { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim3' },
+    { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde4' },
+    { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim4' },
+    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim5' },
+    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde5' }
+  ];
+
+  LR.LEVELS = [
+    {
+      naam: 'De Proeverij',
+      muren: { '#': 'hout', '%': 'baksteen', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
+      mist: [0.10, 0.07, 0.04], licht: [1.0, 0.86, 0.66], kijk: 0,
+      verhaal: [
+        { beeld: 'glas', tekst: 'Het regende niet. Het regent nooit als je het nodig hebt.' },
+        { beeld: 'kraan', tekst: 'Ik had de laatste ronde gegeven en de proeverij afgesloten. Toen hoorde ik het: het sissen van een tapkraan die niemand had opengezet.' },
+        { beeld: 'viltje', tekst: 'Op de bar lag een viltje. Groen. Niet van ons. Het lag er te stil bij, zoals alleen dingen doen die iets van plan zijn.' },
+        { beeld: 'opener', tekst: 'Ik had alleen de opener aan mijn sleutelbos. Klein ding. Maar hij had nog nooit een dop laten zitten.' }
+      ],
+      kaart: [
+        '########################',
+        '#P..L..#......#....k...#',
+        '#......D...g..#........#',
+        '#......#......D...L....#',
+        '####D###..L...#......g.#',
+        '#......#......####D#####',
+        '#.b....#..g...#........#',
+        '#..L...####D###..L..c..#',
+        '#......S..#....g.......#',
+        '#..g...#M.#.2......g...#',
+        '####D#####......##D#####',
+        '#........#..L...#......#',
+        '#..L..c..D......#..L.h.#',
+        '#........#...g..D......#',
+        '#.g......####...#....g.#',
+        '#........#b.D...#####D##',
+        '#####D####..#...#......#',
+        '#......#######..D..L...X',
+        '#..L.t.......D..#......#',
+        '########################'
+      ]
+    },
+    {
+      naam: 'De Kelder',
+      muren: { '#': 'steen', '%': 'baksteen', '=': 'flessen' }, vloer: 'beton', plafond: 'gewelf',
+      mist: [0.04, 0.05, 0.07], licht: [0.80, 0.86, 1.0], kijk: 0,
+      verhaal: [
+        { beeld: 'fust', tekst: 'De keldertrap kraakte zoals altijd. Wat beneden rolde, kraakte niet. Dat dreunde.' },
+        { beeld: 'fust', tekst: 'Fusten. Vol, zwaar en uit zichzelf in beweging. Al die jaren brouwde ik bier. Nu wilde het bier mij.' },
+        { beeld: 'pul', tekst: 'Ergens tussen de stellingen moest de grote tapsleutel hangen. Daarmee krijg je alles open. Ook een fust dat niet open wil.' }
+      ],
+      kaart: [
+        '##########################',
+        '#P...#.......#.....f.....#',
+        '#....D..L....#...........#',
+        '#..L.#.......D....L......#',
+        '#....#..p....#......O..p.#',
+        '##D###.......#####D#######',
+        '#....#####D###.......#...#',
+        '#.c..#.......#..L....D.h.#',
+        '#....#..L..g.#.......#...#',
+        '#.g..D.......D....f..#####',
+        '#....#....O..#.......#M..#',
+        '######..3....#####D###...#',
+        '#....#.......#.......S...#',
+        '#.b..###D#####..L....#####',
+        '#....#......#........#...#',
+        '#..L.D..L...D....p...D.t.#',
+        '#....#...f..#........#...#',
+        '#.p..#......####D#####D###',
+        '#....#..c...#.....L......X',
+        '##########################'
+      ]
+    },
+    {
+      naam: 'De Brouwzaal',
+      muren: { '#': 'tegels', '%': 'baksteen', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
+      mist: [0.07, 0.06, 0.03], licht: [1.0, 0.93, 0.80], kijk: 0,
+      verhaal: [
+        { beeld: 'kraan', tekst: 'In de brouwzaal stond alles aan. De ketels kookten, de pompen draaiden. Iemand brouwde hier. Ik was het niet.' },
+        { beeld: 'viltje', tekst: 'Toen zag ik ze. De groene viltjes. Iemand had ze in de leidingen gepropt. Ze hadden zich volgezogen en kwamen er groter uit. Manshoog. Met honger.' },
+        { beeld: 'unit', tekst: 'De rijdende tapunits deden met ze mee. Verraders op wieltjes. Bij de ketels lag nog een CO2-fles. Druk genoeg om een heel feest weg te blazen.' }
+      ],
+      kaart: [
+        '##########################',
+        '#P....#........=.......u.#',
+        '#.....D...L....=....L....#',
+        '#..L..#........D.........#',
+        '#.....#..k.....=.....v...#',
+        '###D###........=####D#####',
+        '#.....####D#####.........#',
+        '#..c..#........#...L...b.#',
+        '#.....#...L..v.D.........#',
+        '#.k...#........#....u....#',
+        '#.....D....4...#.........#',
+        '#..L..#........###D###S###',
+        '#.....#..v.....#.....#..M#',
+        '###D#######D####..L..#...#',
+        '#......#.......#.....#####',
+        '#..L...D...L...D..k......#',
+        '#....u.#.....o.#.....L.h.#',
+        '#.t....#.v.....#..v......X',
+        '##########################'
+      ]
+    },
+    {
+      naam: 'Het Bottellokaal',
+      muren: { '#': 'tegels', '%': 'flessen', '=': 'ketel' }, vloer: 'beton', plafond: 'buizen',
+      mist: [0.03, 0.07, 0.05], licht: [0.85, 1.0, 0.90], kijk: 0,
+      verhaal: [
+        { beeld: 'pul', tekst: 'De bottellijn ratelde. Flessen zonder etiket schoven voorbij, gevuld met iets dat ik niet had gebrouwen.' },
+        { beeld: 'viltje', tekst: 'Op de werkbank lag een bestelbon. Geen naam. Alleen een letter. Een H. En een adres dat ik maar al te goed kende: mijn eigen koelcel.' },
+        { beeld: 'baas', tekst: 'Daar staat de Hoofdkraan. Eén hendel voor de hele brouwerij. Wie die hendel heeft, heeft alles. Ik moest erheen voor het ochtend werd.' }
+      ],
+      kaart: [
+        '############################',
+        '#P...#......%......#.......#',
+        '#....D..L...%..v...D...L...#',
+        '#..L.#......D......#.....p.#',
+        '#....#..g...%...L..#..v....#',
+        '##D###......%......###D#####',
+        '#....###D####%%D%%%#.......#',
+        '#.b..#......#......#..L..c.#',
+        '#....#..L...#..u...D.......#',
+        '#.v..D......D......#...f...#',
+        '#....#...p..#...L..#.......#',
+        '######......#......####D####',
+        '#M...S......###D####.......#',
+        '#....#..o...#......#..L..h.#',
+        '######......#..L...D.......#',
+        '#....###D####......#..u..v.#',
+        '#.t..#......#...k..#.......#',
+        '#....D..L...D......###D#####',
+        '#.c..#....v.#..v...#......X#',
+        '############################'
+      ]
+    },
+    {
+      naam: 'De Koelcel',
+      muren: { '#': 'staal', '%': 'staal', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
+      mist: [0.05, 0.08, 0.11], licht: [0.78, 0.92, 1.0], kijk: 0, baas: true,
+      verhaal: [
+        { beeld: 'baas', tekst: 'Vier graden. Mijn adem bleef hangen. In het midden van de koelcel stond hij: de Hoofdkraan. Vijf tappen, allemaal open, allemaal op mij gericht.' },
+        { beeld: 'viltje', tekst: 'De viltjes hadden hem wakker gemaakt. Of hij hen. Het deed er niet meer toe. Eén van ons zou vannacht dichtgaan.' },
+        { beeld: 'opener', tekst: 'Ik woog de opener in mijn hand. Laatste ronde, zeiden ze altijd. Dit was hem.' }
+      ],
+      kaart: [
+        '##########################',
+        '#P...#...................#',
+        '#....D....L.........L....#',
+        '#.h..#...................#',
+        '#....#.....O...g...O.....#',
+        '##D###...................#',
+        '#....#.........Z.........X',
+        '#.c..#...................#',
+        '#.o..#.....O.......O.....#',
+        '#....D...............g...#',
+        '#.b..#....L.........L....#',
+        '######...................#',
+        '#M..S...c....h....o....t.#',
+        '#...######################',
+        '##########################'
+      ]
+    }
+  ];
+
+  LR.SLOT = [
+    { beeld: 'baas', tekst: 'De Hoofdkraan zakte door zijn voet. Ik draaide de hendel dicht. Voor het eerst die nacht was het stil in de brouwerij.' },
+    { beeld: 'viltje', tekst: 'De laatste viltjes dreven weg in het afvoerputje. Klein weer. Groen nog steeds. Sommige dingen spoel je er nooit helemaal uit.' },
+    { beeld: 'fles', tekst: 'Ik pakte een flesje Jelle uit de koeling en trok het open. Met de kleine opener. Door Jelle, voor Jelle. Buiten begon het eindelijk te regenen.' }
+  ];
+
+  LR.UITLEG = [
+    ['Lopen', 'W A S D of pijltjes', 'linker duim'],
+    ['Kijken', 'muis', 'rechter duim, slepen'],
+    ['Slaan of schieten', 'muisknop of spatie', 'knop met de ster'],
+    ['Gebruiken (geheime muur, kist, uitgang)', 'E', 'knop met de hand'],
+    ['Wapen wisselen', '1 2 3 4 of muiswiel', 'knop met de pijltjes'],
+    ['Vertraagde tijd', 'Shift', 'knop met de klok'],
+    ['Pauze', 'Esc of P', 'knop rechtsboven']
+  ];
+}());

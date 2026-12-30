@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <title>Laatste Ronde · Jelster Games</title>
+  <meta name="description" content="Een 3D-avontuur in de brouwerij: de tap staat open en jij moet hem dicht krijgen.">
+  <meta name="theme-color" content="#16130f">
+  <link rel="icon" href="../static/img/favicon.svg?v=3" type="image/svg+xml">
+  <script src="../static/js/thema.js?v=2"></script>
+  <script src="../static/js/slot.js?v=1"></script>
+  <link rel="stylesheet" href="../static/css/jelster.css?v=2">
+  <link rel="stylesheet" href="../static/css/ronde.css?v=1">
+  <script src="../static/js/ronde/data.js?v=1" defer></script>
+  <script src="../static/js/ronde/kunst.js?v=1" defer></script>
+  <script src="../static/js/ronde/motor.js?v=1" defer></script>
+  <script src="../static/js/ronde/spel.js?v=1" defer></script>
+</head>
+<body class="lr">
+
+  <canvas id="lr-beeld" class="lr-beeld" aria-label="Het spel"></canvas>
+
+  <div id="lr-hud" class="lr-hud u-weg">
+    <div id="lr-rood" class="lr-rood"></div>
+    <div id="lr-traag" class="lr-traag"></div>
+    <div class="lr-kruis"></div>
+    <div id="lr-hand" class="lr-hand"></div>
+    <div id="lr-baas" class="lr-baas u-weg"><span>De Hoofdkraan</span><div class="lr-balk"><i id="lr-baas-vul"></i></div></div>
+    <p id="lr-melding" class="lr-melding" aria-live="polite"></p>
+    <div class="lr-meters">
+      <div class="lr-meter"><span>Leven</span><div class="lr-balk lr-balk--leven"><i id="lr-leven-vul"></i></div><b id="lr-leven-txt">100</b></div>
+      <div class="lr-meter"><span>Tijd</span><div class="lr-balk lr-balk--tijd"><i id="lr-tijd-vul"></i></div></div>
+      <p id="lr-wapen" class="lr-wapen"></p>
+    </div>
+    <button id="lr-pauze" class="lr-pauze" type="button" aria-label="Pauze">II</button>
+  </div>
+
+  <div id="lr-touch" class="lr-touch u-weg">
+    <div id="lr-kijk" class="lr-kijk"></div>
+    <div id="lr-stok" class="lr-stok"></div>
+    <div id="lr-stok-dop" class="lr-stok-dop"></div>
+    <button id="lr-vuur" class="lr-tk lr-tk--vuur" type="button" aria-label="Slaan of schieten">✱</button>
+    <button id="lr-gebruik" class="lr-tk lr-tk--gebruik" type="button" aria-label="Gebruiken">✋</button>
+    <button id="lr-wissel" class="lr-tk lr-tk--wissel" type="button" aria-label="Wapen wisselen">⇄</button>
+    <button id="lr-traagknop" class="lr-tk lr-tk--traag" type="button" aria-label="Vertraagde tijd">◷</button>
+  </div>
+
+  <div id="lr-scherm" class="lr-scherm"></div>
+
+  <noscript><p class="lr-noscript">Dit spel heeft JavaScript nodig.</p></noscript>
+</body>
+</html>

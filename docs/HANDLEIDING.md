@@ -513,3 +513,27 @@ Python-bestand, één pagina en één script.
 **Niet getest**: Safari en Firefox (alleen Chromium), en het nieuwe
 Strato-platform. Werkt daar iets niet, dan is `check.html` de eerste plek om
 te kijken.
+
+---
+
+## Laatste Ronde (het 3D-avontuur)
+
+![Laatste Ronde](img/ronde.png)
+
+Een avontuur in vijf hoofdstukken, gezien door de ogen van de speler. Het
+staat op `/ronde/` en als zevende tegel op de startpagina.
+
+- **Werkt anders dan de andere spellen:** het draait helemaal in de browser
+  en gebruikt Python niet. Er is geen ranglijst. Voortgang, truien en
+  instellingen worden op het apparaat van de speler bewaard.
+- **Geen plaatjesbestanden:** muren, vijanden en flessen worden bij het
+  starten getekend door `static/js/ronde/kunst.js`.
+- **Aanpassen:** levels, verhaal, truien, vijanden en wapens staan in
+  `static/js/ronde/data.js`. Een level is een plattegrond van tekens; de
+  uitleg van de tekens staat bovenaan dat bestand.
+- **Besturing:** toetsenbord en muis, aanraakscherm (duimstok links, kijken
+  rechts) of een gamecontroller. De uitleg zit in het spel onder "Uitleg".
+- **Nodig:** een browser met WebGL. Ontbreekt dat, dan meldt het spel dat.
+
+Niet getest: echte telefoons en tablets, Safari, Firefox en een
+gamecontroller. Getest is in Chromium op computer- en telefoonformaat.
