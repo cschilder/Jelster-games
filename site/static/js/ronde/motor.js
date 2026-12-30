@@ -141,7 +141,8 @@
       for (x = 0; x < W; x++) {
         var c = teken(x, z);
         if (isMuur(c)) { continue; }
-        vier(groep(lv.vloer), [x, 0, z, x, z], [x + 1, 0, z, x + 1, z], [x + 1, 0, z + 1, x + 1, z + 1], [x, 0, z + 1, x, z + 1], 0.95);
+        /* sommige rijen hebben een andere vloer, zoals de dienstgang tussen twee metrobuizen */
+        vier(groep(lv.vloer2 && z >= lv.vloer2.van && z <= lv.vloer2.tot ? lv.vloer2.naam : lv.vloer), [x, 0, z, x, z], [x + 1, 0, z, x + 1, z], [x + 1, 0, z + 1, x + 1, z + 1], [x, 0, z + 1, x, z + 1], 0.95);
         vier(groep(lv.plafond), [x, 1, z, x, z], [x + 1, 1, z, x + 1, z], [x + 1, 1, z + 1, x + 1, z + 1], [x, 1, z + 1, x, z + 1], 0.75);
         for (i = 0; i < 4; i++) {
           var nx = x + BUREN[i][0], nz = z + BUREN[i][1], n = teken(nx, nz);
@@ -159,7 +160,7 @@
         }
         if (c === 'A' || c === 'i') {
           var d = wand(x, z);
-          if (d && c === 'A') { wandvlak(groep('b:' + AFFICHES[(x * 3 + z * 5) % AFFICHES.length]), x, z, d, 0.66, 0.2, 0.86); }
+          if (d && c === 'A') { var lijst = lv.affiches || AFFICHES; wandvlak(groep('b:' + lijst[(x * 3 + z * 5) % lijst.length]), x, z, d, 0.66, 0.2, 0.86); }
           if (d && c === 'i') { wandvlak(groep('b:dart'), x, z, d, 0.44, 0.36, 0.8); }
         }
       }

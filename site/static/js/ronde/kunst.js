@@ -68,7 +68,7 @@
     g.globalCompositeOperation = 'source-over';
     return c;
   }
-  var MUREN = { hout: 1, baksteen: 1, steen: 1, tegels: 1, staal: 1, flessen: 1, ketel: 1, uitgang: 1 };
+  var MUREN = { hout: 1, baksteen: 1, steen: 1, tegels: 1, staal: 1, flessen: 1, ketel: 1, uitgang: 1, metrotegel: 1, metrobord: 1, tunnel: 1, graffiti: 1 };
   var PLAT = /^(poster|dart|wit|lamp|wolk|blob|gloedje)/;
 
   function korrel(g, s, r, n, licht, donker) {
@@ -275,6 +275,124 @@
       g.fillStyle = 'rgba(255,210,150,.18)'; g.fillRect(34, 30, 84, 4); g.fillRect(138, 30, 84, 4); g.fillRect(34, 140, 84, 4); g.fillRect(138, 140, 84, 4);
       g.fillStyle = '#f2c23a'; g.beginPath(); g.arc(128, 132, 9, 0, TAU); g.fill();
       g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(126, 0, 4, s);
+    },
+    /* ---- de metro: eigen ontwerp, geen bestaand logo ---- */
+    metrotegel: function (g, s) {
+      var r = rng(71), x, y;
+      g.fillStyle = '#5f6157'; g.fillRect(0, 0, s, s);
+      for (y = 0; y < 16; y++) {
+        for (x = 0; x < 8; x++) {
+          var band = (y === 5 || y === 6);
+          g.fillStyle = band ? tint('#17643c', 0.85 + r() * 0.25) : tint('#d9d5bf', 0.8 + r() * 0.2);
+          g.fillRect(x * 32 + (y % 2 ? 16 : 0) - 16 + 1, y * 16 + 1, 30, 14);
+          g.fillRect(x * 32 + (y % 2 ? 16 : 0) + 240 + 1, y * 16 + 1, 30, 14);
+          g.fillStyle = 'rgba(255,255,255,.22)'; g.fillRect(x * 32 + (y % 2 ? 16 : 0) - 14, y * 16 + 2, 26, 3);
+        }
+      }
+      /* vuil dat langs de voegen naar beneden loopt */
+      for (var i = 0; i < 14; i++) { g.fillStyle = 'rgba(45,35,20,' + (0.10 + r() * 0.16) + ')'; g.fillRect(r() * s, 110 + r() * 60, 2 + r() * 5, 60 + r() * 90); }
+      g.fillStyle = 'rgba(30,25,15,.35)'; g.fillRect(0, 236, s, 20);
+    },
+    metrobord: function (g, s) {
+      VLAKKEN.metrotegel(g, s);
+      g.fillStyle = '#0c0c0e'; g.fillRect(14, 60, 228, 66);
+      g.fillStyle = '#f4f1e4'; g.fillRect(18, 64, 220, 58);
+      g.fillStyle = '#17643c'; g.fillRect(18, 64, 56, 58);
+      g.fillStyle = '#f4f1e4'; g.font = '900 46px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 46, 95);
+      g.fillStyle = '#0c0c0e'; g.font = '900 34px sans-serif'; g.fillText('BEURS', 156, 95);
+      g.fillStyle = '#f2c21a'; g.fillRect(14, 132, 228, 16);
+      g.fillStyle = '#0c0c0e'; g.font = 'bold 11px sans-serif'; g.fillText('SPOOR 1  \u2192  RICHTING ZUID', 128, 141);
+    },
+    metrostel: function (g, s) {
+      var gr = g.createLinearGradient(0, 0, 0, s);
+      gr.addColorStop(0, '#9aa1a6'); gr.addColorStop(0.5, '#c9ced1'); gr.addColorStop(1, '#6f767b');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+      g.fillStyle = '#2a2d31'; g.fillRect(0, 0, s, 14); g.fillRect(0, 226, s, 30);
+      g.fillStyle = '#b3201c'; g.fillRect(0, 150, s, 12);
+      g.fillStyle = '#17643c'; g.fillRect(0, 164, s, 5);
+      /* ramen met licht erachter */
+      var raam = function (x, w) {
+        g.fillStyle = '#16181b'; g.fillRect(x, 36, w, 92);
+        var l = g.createLinearGradient(0, 40, 0, 124); l.addColorStop(0, '#e9dfa8'); l.addColorStop(1, '#8a8456');
+        g.fillStyle = l; g.fillRect(x + 4, 40, w - 8, 84);
+        g.fillStyle = 'rgba(20,20,20,.55)'; g.fillRect(x + 4, 96, w - 8, 28);
+        g.fillStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(x + 8, 124); g.lineTo(x + 26, 40); g.lineTo(x + 38, 40); g.lineTo(x + 20, 124); g.fill();
+      };
+      raam(8, 74); raam(174, 74);
+      /* dubbele deur */
+      g.fillStyle = '#7d858a'; g.fillRect(92, 20, 72, 206);
+      g.fillStyle = '#16181b'; g.fillRect(98, 36, 28, 100); g.fillRect(130, 36, 28, 100);
+      g.fillStyle = '#b9b385'; g.fillRect(101, 40, 22, 92); g.fillRect(133, 40, 22, 92);
+      g.fillStyle = '#16181b'; g.fillRect(127, 20, 2, 206);
+      g.fillStyle = '#f2c21a'; g.fillRect(92, 216, 72, 6);
+      g.fillStyle = '#f4f1e4'; g.font = '900 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('M', 128, 186);
+      g.fillStyle = 'rgba(0,0,0,.25)'; for (var i = 0; i < 9; i++) { g.fillRect(i * 31 + 5, 14, 1, 212); }
+    },
+    tunnel: function (g, s) {
+      var r = rng(83), i;
+      g.fillStyle = '#3d3f3d'; g.fillRect(0, 0, s, s);
+      korrel(g, s, r, 4000, 'rgba(255,255,255,.05)', 'rgba(0,0,0,.2)');
+      /* betonnen ringen */
+      g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, 0, 4, s); g.fillRect(126, 0, 4, s);
+      g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(4, 0, 3, s); g.fillRect(130, 0, 3, s);
+      for (i = 0; i < 8; i++) { g.fillStyle = '#24262a'; g.beginPath(); g.arc(20 + (i % 2) * 126 + (i > 3 ? 86 : 0), i < 4 ? 26 : 226, 4, 0, TAU); g.fill(); }
+      /* kabels langs de wand */
+      var kabel = function (y, d, k) { g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y + d, s, 3); g.fillStyle = k; g.fillRect(0, y, s, d); g.fillStyle = 'rgba(255,255,255,.18)'; g.fillRect(0, y, s, 1.5); };
+      kabel(74, 7, '#15171a'); kabel(86, 5, '#2a2c30'); kabel(96, 9, '#101113'); kabel(112, 4, '#7a2a1c');
+      g.fillStyle = '#55585e'; g.fillRect(58, 68, 8, 54); g.fillRect(186, 68, 8, 54);
+      /* lekwater en roet */
+      for (i = 0; i < 9; i++) { g.fillStyle = 'rgba(10,10,8,' + (0.14 + r() * 0.2) + ')'; g.fillRect(r() * s, 120 + r() * 30, 3 + r() * 9, 70 + r() * 66); }
+      g.fillStyle = 'rgba(210,205,180,.12)'; for (i = 0; i < 4; i++) { g.fillRect(r() * s, 0, 2 + r() * 4, 50 + r() * 30); }
+      g.fillStyle = '#e9e4cf'; g.fillRect(140, 140, 30, 18); g.fillStyle = '#16181b'; g.font = 'bold 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('km 4', 155, 150);
+    },
+    graffiti: function (g, s) {
+      VLAKKEN.tunnel(g, s);
+      g.save(); g.translate(128, 150); g.rotate(-0.09);
+      g.lineJoin = 'round'; g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.font = '900 74px sans-serif'; g.lineWidth = 9; g.strokeStyle = '#101113'; g.strokeText('010', 0, 0);
+      var gr = g.createLinearGradient(0, -36, 0, 36); gr.addColorStop(0, '#f2c21a'); gr.addColorStop(1, '#d9661f');
+      g.fillStyle = gr; g.fillText('010', 0, 0);
+      g.lineWidth = 2; g.strokeStyle = 'rgba(255,255,255,.7)'; g.strokeText('010', -2, -2);
+      g.restore();
+      g.save(); g.translate(60, 222); g.rotate(0.06); g.font = '900 22px sans-serif'; g.fillStyle = '#35c06a'; g.fillText('J* WAS HIER', 0, 0); g.restore();
+      g.fillStyle = 'rgba(242,194,26,.5)'; g.fillRect(96, 196, 3, 30); g.fillRect(150, 192, 3, 22);
+    },
+    perron: function (g, s) {
+      var r = rng(91), x, y;
+      g.fillStyle = '#3a3b3a'; g.fillRect(0, 0, s, s);
+      for (y = 0; y < 4; y++) { for (x = 0; x < 4; x++) { g.fillStyle = tint('#8b8c86', 0.78 + r() * 0.24); g.fillRect(x * 64 + 1, y * 64 + 1, 62, 62); } }
+      korrel(g, s, r, 7000, 'rgba(255,255,255,.10)', 'rgba(0,0,0,.20)');
+      for (var i = 0; i < 7; i++) { g.fillStyle = 'rgba(20,18,14,.28)'; g.beginPath(); g.ellipse(r() * s, r() * s, 6 + r() * 14, 4 + r() * 8, r() * 3, 0, TAU); g.fill(); }
+      g.fillStyle = 'rgba(30,30,30,.5)'; for (i = 0; i < 5; i++) { g.beginPath(); g.arc(r() * s, r() * s, 3, 0, TAU); g.fill(); }
+    },
+    spoor: function (g, s) {
+      var r = rng(97), i;
+      g.fillStyle = '#2b2a27'; g.fillRect(0, 0, s, s);
+      /* grind */
+      for (i = 0; i < 2600; i++) { var q = r(); g.fillStyle = q > 0.6 ? '#4a4741' : (q > 0.3 ? '#35332f' : '#1d1c1a'); g.fillRect(r() * s, r() * s, 3 + r() * 4, 2 + r() * 4); }
+      /* dwarsliggers en rails (de rails lopen van west naar oost) */
+      for (i = 0; i < 4; i++) { g.fillStyle = '#5a5850'; g.fillRect(i * 64 + 18, 52, 26, 152); g.fillStyle = 'rgba(0,0,0,.4)'; g.fillRect(i * 64 + 44, 52, 4, 152); g.fillStyle = 'rgba(255,255,255,.08)'; g.fillRect(i * 64 + 18, 52, 3, 152); }
+      var rail = function (y) {
+        g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, y + 10, s, 6);
+        g.fillStyle = '#3a2a20'; g.fillRect(0, y, s, 12);
+        g.fillStyle = '#c9ccd0'; g.fillRect(0, y + 3, s, 4); g.fillStyle = '#f2f4f6'; g.fillRect(0, y + 4, s, 1.5);
+      };
+      rail(78); rail(166);
+      /* stroomrail */
+      g.fillStyle = '#16181b'; g.fillRect(0, 222, s, 10); g.fillStyle = '#f2c21a'; g.fillRect(0, 222, s, 3);
+    },
+    tlplafond: function (g, s) {
+      var r = rng(101);
+      g.fillStyle = '#1b1c1e'; g.fillRect(0, 0, s, s);
+      korrel(g, s, r, 2500, 'rgba(255,255,255,.04)', 'rgba(0,0,0,.25)');
+      g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(0, 0, s, 3); g.fillRect(0, 0, 3, s);
+      /* kabelgoot */
+      g.fillStyle = '#2c2e31'; g.fillRect(0, 196, s, 30); g.fillStyle = '#101113'; for (var i = 0; i < 16; i++) { g.fillRect(i * 16 + 4, 200, 8, 22); }
+      /* tl-buis */
+      g.fillStyle = '#3a3d40'; g.fillRect(40, 96, 176, 30);
+      var gl2 = g.createRadialGradient(128, 111, 4, 128, 111, 120); gl2.addColorStop(0, 'rgba(210,235,255,.5)'); gl2.addColorStop(1, 'rgba(210,235,255,0)');
+      g.fillStyle = gl2; g.fillRect(0, 20, s, 180);
+      g.fillStyle = '#f2fbff'; g.fillRect(48, 104, 160, 14);
     },
     uitgang: function (g, s) {
       VLAKKEN.staal(g, s);
@@ -882,6 +1000,34 @@
     g.fillStyle = '#f9b233'; g.beginPath(); g.moveTo(196, 50); g.lineTo(214, 44); g.lineTo(204, 62); g.closePath(); g.fill();
   };
 
+  /* een wachtbank op het perron */
+  BEELDEN.bank = function (g, s) {
+    schaduw(g, s, 100);
+    g.fillStyle = '#2a2d31'; g.fillRect(40, 150, 10, 96); g.fillRect(206, 150, 10, 96); g.fillRect(30, 240, 30, 8); g.fillRect(196, 240, 30, 8);
+    for (var i = 0; i < 4; i++) {
+      g.fillStyle = '#17643c'; g.fillRect(30 + i * 50, 96, 46, 60);
+      g.fillStyle = '#1f8250'; g.fillRect(30 + i * 50, 96, 46, 8);
+      g.fillStyle = '#12502f'; g.fillRect(28 + i * 50, 156, 50, 26);
+      g.fillStyle = '#1f8250'; g.fillRect(28 + i * 50, 156, 50, 6);
+    }
+    g.fillStyle = '#55585e'; g.fillRect(26, 180, 204, 8);
+    /* een vergeten krant */
+    g.fillStyle = '#e9e4cf'; g.beginPath(); g.moveTo(140, 150); g.lineTo(176, 146); g.lineTo(180, 158); g.lineTo(144, 162); g.closePath(); g.fill();
+    g.fillStyle = '#55585e'; g.fillRect(148, 152, 22, 2); g.fillRect(150, 156, 18, 1.5);
+  };
+  /* het bord met vertrektijden */
+  BEELDEN.vertrek = function (g, s) {
+    g.fillStyle = '#2a2d31'; g.fillRect(122, 0, 12, 40);
+    g.fillStyle = '#0c0c0e'; g.fillRect(16, 36, 224, 150);
+    g.fillStyle = '#16181b'; g.fillRect(22, 42, 212, 138);
+    g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = '#f2c21a'; g.font = 'bold 19px monospace'; g.fillText('SPOOR 1', 32, 60);
+    g.fillStyle = '#ffb648'; g.font = 'bold 17px monospace';
+    g.fillText('00:31  ZUIDPLEIN', 32, 90); g.fillText('--:--  RIJDT NIET', 32, 116);
+    g.fillStyle = '#ff5a48'; g.fillText('LAATSTE RONDE', 32, 146);
+    g.fillStyle = '#ffb648'; g.font = 'bold 13px monospace'; g.fillText('LET OP: ROLLENDE FUSTEN', 32, 168);
+  };
+
   function affiche(achter, rand, teken) {
     return function (g, s) {
       g.fillStyle = rand; g.fillRect(28, 0, 200, 256);
@@ -910,6 +1056,19 @@
     regels(g, ['F1RSTBLOOD'], 44, 27, '#e0161b'); regels(g, ['J*'], 112, 84, '#f6ecd8');
     g.fillStyle = '#e0161b'; g.beginPath(); g.moveTo(182, 76); g.bezierCurveTo(206, 112, 202, 136, 182, 136); g.bezierCurveTo(162, 136, 158, 112, 182, 76); g.fill();
     regels(g, ['JELSTER F1RSTIES', 'ALTIJD ALS EERSTE', 'AAN DE TAP'], 186, 15, '#e0161b', 21);
+  });
+  /* een eigen lijnenkaart van de metro */
+  BEELDEN.poster7 = affiche('#f4f1e4', '#2a2d31', function (g) {
+    regels(g, ['METRO'], 34, 26, '#16181b'); regels(g, ['ROTTERDAM'], 58, 14, '#17643c');
+    g.lineWidth = 7; g.lineCap = 'round'; g.lineJoin = 'round';
+    var lijn = function (k, pts) { g.strokeStyle = k; g.beginPath(); g.moveTo(pts[0], pts[1]); for (var i = 2; i < pts.length; i += 2) { g.lineTo(pts[i], pts[i + 1]); } g.stroke(); };
+    lijn('#b3201c', [58, 92, 128, 130, 128, 214]); lijn('#1e6fb5', [50, 150, 128, 130, 206, 120]); lijn('#f2c21a', [70, 206, 128, 170, 200, 176]); lijn('#17643c', [128, 130, 190, 86]);
+    [[58, 92], [128, 130], [128, 214], [50, 150], [206, 120], [70, 206], [128, 170], [200, 176], [190, 86]].forEach(function (c) { g.fillStyle = '#fff'; g.strokeStyle = '#16181b'; g.lineWidth = 2.5; g.beginPath(); g.arc(c[0], c[1], 6, 0, TAU); g.fill(); g.stroke(); });
+    g.fillStyle = '#16181b'; g.font = 'bold 10px sans-serif'; g.fillText('BEURS', 158, 142); g.fillText('BLAAK', 218, 106); g.fillText('ZUIDPLEIN', 128, 232);
+  });
+  BEELDEN.poster8 = affiche('#16181b', '#f2c21a', function (g) {
+    regels(g, ['LAATSTE', 'METRO'], 54, 38, '#f2c21a', 40); regels(g, ['00:31'], 150, 58, '#f4f1e4');
+    regels(g, ['MIS HEM NIET.', 'ER RIJDT VANNACHT', 'NIETS ANDERS.'], 196, 13, '#f2c21a', 17);
   });
   BEELDEN.poster5 = affiche('#e9d9a6', '#3a2a10', function (g) {
     regels(g, ['DOOR', 'JELLE', 'VOOR', 'JELLE'], 46, 36, '#3a2a10', 42); regels(g, ['BLOND'], 226, 20, '#b06a10');

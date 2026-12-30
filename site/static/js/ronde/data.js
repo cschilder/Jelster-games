@@ -55,18 +55,22 @@
     { id: 'hammer', kleur: '#1d1d22', inkt: '#f9b233', tekst: 'Stop! Hammer time', hoe: 'geheim1' },
     { id: 'vat', kleur: '#7a3b1d', inkt: '#f6e7c8', tekst: 'Liefde van het vat.', hoe: 'einde2' },
     { id: 'koekies', kleur: '#c98a3c', inkt: '#2a1606', tekst: 'Niet lullen maar koekies!', hoe: 'geheim2' },
-    { id: 'avond', kleur: '#27304f', inkt: '#f2d98a', tekst: 'Voor al je avonturen in de avonduren.', hoe: 'einde3' },
-    { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim3' },
-    { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde4' },
-    { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim4' },
-    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim5' },
-    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde5' },
+    { id: 'avond', kleur: '#27304f', inkt: '#f2d98a', tekst: 'Voor al je avonturen in de avonduren.', hoe: 'einde5' },
+    { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim5' },
+    { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde6' },
+    { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim6' },
+    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim7' },
+    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde7' },
+    { id: 'metro', kleur: '#17643c', inkt: '#f4f1e4', tekst: 'Laatste metro gemist', hoe: 'einde3' },
+    { id: 'zwart', kleur: '#f2c21a', inkt: '#16181b', tekst: 'Ik reed zwart. Het bier ook.', hoe: 'geheim3' },
+    { id: 'buis', kleur: '#2a2d31', inkt: '#f2c21a', tekst: 'Licht aan het eind van de buis', hoe: 'einde4' },
+    { id: 'nul10', kleur: '#d9661f', inkt: '#101113', tekst: '010', hoe: 'geheim4' },
     { id: 'f1rst', kleur: '#0c0c0e', inkt: '#e0161b', tekst: 'F1RSTBLOOD', hoe: 'praat' }
   ];
 
   LR.LEVELS = [
     {
-      naam: 'De Proeverij',
+      naam: 'De Proeverij', wapens: 1,
       tips: [
         'Zie je ergens een kleine J* in de muur gekrast? Ga ervoor staan en gebruik hem. Daar zit een kamer achter.',
         'Licht bier geeft je leven terug. Een zware jongen geeft nog veel meer, ook als je al vol zit.',
@@ -77,10 +81,10 @@
       muren: { '#': 'hout', '%': 'baksteen', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
       mist: [0.10, 0.07, 0.04], licht: [1.0, 0.86, 0.66], kijk: 0,
       verhaal: [
-        { beeld: 'glas', tekst: 'Het regende niet. Het regent nooit als je het nodig hebt.' },
+        { beeld: 'glas', tekst: 'Rotterdam, kwart over twaalf. Het regende niet. Het regent nooit als je het nodig hebt.' },
         { beeld: 'kraan', tekst: 'Ik had de laatste ronde gegeven en de proeverij afgesloten. Toen hoorde ik het: het sissen van een tapkraan die niemand had opengezet.' },
         { beeld: 'viltje', tekst: 'Op de bar lag een viltje. Groen. Niet van ons. Het lag er te stil bij, zoals alleen dingen doen die iets van plan zijn.' },
-        { beeld: 'opener', tekst: 'Ik had alleen de opener aan mijn sleutelbos. Klein ding. Maar hij had nog nooit een dop laten zitten.' }
+        { beeld: 'opener', tekst: 'De glazen op het rek draaiden zich om. Allemaal tegelijk. Ik had alleen de opener aan mijn sleutelbos. Klein ding. Maar hij had nog nooit een dop laten zitten.' }
       ],
       kaart: [
         '########=====###########',
@@ -106,7 +110,7 @@
       ]
     },
     {
-      naam: 'De Kelder',
+      naam: 'De Kelder', wapens: 2,
       tips: [
         'Een fust rolt alleen rechtdoor. Stap opzij, dan knalt het tegen de muur en is het even duizelig.',
         'De grote tapsleutel ligt midden in de kelder. Die slaat alles in een keer weg wat voor je staat.',
@@ -118,7 +122,8 @@
       verhaal: [
         { beeld: 'fust', tekst: 'De keldertrap kraakte zoals altijd. Wat beneden rolde, kraakte niet. Dat dreunde.' },
         { beeld: 'fust', tekst: 'Fusten. Vol, zwaar en uit zichzelf in beweging. Al die jaren brouwde ik bier. Nu wilde het bier mij.' },
-        { beeld: 'pul', tekst: 'Ergens tussen de stellingen moest de grote tapsleutel hangen. Daarmee krijg je alles open. Ook een fust dat niet open wil.' }
+        { beeld: 'pul', tekst: 'Achterin liep een bierleiding die ik niet kende. Dik als een arm, dwars door de keldermuur, de grond in. Iemand tapte mijn brouwerij af. En niet voor een feestje.' },
+        { beeld: 'opener', tekst: 'Ergens tussen de stellingen hing de grote tapsleutel. Daarmee krijg je alles open. Ook een fust dat niet open wil.' }
       ],
       kaart: [
         '##########################',
@@ -144,7 +149,79 @@
       ]
     },
     {
-      naam: 'De Brouwzaal',
+      naam: 'Metrostation Beurs', wapens: 3,
+      tips: [
+        'De kiosk in de stationshal is nog open. De barvrouw weet meer dan ze zegt.',
+        'In de hal zit een tegelwand los, rechts achterin. Kijk of er een J* op gloeit.',
+        'Op het perron is het breed. Laat de fusten langs je heen rollen, het spoor op.',
+        'De uitgang is de dienstdeur aan het eind van het perron. Daarachter begint de buis.'
+      ],
+      muren: { '#': 'metrotegel', '%': 'metrobord', '=': 'metrostel' }, vloer: 'perron', plafond: 'tlplafond',
+      affiches: ['poster7', 'poster8', 'poster1', 'poster4'],
+      mist: [0.03, 0.04, 0.05], licht: [0.82, 0.92, 1.0], kijk: 0,
+      verhaal: [
+        { beeld: 'pul', tekst: 'De leiding kwam uit in een dienstgang. Tegels, tl-licht, de geur van remstof. Ik kende die geur. Metrostation Beurs, een verdieping onder de stad.' },
+        { beeld: 'glas', tekst: 'De laatste metro was al weg. De roltrappen stonden stil. Op het bord stond geen vertrektijd meer. Alleen twee woorden: laatste ronde.' },
+        { beeld: 'unit', tekst: 'Tussen de poortjes reed iets wat daar niet hoorde. Een tapunit. Hij had niet ingecheckt. Ik ook niet. Vannacht reden we allebei zwart.' },
+        { beeld: 'fust', tekst: 'De leiding liep het perron over en verdween in de buis. Wie mijn bier wilde, pompte het onder de hele stad door.' }
+      ],
+      kaart: [
+        '############################',
+        '#P...A.#.....L.....A.#....M#',
+        '#......D.............S.....#',
+        '#..L...#..T.n....g...#..h..#',
+        '#.W....#.............#######',
+        '#......#..V.Y....RRR.......#',
+        '###D####..........B...L....#',
+        '#......#####D######....g...#',
+        '#..g...#.......L..#####D####',
+        '#......D....p.....D........#',
+        '#..L...#.....E....#..u..L..#',
+        '#W....g#...W..W...#........#',
+        '########....v.....#....k...#',
+        '%.......................c..X',
+        '%..L.....F..L....n...L.....%',
+        '%b.........................%',
+        '============================'
+      ]
+    },
+    {
+      naam: 'De Metrobuis', wapens: 3,
+      tips: [
+        'Een fust dat door de buis rolt, stopt niet voor je. Zoek een nis of een dwarsgang.',
+        'Halverwege de dienstgang zit een losse wand met een J*. Daarachter ligt wat lekkers.',
+        'De gestrande metro in de onderste buis geeft dekking tegen de tapkraan.',
+        'In de dienstruimte staat een noodbar. Vraag me niet waarom. Het is Rotterdam.'
+      ],
+      muren: { '#': 'tunnel', '%': 'graffiti', '=': 'metrostel' }, vloer: 'spoor', vloer2: { naam: 'beton', van: 3, tot: 9 }, plafond: 'tlplafond',
+      affiches: ['poster8', 'poster7', 'poster2'],
+      mist: [0.015, 0.02, 0.03], licht: [0.72, 0.84, 1.0], kijk: 0,
+      verhaal: [
+        { beeld: 'fust', tekst: 'In de buis is het nooit helemaal donker en nooit helemaal stil. Kabels zoemen. Water tikt. En ergens voor me rolde iets zwaars over de rails.' },
+        { beeld: 'viltje', tekst: 'Op de wand had iemand 010 gespoten. Eronder plakte een viltje. Groen. Nat. Het liet los en keek me aan met twee rode sterren.' },
+        { beeld: 'kraan', tekst: 'Halverwege stond een metro stil, deuren open, licht aan. De reizigers waren doorgelopen naar een dienstruimte. Daar werd getapt. In Rotterdam wordt altijd ergens getapt.' },
+        { beeld: 'opener', tekst: 'De leiding boog af naar een luik in het plafond. Ik wist wat daarboven lag. Mijn eigen brouwzaal. Ik was een rondje onder de stad gelopen om thuis in te breken.' }
+      ],
+      kaart: [
+        '##############################',
+        '#P.....L.....g......L....v...#',
+        '#..............f.............#',
+        '###D######%%%%######D#########',
+        '#.....#.A....i...#....#......#',
+        '#.RRR.#..T.n..W..D....S...M..#',
+        '#..B..#......J...#....#......#',
+        '#.....D..F....K..#.g..########',
+        '#.L...#....L.....#....D...L..#',
+        '###D######D#######D####......#',
+        '#......L.......u.....L.......#',
+        '#.p..........==========....k.#',
+        '#..............t.........c..X#',
+        '#b.....L..............L.....h#',
+        '##############################'
+      ]
+    },
+    {
+      naam: 'De Brouwzaal', wapens: 3,
       tips: [
         'Tapkranen staan stil maar spugen ver. Blijf bewegen, dan missen ze.',
         'De viltjes zwieren heen en weer. Wacht tot ze dichtbij zijn en sla dan.',
@@ -154,8 +231,8 @@
       muren: { '#': 'tegels', '%': 'baksteen', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
       mist: [0.07, 0.06, 0.03], licht: [1.0, 0.93, 0.80], kijk: 0,
       verhaal: [
-        { beeld: 'kraan', tekst: 'In de brouwzaal stond alles aan. De ketels kookten, de pompen draaiden. Iemand brouwde hier. Ik was het niet.' },
-        { beeld: 'viltje', tekst: 'Toen zag ik ze. De groene viltjes. Iemand had ze in de leidingen gepropt. Ze hadden zich volgezogen en kwamen er groter uit. Manshoog. Met honger.' },
+        { beeld: 'kraan', tekst: 'Het luik kwam uit onder mijn eigen brouwzaal. Alles stond aan. De ketels kookten, de pompen draaiden. Iemand brouwde hier. Ik was het niet.' },
+        { beeld: 'viltje', tekst: 'Toen zag ik waar ze vandaan kwamen. De groene viltjes. Iemand had ze in de leidingen gepropt. Ze hadden zich volgezogen en kwamen er groter uit. Manshoog. Met honger.' },
         { beeld: 'unit', tekst: 'De rijdende tapunits deden met ze mee. Verraders op wieltjes. Bij de ketels lag nog een CO2-fles. Druk genoeg om een heel feest weg te blazen.' }
       ],
       kaart: [
@@ -252,9 +329,9 @@
   ];
 
   LR.SLOT = [
-    { beeld: 'baas', tekst: 'De Hoofdkraan zakte door zijn voet. Ik draaide de hendel dicht. Voor het eerst die nacht was het stil in de brouwerij.' },
+    { beeld: 'baas', tekst: 'De Hoofdkraan zakte door zijn voet. Ik draaide de hendel dicht. Voor het eerst die nacht was het stil. In de brouwerij, en diep daaronder in de buis.' },
     { beeld: 'viltje', tekst: 'De laatste viltjes dreven weg in het afvoerputje. Klein weer. Groen nog steeds. Sommige dingen spoel je er nooit helemaal uit.' },
-    { beeld: 'fles', tekst: 'Ik pakte een flesje Jelle uit de koeling en trok het open. Met de kleine opener. Door Jelle, voor Jelle. Buiten begon het eindelijk te regenen.' }
+    { beeld: 'fles', tekst: 'Ik pakte een flesje Jelle uit de koeling en trok het open. Met de kleine opener. Door Jelle, voor Jelle. Buiten begon het eindelijk te regenen. Om half zes reed de eerste metro weer.' }
   ];
 
   /* Wat de mensen in de brouwerij zeggen voor ze een tip geven. */

@@ -17,7 +17,7 @@
   var toets = {}, muis = { dx: 0, dy: 0 }, vuur = false, traagAan = false;
   var stok = { id: null, x: 0, y: 0, bx: 0, by: 0 }, kijk = { id: null, x: 0, y: 0 };
   var touch = false, vorige = 0, handNu = '', ac = null, padVorig = {};
-  var VAST = 'OTnFRBVYQJK';      // staat in de weg, maar je kijkt eroverheen
+  var VAST = 'OTnFRBVYQJKWE';      // staat in de weg, maar je kijkt eroverheen
 
   /* ---------- kleine hulpjes ---------- */
 
@@ -268,7 +268,7 @@
     s.totaal = s.vijanden.length;
     for (var i = 0; i < s.vijanden.length; i++) { if (s.vijanden[i].soort === 'Z') { s.baas = s.vijanden[i]; } }
     /* wapens uit eerdere hoofdstukken heb je al */
-    for (var w = 2; w <= Math.min(4, n + 1); w++) { s.p.heeft.push(w); }
+    for (var w = 2; w <= (lv.wapens || 4); w++) { s.p.heeft.push(w); }
     if (s.p.heeft.indexOf(2) >= 0) { s.p.kurken = 24; s.p.wapen = 2; }
     if (s.p.heeft.indexOf(4) >= 0) { s.p.co2 = 6; }
     return s;
@@ -720,7 +720,7 @@
 
   /* beeld, grootte, hoogte van de onderkant, minimale helderheid */
   var MEUBEL = { vat: ['vat', 0.8, 0, 0], T: ['tafel', 0.72, 0, 0.5], n: ['bezoeker', 0.84, 0, 0.7], F: ['f1rstie', 0.84, 0, 0.7], B: ['barman', 0.86, 0, 0.7],
-    V: ['automaat00', 0.94, 0, 0.95], Y: ['automaatsoda', 0.94, 0, 0.95], Q: ['bbq', 0.72, 0, 0.6], J: ['jukebox', 0.9, 0, 0.95], K: ['flipper', 0.86, 0, 0.9], R: ['glazen', 0.2, 0.46, 0.7] };
+    V: ['automaat00', 0.94, 0, 0.95], Y: ['automaatsoda', 0.94, 0, 0.95], Q: ['bbq', 0.72, 0, 0.6], J: ['jukebox', 0.9, 0, 0.95], K: ['flipper', 0.86, 0, 0.9], R: ['glazen', 0.2, 0.46, 0.7], W: ['bank', 0.8, 0, 0.6], E: ['vertrek', 0.7, 0.3, 1.1] };
 
   function persoonBeeld(d) {
     if (d.soort === 'n') { return 'bezoeker' + (d.soortI + 1); }
@@ -906,15 +906,18 @@
       rek, el('div', 'lr-rij', null, knop('Klaar', terug, 'lr-knop--hoofd')));
   }
 
-  function schermVerhaal(platen, kop, dan) {
+  function schermVerhaal(platen, kop, dan, achter) {
     var i = 0;
     stand = 'verhaal'; hud(false); verlaatMuis();
     function plaat() {
       var p = platen[i];
-      var beeld = el('div', 'lr-plaat__beeld', null, LR.kunst.beeld(p.beeld));
+      /* een strippagina: de plek als achtergrond, het figuur ervoor, de tekst in een tekstvak */
+      var decor = achter ? el('div', 'lr-plaat__decor', null, LR.kunst.vlak(achter)) : null;
+      var beeld = el('div', 'lr-plaat__beeld', null, decor, el('div', 'lr-plaat__fig', null, LR.kunst.beeld(p.beeld)));
       scherm('lr-scherm--verhaal',
         el('p', 'lr-merk', kop),
-        el('div', 'lr-plaat', null, beeld, el('p', 'lr-plaat__tekst', p.tekst)),
+        el('div', 'lr-plaat lr-plaat--' + (i % 2 ? 'b' : 'a'), null, beeld, el('p', 'lr-plaat__tekst', p.tekst)),
+        el('p', 'lr-plaat__tel', (i + 1) + ' / ' + platen.length),
         el('div', 'lr-rij lr-rij--naast', null,
           knop(i < platen.length - 1 ? 'Verder' : 'Aan de slag', function () { i++; if (i < platen.length) { plaat(); } else { dan(); } }, 'lr-knop--hoofd'),
           i < platen.length - 1 ? knop('Overslaan', dan, 'lr-knop--stil') : null));
@@ -927,7 +930,7 @@
     if (touch) { try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) { r.catch(function () {}); } } catch (e) { /* hoeft niet */ } }
     var lv = LR.LEVELS[n];
     S = laadLevel(n, true);
-    schermVerhaal(lv.verhaal, 'Hoofdstuk ' + (n + 1) + ' · ' + lv.naam, function () { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); meld(lv.naam, 3); });
+    schermVerhaal(lv.verhaal, 'Hoofdstuk ' + (n + 1) + ' · ' + lv.naam, function () { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); meld(lv.naam, 3); }, lv.muren['#']);
   }
 
   function schermPauze() {
