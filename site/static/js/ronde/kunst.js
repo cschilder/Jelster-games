@@ -592,57 +592,133 @@
     g.fillStyle = '#d8b040'; g.fillRect(0, 0, s, 5); g.fillRect(0, s - 5, s, 5);
   };
 
+  /* Een bezoeker. o.v = vrouw (smallere schouders, taille, heupen), anders man
+     (brede schouders, hoekige kaak). Verder: haar (kort, kaal, lang, staart,
+     knot, bob, krul), baard, snor, stoppels, bril, oorbel, rok of jurk. */
   function mens(o) {
     return function (g, s) {
+      var v = !!o.v, sch = v ? 34 : 44, tail = v ? 25 : 37, heup = v ? 35 : 35, i;
       schaduw(g, s, 54);
-      g.fillStyle = o.broek || '#2b3140'; g.fillRect(100, 168, 24, 76); g.fillRect(132, 168, 24, 76);
-      g.fillStyle = '#16120d'; g.fillRect(94, 240, 32, 10); g.fillRect(130, 240, 32, 10);
-      /* arm met glas */
-      g.strokeStyle = o.huid; g.lineWidth = 15; g.lineCap = 'round';
-      g.beginPath(); g.moveTo(166, 92); g.lineTo(188, 124); g.lineTo(178, 96); g.stroke();
-      g.beginPath(); g.moveTo(90, 92); g.lineTo(74, 150); g.stroke();
-      if (o.glas !== false) {
-        g.fillStyle = 'rgba(230,245,255,.75)'; g.fillRect(168, 62, 22, 34);
-        g.fillStyle = o.glas || '#f2a71b'; g.fillRect(170, 72, 18, 22);
-        g.fillStyle = '#fff'; g.fillRect(170, 66, 18, 7);
+      /* benen en schoenen */
+      if (o.rok) {
+        g.fillStyle = o.huid; g.fillRect(106, 200, 15, 44); g.fillRect(135, 200, 15, 44);
+        g.fillStyle = o.rok; g.beginPath(); g.moveTo(128 - tail, 164); g.lineTo(128 + tail, 164); g.lineTo(128 + heup + 16, 214); g.lineTo(128 - heup - 16, 214); g.closePath(); g.fill();
+        g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(128 - heup - 12, 206, (heup + 12) * 2, 8);
+      } else {
+        g.fillStyle = o.broek || '#2b3140';
+        if (v) { g.beginPath(); g.moveTo(128 - heup, 166); g.lineTo(128 + heup, 166); g.lineTo(153, 244); g.lineTo(133, 244); g.lineTo(128, 190); g.lineTo(123, 244); g.lineTo(103, 244); g.closePath(); g.fill(); }
+        else { g.fillRect(98, 166, 27, 78); g.fillRect(131, 166, 27, 78); }
       }
-      /* shirt */
+      g.fillStyle = o.schoen || '#16120d';
+      if (v) { g.fillRect(101, 240, 24, 8); g.fillRect(131, 240, 24, 8); if (o.hak) { g.fillRect(101, 246, 5, 6); g.fillRect(131, 246, 5, 6); } }
+      else { g.fillRect(92, 240, 36, 11); g.fillRect(128, 240, 36, 11); }
+      /* armen */
+      g.strokeStyle = o.mouw ? o.shirt : o.huid; g.lineWidth = v ? 11 : 16; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(128 + sch - 4, 92); g.lineTo(188, 124); g.lineTo(180, 98); g.stroke();
+      g.beginPath(); g.moveTo(128 - sch + 4, 92); g.lineTo(128 - sch - 10, 150); g.stroke();
+      g.fillStyle = o.huid; g.beginPath(); g.arc(180, 96, v ? 6 : 8, 0, TAU); g.arc(128 - sch - 10, 152, v ? 6 : 8, 0, TAU); g.fill();
+      if (o.glas !== false) {
+        if (o.wijnglas) {
+          g.fillStyle = 'rgba(230,245,255,.75)'; g.beginPath(); g.moveTo(166, 58); g.lineTo(192, 58); g.lineTo(184, 82); g.lineTo(174, 82); g.closePath(); g.fill();
+          g.fillStyle = o.glas || '#f2a71b'; g.beginPath(); g.moveTo(169, 66); g.lineTo(189, 66); g.lineTo(184, 80); g.lineTo(174, 80); g.closePath(); g.fill();
+          g.fillStyle = 'rgba(230,245,255,.8)'; g.fillRect(178, 82, 3, 12);
+        } else {
+          g.fillStyle = 'rgba(230,245,255,.75)'; g.fillRect(168, 60, 22, 34);
+          g.fillStyle = o.glas || '#f2a71b'; g.fillRect(170, 70, 18, 22);
+          g.fillStyle = '#fff'; g.fillRect(170, 64, 18, 7);
+        }
+      }
+      /* bovenlijf */
       g.fillStyle = o.shirt; g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(88, 74); g.lineTo(168, 74); g.lineTo(184, 106); g.lineTo(166, 114); g.lineTo(164, 176); g.lineTo(92, 176);
-      g.lineTo(90, 114); g.lineTo(72, 106); g.closePath(); g.fill(); g.stroke();
-      if (o.schort) { g.fillStyle = '#1b1509'; g.fillRect(100, 108, 56, 84); g.fillStyle = '#f9b233'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText('J*', 128, 150); }
+      g.beginPath();
+      if (v) {
+        g.moveTo(128 - sch + 6, 76); g.lineTo(128 + sch - 6, 76); g.lineTo(128 + sch + 4, 96); g.lineTo(128 + sch - 6, 104);
+        g.quadraticCurveTo(128 + tail - 4, 132, 128 + tail, 146); g.quadraticCurveTo(128 + heup, 158, 128 + heup, 172);
+        g.lineTo(128 - heup, 172); g.quadraticCurveTo(128 - heup, 158, 128 - tail, 146); g.quadraticCurveTo(128 - tail + 4, 132, 128 - sch + 6, 104);
+        g.lineTo(128 - sch - 4, 96);
+      } else {
+        g.moveTo(128 - sch + 4, 74); g.lineTo(128 + sch - 4, 74); g.lineTo(128 + sch + 12, 106); g.lineTo(128 + sch - 6, 114);
+        g.lineTo(128 + tail, 176); g.lineTo(128 - tail, 176); g.lineTo(128 - sch + 6, 114); g.lineTo(128 - sch - 12, 106);
+      }
+      g.closePath(); g.fill(); g.stroke();
+      if (v) {
+        /* halslijn en lichte welving */
+        g.fillStyle = o.huid; g.beginPath(); g.moveTo(114, 76); g.quadraticCurveTo(128, 96, 142, 76); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.16)'; g.lineWidth = 2;
+        g.beginPath(); g.arc(116, 108, 11, 0.5, 2.5); g.stroke(); g.beginPath(); g.arc(140, 108, 11, 0.6, 2.6); g.stroke();
+      } else if (o.kraag) {
+        g.fillStyle = o.kraag; g.beginPath(); g.moveTo(112, 74); g.lineTo(128, 92); g.lineTo(144, 74); g.lineTo(138, 70); g.lineTo(128, 82); g.lineTo(118, 70); g.closePath(); g.fill();
+      }
+      if (o.schort) { g.fillStyle = '#1b1509'; g.fillRect(128 - tail + 6, 108, (tail - 6) * 2, 86); g.fillStyle = '#f9b233'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', 128, 150); }
       if (o.bloed) {
         /* F1RSTIES: zwart shirt, rode tekst F1RSTBLOOD, J*-logo en een rode bloeddruppel */
         g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = '#e0161b'; g.font = '900 12.5px sans-serif'; g.fillText('F1RSTBLOOD', 128, 96);
-        g.fillStyle = '#f6ecd8'; g.font = '900 30px sans-serif'; g.fillText('J*', 120, 128);
-        g.fillStyle = '#e0161b'; g.beginPath(); g.moveTo(150, 112); g.bezierCurveTo(162, 130, 160, 142, 150, 142); g.bezierCurveTo(140, 142, 138, 130, 150, 112); g.fill();
-        g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(147, 134, 2.2, 0, TAU); g.fill();
-        g.fillStyle = '#e0161b'; g.fillRect(104, 152, 48, 3);
+        g.fillStyle = '#e0161b'; g.font = '900 ' + (v ? 10 : 12.5) + 'px sans-serif'; g.fillText('F1RSTBLOOD', 128, v ? 124 : 96);
+        g.fillStyle = '#f6ecd8'; g.font = '900 ' + (v ? 22 : 30) + 'px sans-serif'; g.fillText('J*', v ? 122 : 120, v ? 146 : 128);
+        var dx = v ? 144 : 150, dy = v ? 134 : 112, dk = v ? 0.72 : 1;
+        g.fillStyle = '#e0161b'; g.beginPath(); g.moveTo(dx, dy); g.bezierCurveTo(dx + 12 * dk, dy + 18 * dk, dx + 10 * dk, dy + 30 * dk, dx, dy + 30 * dk); g.bezierCurveTo(dx - 10 * dk, dy + 30 * dk, dx - 12 * dk, dy + 18 * dk, dx, dy); g.fill();
+        if (!v) { g.fillRect(104, 152, 48, 3); }
       }
       if (o.tekst) {
         g.fillStyle = o.inkt; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.font = '900 ' + (o.tekst.length > 5 ? 15 : 26) + 'px sans-serif';
-        g.fillText(o.tekst, 128, 118);
-        if (o.onder) { g.font = 'bold 9px sans-serif'; g.fillText(o.onder, 128, 136); }
+        g.font = '900 ' + (o.tekst.length > 5 ? 13 : (v ? 20 : 26)) + 'px sans-serif';
+        g.fillText(o.tekst, 128, o.tekstY || (v ? 134 : 118));
       }
-      /* hoofd */
-      g.fillStyle = o.huid; g.fillRect(118, 60, 20, 16);
-      g.beginPath(); g.arc(128, 42, 27, 0, TAU); g.fill();
+      /* haar dat achter het hoofd valt */
       g.fillStyle = o.haar;
-      if (o.pet) { g.beginPath(); g.arc(128, 36, 28, Math.PI, 0); g.fill(); g.fillRect(126, 30, 40, 8); }
-      else if (o.lang) { g.beginPath(); g.arc(128, 38, 29, Math.PI * 0.95, Math.PI * 0.05); g.fill(); g.fillRect(99, 36, 12, 44); g.fillRect(145, 36, 12, 44); }
-      else { g.beginPath(); g.arc(128, 36, 28, Math.PI, 0); g.fill(); }
-      if (o.baard) { g.beginPath(); g.arc(128, 52, 20, 0, Math.PI); g.fill(); }
-      g.fillStyle = '#16120d'; g.beginPath(); g.arc(118, 42, 3, 0, TAU); g.arc(138, 42, 3, 0, TAU); g.fill();
-      g.strokeStyle = o.baard ? '#f6ecd8' : '#7a3a2a'; g.lineWidth = 2.5; g.beginPath(); g.arc(128, 50, 8, 0.2, Math.PI - 0.2); g.stroke();
+      if (o.kapsel === 'lang') { g.beginPath(); g.moveTo(98, 40); g.quadraticCurveTo(90, 100, 100, 128); g.lineTo(156, 128); g.quadraticCurveTo(166, 100, 158, 40); g.closePath(); g.fill(); }
+      if (o.kapsel === 'krul') { for (i = 0; i < 9; i++) { g.beginPath(); g.arc(98 + (i % 3) * 30 + (i > 5 ? 0 : 0), 30 + Math.floor(i / 3) * 24, 17, 0, TAU); g.fill(); } }
+      if (o.kapsel === 'staart') { g.beginPath(); g.moveTo(150, 30); g.quadraticCurveTo(186, 44, 172, 104); g.quadraticCurveTo(160, 84, 152, 54); g.closePath(); g.fill(); }
+      if (o.kapsel === 'knot') { g.beginPath(); g.arc(128, 8, 13, 0, TAU); g.fill(); }
+      /* hals en hoofd */
+      g.fillStyle = o.huid; g.fillRect(v ? 121 : 117, 60, v ? 14 : 22, 18);
+      g.beginPath();
+      if (v) { g.ellipse(128, 42, 23, 27, 0, 0, TAU); }
+      else { g.moveTo(102, 30); g.quadraticCurveTo(102, 14, 128, 14); g.quadraticCurveTo(154, 14, 154, 30); g.lineTo(153, 50); g.quadraticCurveTo(150, 68, 128, 70); g.quadraticCurveTo(106, 68, 103, 50); g.closePath(); }
+      g.fill();
+      g.fillStyle = o.huid; g.beginPath(); g.arc(v ? 105 : 101, 44, 4, 0, TAU); g.arc(v ? 151 : 155, 44, 4, 0, TAU); g.fill();
+      /* haar bovenop */
+      g.fillStyle = o.haar;
+      if (o.pet) { g.beginPath(); g.arc(128, 34, 27, Math.PI, 0); g.fill(); g.fillRect(126, 28, 42, 8); }
+      else if (o.kapsel === 'kaal') { /* niets */ }
+      else if (o.kapsel === 'bob') { g.beginPath(); g.arc(128, 36, 28, Math.PI, 0); g.fill(); g.fillRect(100, 34, 11, 34); g.fillRect(145, 34, 11, 34); g.beginPath(); g.moveTo(104, 30); g.quadraticCurveTo(128, 46, 152, 30); g.lineTo(152, 22); g.lineTo(104, 22); g.closePath(); g.fill(); }
+      else if (o.kapsel === 'lang' || o.kapsel === 'staart' || o.kapsel === 'knot') { g.beginPath(); g.arc(128, 36, 26, Math.PI, 0); g.fill(); g.beginPath(); g.moveTo(102, 36); g.quadraticCurveTo(112, 22, 136, 24); g.quadraticCurveTo(150, 26, 154, 40); g.lineTo(154, 30); g.lineTo(102, 28); g.closePath(); g.fill(); }
+      else if (o.kapsel === 'krul') { for (i = 0; i < 5; i++) { g.beginPath(); g.arc(104 + i * 12, 20 + (i % 2) * 4, 11, 0, TAU); g.fill(); } }
+      else { g.beginPath(); g.arc(128, 32, 27, Math.PI * 1.02, -0.06); g.fill(); g.fillRect(101, 28, 6, 14); g.fillRect(149, 28, 6, 14); }
+      /* gezicht */
+      if (o.stoppels) { g.fillStyle = 'rgba(40,30,20,.28)'; g.beginPath(); g.moveTo(104, 48); g.quadraticCurveTo(128, 80, 152, 48); g.quadraticCurveTo(128, 62, 104, 48); g.fill(); }
+      if (o.baard) { g.fillStyle = o.haar; g.beginPath(); g.moveTo(103, 44); g.quadraticCurveTo(104, 78, 128, 80); g.quadraticCurveTo(152, 78, 153, 44); g.quadraticCurveTo(140, 56, 128, 54); g.quadraticCurveTo(116, 56, 103, 44); g.fill(); }
+      g.fillStyle = '#16120d'; g.beginPath(); g.arc(118, 42, v ? 3.4 : 3, 0, TAU); g.arc(138, 42, v ? 3.4 : 3, 0, TAU); g.fill();
+      g.strokeStyle = v ? '#16120d' : o.haar === '#f4efe2' ? '#8a8a8a' : '#2a1a10'; g.lineCap = 'round';
+      if (v) {
+        g.lineWidth = 1.6; g.beginPath(); g.moveTo(113, 39); g.lineTo(110, 36); g.moveTo(143, 39); g.lineTo(146, 36); g.stroke();
+        g.lineWidth = 1.6; g.beginPath(); g.arc(118, 40, 7, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); g.beginPath(); g.arc(138, 40, 7, Math.PI * 1.15, Math.PI * 1.85); g.stroke();
+        g.fillStyle = o.lip || '#c0392b'; g.beginPath(); g.ellipse(128, 56, 7, 3.2, 0, 0, TAU); g.fill();
+        g.fillStyle = 'rgba(224,90,90,.3)'; g.beginPath(); g.arc(110, 50, 5, 0, TAU); g.arc(146, 50, 5, 0, TAU); g.fill();
+      } else {
+        g.lineWidth = 4; g.beginPath(); g.moveTo(111, 34); g.lineTo(123, 35); g.moveTo(133, 35); g.lineTo(145, 34); g.stroke();
+        g.strokeStyle = o.baard ? '#f6ecd8' : '#7a3a2a'; g.lineWidth = 2.5; g.beginPath(); g.arc(128, 52, 8, 0.25, Math.PI - 0.25); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; g.beginPath(); g.moveTo(128, 42); g.lineTo(125, 50); g.lineTo(130, 50); g.stroke();
+      }
+      if (o.snor) { g.fillStyle = o.haar; g.beginPath(); g.moveTo(128, 50); g.quadraticCurveTo(114, 48, 108, 58); g.quadraticCurveTo(120, 58, 128, 54); g.quadraticCurveTo(136, 58, 148, 58); g.quadraticCurveTo(142, 48, 128, 50); g.fill(); }
+      if (o.bril) { g.strokeStyle = '#16120d'; g.lineWidth = 2.5; g.beginPath(); g.arc(118, 42, 8, 0, TAU); g.stroke(); g.beginPath(); g.arc(138, 42, 8, 0, TAU); g.stroke(); g.beginPath(); g.moveTo(126, 42); g.lineTo(130, 42); g.stroke(); }
+      if (o.oorbel) { g.fillStyle = '#f9b233'; g.beginPath(); g.arc(104, 52, 3.5, 0, TAU); g.arc(152, 52, 3.5, 0, TAU); g.fill(); }
+      if (o.ketting) { g.strokeStyle = '#f9b233'; g.lineWidth = 2; g.beginPath(); g.arc(128, 74, 12, 0.3, Math.PI - 0.3); g.stroke(); }
     };
   }
-  BEELDEN.bezoeker1 = mens({ shirt: '#3b6ea8', huid: '#e7b48c', haar: '#3a2412', glas: '#f2c23a' });
-  BEELDEN.bezoeker2 = mens({ shirt: '#8a2f3c', huid: '#c98a62', haar: '#16120d', lang: true, glas: '#3a2a22', broek: '#3a3d42' });
-  BEELDEN.bezoeker3 = mens({ shirt: '#4d6b3a', huid: '#f0c8a4', haar: '#b9b4a6', baard: true, glas: '#d9661f', tekst: 'J*', inkt: '#f9b233' });
-  BEELDEN.f1rstie = mens({ shirt: '#0c0c0e', huid: '#e7b48c', haar: '#16120d', pet: true, bloed: true, glas: '#b3261e', broek: '#1b1c20' });
-  BEELDEN.barman = mens({ shirt: '#f4efe2', huid: '#d9a27a', haar: '#16120d', baard: true, schort: true, glas: false });
+  /* drie mannen en drie vrouwen als bezoekers */
+  BEELDEN.bezoeker1 = mens({ shirt: '#3b6ea8', huid: '#e7b48c', haar: '#3a2412', glas: '#f2c23a', stoppels: true, kraag: '#2c5586' });
+  BEELDEN.bezoeker2 = mens({ v: true, shirt: '#8a2f3c', huid: '#c98a62', haar: '#16120d', kapsel: 'lang', glas: '#7a1f2c', wijnglas: true, rok: '#22252d', oorbel: true, hak: true });
+  BEELDEN.bezoeker3 = mens({ shirt: '#4d6b3a', huid: '#f0c8a4', haar: '#b9b4a6', baard: true, glas: '#d9661f', tekst: 'J*', inkt: '#f9b233', broek: '#4a3c2a' });
+  BEELDEN.bezoeker4 = mens({ v: true, shirt: '#e2a03a', huid: '#f0c8a4', haar: '#b5532a', kapsel: 'staart', glas: '#f2c23a', broek: '#2f4b7a', bril: true, lip: '#b8433a' });
+  BEELDEN.bezoeker5 = mens({ shirt: '#b9532f', huid: '#8a5a3c', haar: '#16120d', kapsel: 'kaal', snor: true, glas: '#3a2a22', broek: '#2b3140', mouw: true });
+  BEELDEN.bezoeker6 = mens({ v: true, shirt: '#2f7d6b', huid: '#8a5a3c', haar: '#1b1410', kapsel: 'krul', glas: '#f2a71b', rok: '#2f7d6b', ketting: true, oorbel: true, lip: '#a3324a', hak: true });
+  BEELDEN.bezoeker7 = mens({ v: true, shirt: '#d7cfe6', huid: '#e7b48c', haar: '#e9d48a', kapsel: 'bob', glas: '#e2579a', wijnglas: true, broek: '#3a3d42', lip: '#d0506a' });
+  BEELDEN.bezoeker8 = mens({ shirt: '#23262a', huid: '#e7b48c', haar: '#7a4a22', kapsel: 'lang', snor: true, stoppels: true, glas: '#f2a71b', tekst: 'METAL', tekstY: 148, inkt: '#e9ece6', broek: '#16120d' });
+  BEELDEN.f1rstie = mens({ shirt: '#0c0c0e', huid: '#e7b48c', haar: '#16120d', pet: true, bloed: true, glas: '#b3261e', broek: '#1b1c20', stoppels: true });
+  BEELDEN.f1rstie2 = mens({ v: true, shirt: '#0c0c0e', huid: '#f0c8a4', haar: '#c0261a', kapsel: 'staart', bloed: true, glas: '#b3261e', broek: '#1b1c20', oorbel: true, lip: '#c0261a', mouw: true });
+  BEELDEN.barman = mens({ shirt: '#f4efe2', huid: '#d9a27a', haar: '#16120d', baard: true, schort: true, glas: false, mouw: true });
+  BEELDEN.barvrouw = mens({ v: true, shirt: '#f4efe2', huid: '#c98a62', haar: '#3a2412', kapsel: 'knot', schort: true, glas: false, mouw: true, oorbel: true });
 
   BEELDEN.tafel = function (g, s) {
     schaduw(g, s, 70);

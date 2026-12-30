@@ -271,7 +271,7 @@
       'Ik heb alle bieren van Jelster geproefd. Geen een beet ooit terug. Tot vanavond.' ] },
     B: { naam: 'De barman', zinnen: [
       'De tap is gesloten. Zeg dat maar tegen de tap.',
-      'Twintig jaar achter de bar en nu spuugt mijn eigen kraan naar me.',
+      'Al jaren achter de bar en nu spuugt mijn eigen kraan naar me.',
       'Van het huis: een goede raad.' ] }
   };
 

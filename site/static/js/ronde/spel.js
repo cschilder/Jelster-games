@@ -248,7 +248,7 @@
         else if (VAST.indexOf(c) >= 0) {
           vak = c;
           if (c === 'R') { if ((x + z) % 2) { s.dingen.push({ soort: 'R', x: x + 0.5, z: z + 0.5 }); } }
-          else { s.dingen.push({ soort: c === 'O' ? 'vat' : c, x: x + 0.5, z: z + 0.5, vast: true, soortI: (x * 7 + z * 3) % 3, keer: 0 }); }
+          else { s.dingen.push({ soort: c === 'O' ? 'vat' : c, x: x + 0.5, z: z + 0.5, vast: true, soortI: (x * 7 + z * 3 + n * 5) % 8, keer: 0 }); }
         }
         else if (c === 'i') { var w = motor.wand(x, z) || [0, 0]; s.dingen.push({ soort: 'i', x: x + 0.5 + w[0] * 0.45, z: z + 0.5 + w[1] * 0.45, vast: true, keer: 0 }); }
         else if (c === 'L') { s.lampen.push({ x: x + 0.5, z: z + 0.5 }); }
@@ -707,6 +707,13 @@
   var MEUBEL = { vat: ['vat', 0.8, 0, 0], T: ['tafel', 0.72, 0, 0.5], n: ['bezoeker', 0.84, 0, 0.7], F: ['f1rstie', 0.84, 0, 0.7], B: ['barman', 0.86, 0, 0.7],
     V: ['automaat00', 0.94, 0, 0.95], Y: ['automaatsoda', 0.94, 0, 0.95], Q: ['bbq', 0.72, 0, 0.6], J: ['jukebox', 0.9, 0, 0.95], K: ['flipper', 0.86, 0, 0.9], R: ['glazen', 0.2, 0.46, 0.7] };
 
+  function persoonBeeld(d) {
+    if (d.soort === 'n') { return 'bezoeker' + (d.soortI + 1); }
+    if (d.soort === 'F') { return d.soortI % 2 ? 'f1rstie2' : 'f1rstie'; }
+    if (d.soort === 'B') { return d.soortI % 2 ? 'barvrouw' : 'barman'; }
+    return null;
+  }
+
   function verzamel() {
     var uit = [], i, L, wit = [1.7, 1.6, 1.3];
     for (i = 0; i < S.lampen.length; i++) { uit.push({ x: S.lampen[i].x, y: 0.75, z: S.lampen[i].z, w: 0.5, h: 0.5, beeld: 'lamp', kleur: wit, gloed: true }); }
@@ -715,7 +722,7 @@
       if (d.soort === 'i') { continue; }
       var vorm = MEUBEL[d.soort];
       if (vorm) {
-        var bl = vorm[0] === 'bezoeker' ? 'bezoeker' + (d.soortI + 1) : vorm[0];
+        var bl = persoonBeeld(d) || vorm[0];
         var kl2 = [Math.max(L[0], vorm[3]), Math.max(L[1], vorm[3]), Math.max(L[2], vorm[3])];
         uit.push({ x: d.x, y: vorm[2] + vorm[1] / 2, z: d.z, w: vorm[1], h: vorm[1], beeld: bl, kleur: kl2 });
         if (d.soort === 'Q') { uit.push({ x: d.x, y: 0.62 + Math.sin(S.tijd * 3 + d.x) * 0.02, z: d.z, w: 0.5, h: 0.5, beeld: 'lamp', kleur: [1.5, 0.7, 0.3], gloed: true }); }
@@ -960,7 +967,8 @@
   function gesprek(d) {
     var wie = LR.PRAAT[d.soort], tips = S.lv.tips || [];
     stand = 'gesprek'; verlaatMuis(); ui.touch.classList.add('u-weg'); vuur = false; toets = {};
-    var beeldNaam = d.soort === 'n' ? 'bezoeker' + (d.soortI + 1) : (d.soort === 'F' ? 'f1rstie' : 'barman');
+    var beeldNaam = persoonBeeld(d);
+    var naam = d.soort === 'B' ? (d.soortI % 2 ? 'De barvrouw' : 'De barman') : wie.naam;
     var cadeau = d.soort === 'F' ? geefTrui('praat') : null;
     function zeg(eerste) {
       var tip = tips.length ? tips[S.tipI % tips.length] : '';
@@ -970,7 +978,7 @@
         el('div', 'lr-gesprek', null,
           el('div', 'lr-gesprek__beeld', null, LR.kunst.beeld(beeldNaam)),
           el('div', 'lr-gesprek__tekst', null,
-            el('p', 'lr-merk', wie.naam),
+            el('p', 'lr-merk', naam),
             eerste ? el('p', 'lr-gesprek__zin', kies(wie.zinnen)) : null,
             (eerste && cadeau) ? el('p', 'lr-gesprek__tip', 'Hier, een shirt van ons. Hij hangt in je kleedkamer.') : null,
             tip ? el('p', 'lr-gesprek__tip', tip) : null,
