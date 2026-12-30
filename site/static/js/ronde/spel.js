@@ -11,12 +11,13 @@
 
   var $ = function (id) { return document.getElementById(id); };
   var ui = {};
-  var opslag = { lvl: 0, truien: ['jelster'], trui: 'jelster', gevoel: 1, geluid: true };
+  var opslag = { lvl: 0, truien: ['jelster'], trui: 'jelster', gevoel: 1, geluid: true, muziek: true };
   var stand = 'menu';          // menu | verhaal | spel | pauze | puzzel | einde | dood
   var S = null;                // de toestand van het level
   var toets = {}, muis = { dx: 0, dy: 0 }, vuur = false, traagAan = false;
   var stok = { id: null, x: 0, y: 0, bx: 0, by: 0 }, kijk = { id: null, x: 0, y: 0 };
   var touch = false, vorige = 0, handNu = '', ac = null, padVorig = {};
+  var VAST = 'OTnFRBVYQJK';      // staat in de weg, maar je kijkt eroverheen
 
   /* ---------- kleine hulpjes ---------- */
 
@@ -47,6 +48,7 @@
         if (trui(d.trui) && opslag.truien.indexOf(d.trui) >= 0) { opslag.trui = d.trui; }
         opslag.gevoel = klem(Number(d.gevoel) || 1, 0.3, 3);
         opslag.geluid = d.geluid !== false;
+        opslag.muziek = d.muziek !== false;
       }
     } catch (e) { /* geen opslag: dan zonder */ }
   }
@@ -60,29 +62,166 @@
     return null;
   }
 
-  function toon(soort, a, b, duur, vol) {
-    if (!opslag.geluid) { return; }
+  function audio() {
     try {
       ac = ac || new (window.AudioContext || window.webkitAudioContext)();
       if (ac.state === 'suspended') { ac.resume(); }
-      var o = ac.createOscillator(), g = ac.createGain(), nu = ac.currentTime;
+      return ac;
+    } catch (e) { return null; }
+  }
+  var ruisBuf = null;
+  function ruisBron() {
+    if (!ruisBuf) {
+      ruisBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate);
+      var d = ruisBuf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) { d[i] = Math.random() * 2 - 1; }
+    }
+    var b = ac.createBufferSource(); b.buffer = ruisBuf; b.loop = true;
+    return b;
+  }
+  function toon(soort, a, b, duur, vol, wacht) {
+    if (!opslag.geluid || !audio()) { return; }
+    try {
+      var o = ac.createOscillator(), g = ac.createGain(), nu = ac.currentTime + (wacht || 0);
       o.type = soort; o.frequency.setValueAtTime(a, nu); o.frequency.exponentialRampToValueAtTime(Math.max(20, b), nu + duur);
       g.gain.setValueAtTime(vol || 0.08, nu); g.gain.exponentialRampToValueAtTime(0.0008, nu + duur);
       o.connect(g); g.connect(ac.destination); o.start(nu); o.stop(nu + duur + 0.02);
     } catch (e) { /* geen geluid */ }
   }
+  /* Ruis door een filter: voor glas, gesis, voetstappen en klappen. */
+  function ruis(duur, vol, filter, freq, wacht, uit) {
+    if (!uit && (!opslag.geluid || !audio())) { return; }
+    try {
+      var b = ruisBron(), f = ac.createBiquadFilter(), g = ac.createGain(), nu = (wacht || 0) + (uit ? 0 : ac.currentTime);
+      f.type = filter; f.frequency.value = freq;
+      g.gain.setValueAtTime(vol, nu); g.gain.exponentialRampToValueAtTime(0.0008, nu + duur);
+      b.connect(f); f.connect(g); g.connect(uit || ac.destination); b.start(nu); b.stop(nu + duur + 0.02);
+    } catch (e) { /* geen geluid */ }
+  }
   var GELUID = {
-    slag: function () { toon('triangle', 220, 70, 0.12, 0.12); },
-    schot: function () { toon('square', 900, 260, 0.08, 0.05); },
-    wolk: function () { toon('sawtooth', 160, 40, 0.4, 0.09); },
+    slag: function () { ruis(0.09, 0.14, 'lowpass', 900); toon('triangle', 220, 70, 0.12, 0.1); },
+    zwaai: function () { ruis(0.13, 0.07, 'bandpass', 1400); },
+    schot: function () { toon('square', 900, 260, 0.08, 0.05); ruis(0.04, 0.06, 'highpass', 4000); },
+    tik: function () { toon('square', 1500, 700, 0.04, 0.035); },
+    wolk: function () { ruis(0.5, 0.16, 'bandpass', 1700); toon('sawtooth', 160, 40, 0.4, 0.05); },
     raak: function () { toon('square', 320, 120, 0.07, 0.05); },
     pak: function () { toon('sine', 520, 1040, 0.16, 0.09); },
-    au: function () { toon('sawtooth', 180, 60, 0.22, 0.1); },
+    slok: function () { toon('sine', 300, 180, 0.09, 0.09); toon('sine', 340, 190, 0.09, 0.09, 0.13); toon('sine', 600, 900, 0.18, 0.07, 0.3); },
+    munitie: function () { toon('square', 1200, 1200, 0.03, 0.05); toon('square', 1500, 1500, 0.03, 0.05, 0.06); toon('square', 1800, 1800, 0.05, 0.05, 0.12); },
+    wapen: function () { toon('sawtooth', 196, 196, 0.1, 0.07); toon('sawtooth', 294, 294, 0.1, 0.07, 0.1); toon('sawtooth', 392, 784, 0.3, 0.07, 0.2); },
+    au: function () { toon('sawtooth', 180, 60, 0.22, 0.1); ruis(0.1, 0.08, 'lowpass', 500); },
     dood: function () { toon('triangle', 400, 50, 0.35, 0.09); },
-    deur: function () { toon('sine', 90, 60, 0.3, 0.06); },
-    klaar: function () { toon('sine', 523, 523, 0.12); setTimeout(function () { toon('sine', 659, 659, 0.12); }, 120); setTimeout(function () { toon('sine', 784, 1568, 0.3); }, 240); }
+    glas: function () { ruis(0.3, 0.16, 'highpass', 3500); toon('sine', 2600, 1800, 0.1, 0.05); toon('sine', 3400, 2400, 0.12, 0.04, 0.04); },
+    blik: function () { toon('square', 190, 120, 0.3, 0.08); toon('square', 287, 180, 0.4, 0.06); ruis(0.12, 0.1, 'bandpass', 900); },
+    karton: function () { ruis(0.22, 0.14, 'lowpass', 700); toon('triangle', 140, 60, 0.2, 0.06); },
+    spuug: function () { toon('sine', 520, 180, 0.14, 0.05); ruis(0.08, 0.04, 'bandpass', 1200); },
+    hap: function () { ruis(0.07, 0.12, 'lowpass', 1200); toon('square', 160, 80, 0.08, 0.06); },
+    rol: function () { toon('sawtooth', 60, 110, 0.5, 0.07); ruis(0.5, 0.05, 'lowpass', 300); },
+    bots: function () { toon('square', 110, 50, 0.3, 0.1); ruis(0.2, 0.14, 'lowpass', 600); },
+    wakker: function () { toon('sawtooth', 110, 170, 0.16, 0.04); },
+    baas: function () { toon('sawtooth', 70, 45, 0.8, 0.12); toon('sawtooth', 105, 60, 0.8, 0.08); ruis(0.6, 0.06, 'lowpass', 400); },
+    deur: function () { toon('sine', 90, 60, 0.3, 0.06); ruis(0.25, 0.05, 'lowpass', 350); },
+    geheim: function () { toon('sine', 55, 38, 1.1, 0.14); ruis(1.0, 0.08, 'lowpass', 220); toon('sine', 660, 990, 0.4, 0.05, 0.5); },
+    stap: function () { ruis(0.05, 0.035, 'lowpass', 420); },
+    kaart: function () { ruis(0.04, 0.06, 'highpass', 2500); },
+    goed: function () { toon('sine', 660, 660, 0.09, 0.07); toon('sine', 880, 880, 0.16, 0.07, 0.09); },
+    fout: function () { toon('sawtooth', 160, 110, 0.3, 0.07); },
+    praat: function () { toon('triangle', 300, 340, 0.06, 0.05); toon('triangle', 360, 300, 0.06, 0.05, 0.08); toon('triangle', 320, 380, 0.07, 0.05, 0.17); },
+    automaat: function () { toon('square', 90, 60, 0.1, 0.08); ruis(0.08, 0.1, 'lowpass', 500, 0.25); toon('square', 140, 70, 0.14, 0.09, 0.3); },
+    flipper: function () { for (var i = 0; i < 6; i++) { toon('square', 900 + (i % 3) * 300, 900 + (i % 3) * 300, 0.05, 0.05, i * 0.07); } },
+    dart: function () { ruis(0.04, 0.12, 'lowpass', 900); toon('triangle', 180, 120, 0.08, 0.07); },
+    sis: function () { ruis(0.7, 0.09, 'highpass', 4500); },
+    munt: function () { toon('sine', 1800, 1800, 0.05, 0.06); toon('sine', 2400, 2400, 0.2, 0.06, 0.06); },
+    leeg: function () { toon('square', 200, 200, 0.04, 0.05); },
+    klaar: function () { toon('sine', 523, 523, 0.12); toon('sine', 659, 659, 0.12, 0.08, 0.12); toon('sine', 784, 1568, 0.3, 0.08, 0.24); }
   };
   function geluid(n) { if (GELUID[n]) { GELUID[n](); } }
+
+
+  /* ---------- muziek ----------
+     Geen bestanden: de muziek wordt ter plekke gemaakt met een vervormde
+     "gitaar" (twee zaagtanden met een kwint), een bas en ruis-drums.
+     Elk spoor is een rijtje maten van zestien tellen. Een getal is een toon
+     (halve tonen boven de grondtoon), een punt is stilte, een uitroepteken
+     laat het akkoord doorklinken. */
+  var SPOREN = {
+    sfeer: { naam: 'Sfeer', bpm: 84, grond: 41.2, vol: 0.5, gitaar: false,
+      maten: ['0 . . . . . 0 . . . 3 . . . . .', '0 . . . . . 0 . . . -2 . . . . .', '0 . . . . . 0 . . . 5 . . . 3 .', '0 . . . . . . . -2 . . . . . . .'],
+      kick: 'x . . . . . . . x . . . . . . .', snare: '. . . . . . . . . . . . . . . .', hat: '. . . . x . . . . . . . x . . .' },
+    metal: { naam: 'Metal', bpm: 172, grond: 82.41, vol: 1, gitaar: true,
+      maten: ['0 0 . 0 0 . 3! . 0 0 . 0 5! . 3! .', '0 0 . 0 0 . 6! . 0 0 . 0 5! . 3! .', '0 0 . 0 0 . 3! . 0 0 . 0 5! . 3! .', '0 0 7 0 0 6 0 0 5! . . . 3! . 1! .',
+        '8! . . . 0 0 0 0 7! . . . 0 0 0 0', '5! . . . 0 0 0 0 3! . 1! . 0! . . .'],
+      kick: 'x x . x x . . . x x . x . . x .', snare: '. . . . x . . . . . . . x . . .', hat: 'x . x . x . x . x . x . x . x .' },
+    rock: { naam: 'Rock', bpm: 126, grond: 110, vol: 0.9, gitaar: true,
+      maten: ['0! . . 0 . . 0! . . . 0 . 0! . . .', '-2! . . -2 . . -2! . . . -2 . -2! . . .', '5! . . 5 . . 5! . . . 5 . 5! . . .', '0! . 0 . 3! . 0 . 5! . 3 . 0! . . .'],
+      kick: 'x . . . . . . x x . . . . . . .', snare: '. . . . x . . . . . . . x . . .', hat: 'x . x . x . x . x . x . x . x .' }
+  };
+  var muziek = { spoor: 'sfeer', tel: 0, tijd: 0, klok: null, uit: null, git: null, delen: {} };
+
+  function muziekKeten() {
+    if (muziek.uit) { return true; }
+    if (!audio()) { return false; }
+    muziek.uit = ac.createGain(); muziek.uit.gain.value = 0.0001; muziek.uit.connect(ac.destination);
+    var vorm = ac.createWaveShaper(), kromme = new Float32Array(512), laag = ac.createBiquadFilter(), g = ac.createGain();
+    for (var i = 0; i < 512; i++) { var x = i / 256 - 1; kromme[i] = Math.tanh(x * 9); }
+    vorm.curve = kromme; laag.type = 'lowpass'; laag.frequency.value = 2400; g.gain.value = 0.16;
+    muziek.git = ac.createGain(); muziek.git.gain.value = 1;
+    muziek.git.connect(vorm); vorm.connect(laag); laag.connect(g); g.connect(muziek.uit);
+    return true;
+  }
+  function gitaar(freq, t, duur, lang) {
+    var env = ac.createGain();
+    env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(lang ? 0.55 : 0.4, t + 0.006);
+    env.gain.exponentialRampToValueAtTime(0.0008, t + duur);
+    env.connect(muziek.git);
+    [1, 1.498, 2.003].forEach(function (k, i) {
+      if (!lang && i === 2) { return; }
+      var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq * k; o.detune.value = i * 4 - 3;
+      o.connect(env); o.start(t); o.stop(t + duur + 0.03);
+    });
+  }
+  function bas(freq, t, duur, vol) {
+    var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = 420;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + duur);
+    o.connect(f); f.connect(g); g.connect(muziek.uit); o.start(t); o.stop(t + duur + 0.03);
+  }
+  function trom(t, hard) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
+    g.gain.setValueAtTime(hard, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
+    o.connect(g); g.connect(muziek.uit); o.start(t); o.stop(t + 0.2);
+  }
+  function muziekTel() {
+    if (!ac || !muziek.uit) { return; }
+    var sp = SPOREN[muziek.spoor], stapDuur = 60 / sp.bpm / 4;
+    if (!muziek.delen[muziek.spoor]) {
+      muziek.delen[muziek.spoor] = { maten: sp.maten.map(function (m) { return m.split(' '); }), kick: sp.kick.split(' '), snare: sp.snare.split(' '), hat: sp.hat.split(' ') };
+    }
+    var d = muziek.delen[muziek.spoor];
+    if (muziek.tijd < ac.currentTime) { muziek.tijd = ac.currentTime + 0.05; }
+    while (muziek.tijd < ac.currentTime + 0.18) {
+      var i = muziek.tel % 16, maat = d.maten[Math.floor(muziek.tel / 16) % d.maten.length], n = maat[i], t = muziek.tijd;
+      if (n !== '.') {
+        var lang = n.charAt(n.length - 1) === '!', f = sp.grond * Math.pow(2, parseInt(n, 10) / 12);
+        if (sp.gitaar) { gitaar(f, t, lang ? stapDuur * 3.6 : stapDuur * 0.85, lang); bas(f / 2, t, stapDuur * (lang ? 3 : 0.9), 0.22); }
+        else { bas(f, t, stapDuur * 5, 0.3); }
+      }
+      if (d.kick[i] === 'x') { trom(t, sp.gitaar ? 0.5 : 0.28); }
+      if (d.snare[i] === 'x') { ruis(0.13, 0.26, 'bandpass', 1900, t, muziek.uit); }
+      if (d.hat[i] === 'x') { ruis(0.035, sp.gitaar ? 0.07 : 0.04, 'highpass', 7000, t, muziek.uit); }
+      muziek.tijd += stapDuur; muziek.tel++;
+    }
+  }
+  /* Zet de muziek aan, uit of op een ander spoor. Mag pas na een tik of klik. */
+  function muziekZet(spoor) {
+    if (spoor) { if (spoor !== muziek.spoor) { muziek.tel = 0; } muziek.spoor = spoor; }
+    if (!muziekKeten()) { return; }
+    var doel = opslag.muziek ? 0.55 * SPOREN[muziek.spoor].vol : 0.0001;
+    try { muziek.uit.gain.cancelScheduledValues(ac.currentTime); muziek.uit.gain.setTargetAtTime(doel, ac.currentTime, 0.25); } catch (e) { /* niets */ }
+    if (opslag.muziek && !muziek.klok) { muziek.klok = window.setInterval(muziekTel, 50); }
+    if (!opslag.muziek && muziek.klok) { window.clearInterval(muziek.klok); muziek.klok = null; }
+  }
 
   /* ---------- level inlezen ---------- */
 
@@ -90,10 +229,11 @@
     var lv = LR.LEVELS[n], H = lv.kaart.length, W = lv.kaart[0].length, x, z;
     var s = {
       n: n, lv: lv, W: W, H: H, G: [], deuren: [], deurOp: {}, vijanden: [], dingen: [], lampen: [], schoten: [], stof: [],
-      kist: null, flow: new Int16Array(W * H), flowT: 0, tijd: 0, doden: 0, totaal: 0, geheim: false, kistKlaar: false,
+      kist: null, tipI: 0, flow: new Int16Array(W * H), flowT: 0, tijd: 0, doden: 0, totaal: 0, geheim: false, kistKlaar: false,
       baasDood: false, baas: null, melding: '', meldT: 0, rood: 0, waas: 0, traag: false, demo: !!demo,
       p: { x: 1.5, z: 1.5, hoek: lv.kijk || 0, helling: 0, hp: 100, tijd: 50, wapen: 1, heeft: [1], kurken: 0, co2: 0, rust: 0, zwaai: 0, stap: 0, duwX: 0, duwZ: 0 }
     };
+    motor.laad(lv);
     for (z = 0; z < H; z++) {
       var rij = [];
       for (x = 0; x < W; x++) {
@@ -105,7 +245,12 @@
             dwars: motor.isMuur(lv.kaart[z][x - 1]) && motor.isMuur(lv.kaart[z][x + 1]) };
           s.deuren.push(d); s.deurOp[z * W + x] = d;
         }
-        else if (c === 'O') { vak = 'O'; s.dingen.push({ soort: 'vat', x: x + 0.5, z: z + 0.5 }); }
+        else if (VAST.indexOf(c) >= 0) {
+          vak = c;
+          if (c === 'R') { if ((x + z) % 2) { s.dingen.push({ soort: 'R', x: x + 0.5, z: z + 0.5 }); } }
+          else { s.dingen.push({ soort: c === 'O' ? 'vat' : c, x: x + 0.5, z: z + 0.5, vast: true, soortI: (x * 7 + z * 3) % 3, keer: 0 }); }
+        }
+        else if (c === 'i') { var w = motor.wand(x, z) || [0, 0]; s.dingen.push({ soort: 'i', x: x + 0.5 + w[0] * 0.45, z: z + 0.5 + w[1] * 0.45, vast: true, keer: 0 }); }
         else if (c === 'L') { s.lampen.push({ x: x + 0.5, z: z + 0.5 }); }
         else if (c === 'M') { s.kist = { x: x + 0.5, z: z + 0.5 }; }
         else if (c === 'P') { s.p.x = x + 0.5; s.p.z = z + 0.5; }
@@ -125,7 +270,6 @@
     for (var w = 2; w <= Math.min(4, n + 1); w++) { s.p.heeft.push(w); }
     if (s.p.heeft.indexOf(2) >= 0) { s.p.kurken = 24; s.p.wapen = 2; }
     if (s.p.heeft.indexOf(4) >= 0) { s.p.co2 = 6; }
-    motor.laad(lv);
     return s;
   }
 
@@ -156,7 +300,7 @@
   }
   function blokZicht(cx, cz) {
     var c = S.G[cz] && S.G[cz][cx];
-    if (c === '.' || c === 'O') { return false; }
+    if (c === '.' || (c && VAST.indexOf(c) >= 0)) { return false; }
     if (c === 'D' || c === 'S') { return S.deurOp[cz * S.W + cx].open < 0.5; }
     return true;
   }
@@ -236,7 +380,7 @@
       e.dood = true; S.doden++;
       S.p.tijd = Math.min(100, S.p.tijd + 5);
       spat(e.x, e.t.h * 0.5, e.z, e.soort === 'v' ? [0.3, 1.3, 0.5] : [1.5, 1.5, 1.6], 18, 2.4);
-      geluid('dood');
+      geluid({ g: 'glas', p: 'glas', f: 'blik', k: 'blik', u: 'blik', v: 'karton', Z: 'baas' }[e.soort] || 'dood');
       if (e.soort === 'Z') { S.baasDood = true; meld('De Hoofdkraan is dicht. De uitgang is open.', 5); spat(e.x, 0.6, e.z, [1.8, 1.3, 0.4], 60, 3.5); }
     }
   }
@@ -270,7 +414,41 @@
         S.stof.push({ x: p.x + Math.cos(a) * 0.5, y: 0.4 + Math.random() * 0.15, z: p.z + Math.sin(a) * 0.5, vx: Math.cos(a) * sn, vy: 0.3, vz: Math.sin(a) * sn, leven: 0.55, kleur: [1.5, 1.6, 1.7], maat: 0.3, wolk: true });
       }
       geluid('wolk');
-    } else { geluid(raak ? 'slag' : 'schot'); }
+    } else { geluid(raak ? 'slag' : 'zwaai'); }
+  }
+
+  /* Het dichtstbijzijnde ding of mens waar je iets mee kunt, recht voor je. */
+  var DOEN = { n: 'praten', F: 'praten', B: 'praten', V: 'een 0,0 trekken', Y: 'frisdrank trekken', Q: 'een worstje pakken', J: 'een plaat kiezen', K: 'flipperen', i: 'een pijl gooien' };
+  function doel() {
+    var p = S.p, beste = null, besteD = 1.75;
+    for (var i = 0; i < S.dingen.length; i++) {
+      var d = S.dingen[i];
+      if (!DOEN[d.soort]) { continue; }
+      var dx = d.x - p.x, dz = d.z - p.z, afst = Math.sqrt(dx * dx + dz * dz);
+      if (afst < besteD && Math.abs(hoekVerschil(Math.atan2(dz, dx), p.hoek)) < 0.75) { besteD = afst; beste = d; }
+    }
+    return beste;
+  }
+  function doeDing(d) {
+    var p = S.p;
+    if (d.soort === 'n' || d.soort === 'F' || d.soort === 'B') { gesprek(d); return; }
+    if (d.soort === 'J') {
+      var volg = { sfeer: 'metal', metal: 'rock', rock: 'sfeer' }[muziek.spoor];
+      geluid('munt'); opslag.muziek = true; bewaar(); muziekZet(volg);
+      meld('Jukebox: ' + (volg === 'sfeer' ? 'uit' : SPOREN[volg].naam), 2.4); return;
+    }
+    if (d.soort === 'i') {
+      geluid('dart');
+      var worp = kies(['Triple 20!', 'Bullseye!', 'Een 5. Jammer.', 'In het hout.', 'Dubbel 16.', 'Een 1. Het bord hangt scheef.']);
+      if (worp === 'Bullseye!' && d.keer === 0) { d.keer = 1; p.kurken += 5; worp += ' +5 kroonkurken'; }
+      meld(worp, 2.2); return;
+    }
+    if (d.keer > 0) { geluid('leeg'); meld({ V: 'De 0,0-automaat is leeg.', Y: 'De frisdrank is op.', Q: 'De worstjes zijn op.', K: 'Game over. Geen muntjes meer.' }[d.soort], 2); return; }
+    d.keer = 1;
+    if (d.soort === 'V') { geluid('automaat'); p.hp = Math.min(Math.max(p.hp, 100), p.hp + 15); meld('Een 0,0: +15 leven', 2.6); }
+    if (d.soort === 'Y') { geluid('automaat'); p.tijd = Math.min(100, p.tijd + 30); meld('Frisdrank: vertraagde tijd bijgevuld', 2.6); }
+    if (d.soort === 'Q') { geluid('sis'); p.hp = Math.min(Math.max(p.hp, 100), p.hp + 25); meld('Een worstje van de barbecue: +25 leven', 2.6); }
+    if (d.soort === 'K') { geluid('flipper'); p.kurken += 10; meld('Extra bal! +10 kroonkurken', 2.6); }
   }
 
   function gebruik() {
@@ -291,7 +469,7 @@
       var c = S.G[cz] && S.G[cz][cx];
       if (c === 'S') {
         var d = S.deurOp[cz * S.W + cx];
-        if (!d.doel) { d.doel = 1; S.geheim = true; geluid('deur'); meld('Een geheime kamer!', 3); }
+        if (!d.doel) { d.doel = 1; S.geheim = true; geluid('geheim'); meld('Een geheime kamer!', 3); }
         return;
       }
       if (c === 'X') {
@@ -300,6 +478,8 @@
         return;
       }
     }
+    var d = doel();
+    if (d) { doeDing(d); }
   }
 
   function kanGebruiken() {
@@ -311,6 +491,8 @@
       if (c === 'X') { return 'de uitgang openen'; }
       if (c === 'S' && !S.deurOp[cz * S.W + cx].doel) { return 'hier zit iets los'; }
     }
+    var d = doel();
+    if (d) { return DOEN[d.soort]; }
     return '';
   }
 
@@ -319,17 +501,17 @@
     if (d.soort === 'b') { if (p.hp >= 100) { return false; } p.hp = Math.min(100, p.hp + 20); }
     else if (d.soort === 'h') { if (p.hp >= 150) { return false; } p.hp = Math.min(150, p.hp + 50); }
     else if (d.soort === 't') { if (p.tijd >= 100) { return false; } p.tijd = 100; }
-    else if (d.soort === 'c') { p.kurken += 15; meld('+15 kroonkurken'); }
-    else if (d.soort === 'o') { p.co2 += 5; meld('+5 CO2'); }
+    else if (d.soort === 'c') { p.kurken += 15; meld('+15 kroonkurken'); geluid('munitie'); return true; }
+    else if (d.soort === 'o') { p.co2 += 5; meld('+5 CO2'); geluid('munitie'); return true; }
     else {
       var w = parseInt(d.soort, 10);
       if (p.heeft.indexOf(w) < 0) { p.heeft.push(w); }
       if (w === 2) { p.kurken += 24; }
       if (w === 4) { p.co2 += 8; }
-      p.wapen = w; meld('Gevonden: ' + LR.WAPENS[w - 1].naam, 3);
+      p.wapen = w; meld('Gevonden: ' + LR.WAPENS[w - 1].naam, 3); geluid('wapen'); return true;
     }
     if (b) { meld(d.naam + ': ' + b.tekst, 2.6); }
-    geluid('pak');
+    geluid('slok');
     return true;
   }
 
@@ -354,7 +536,11 @@
     var dx = (co * voor - si * zij) * snel * dt + p.duwX * dt, dz = (si * voor + co * zij) * snel * dt + p.duwZ * dt;
     schuif(p, dx, dz, 0.22);
     p.duwX *= Math.pow(0.02, dt); p.duwZ *= Math.pow(0.02, dt);
-    if (len > 0.1) { p.stap += dt * 9 * Math.min(1, len); }
+    if (len > 0.1) {
+      var oud = Math.floor(p.stap / Math.PI);
+      p.stap += dt * 9 * Math.min(1, len);
+      if (Math.floor(p.stap / Math.PI) !== oud) { geluid('stap'); }
+    }
     p.rust -= dt; p.zwaai = Math.max(0, p.zwaai - dt * 5);
     if (vuur || toets.Space || (pad && pad.vuur)) { val(); }
   }
@@ -387,26 +573,26 @@
       e.duwX *= Math.pow(0.01, dt); e.duwZ *= Math.pow(0.01, dt);
     }
     var ziet = d < 13 && zicht(e.x, e.z, p.x, p.z);
-    if (!e.wakker) { if ((ziet && d < 11) || d < 2.2) { e.wakker = true; } else { return; } }
+    if (!e.wakker) { if ((ziet && d < 11) || d < 2.2) { e.wakker = true; geluid(e.soort === 'Z' ? 'baas' : 'wakker'); } else { return; } }
     var naar = Math.atan2(dz, dx);
 
     if (t.gedrag === 'bijt') {
-      if (d < t.r + 0.5) { if (e.klok <= 0) { e.klok = t.tempo; raakSpeler(t.schade, e.x, e.z, 1.5); } }
+      if (d < t.r + 0.5) { if (e.klok <= 0) { e.klok = t.tempo; geluid('hap'); raakSpeler(t.schade, e.x, e.z, 1.5); } }
       else if (ziet) {
         var zwier = e.soort === 'v' ? Math.sin(e.fase * 3) * 0.6 : 0;
         stapNaar(e, p.x + Math.cos(naar + 1.57) * zwier, p.z + Math.sin(naar + 1.57) * zwier, t.snel, dt);
       } else { volgFlow(e, t.snel, dt); }
     } else if (t.gedrag === 'toren') {
-      if (ziet && d < 11 && e.klok <= 0) { e.klok = t.tempo; schiet(e.x, e.z, naar, 6, t.schade, false, 'blob', 0.2); }
+      if (ziet && d < 11 && e.klok <= 0) { e.klok = t.tempo; geluid('spuug'); schiet(e.x, e.z, naar, 6, t.schade, false, 'blob', 0.2); }
     } else if (t.gedrag === 'schutter') {
       if (ziet) {
         if (d > 4.6) { stapNaar(e, p.x, p.z, t.snel, dt); } else if (d < 2.8) { stapNaar(e, e.x - dx, e.z - dz, t.snel, dt); }
-        if (e.klok <= 0) { e.klok = t.tempo; schiet(e.x, e.z, naar - 0.08, 6.5, t.schade, false, 'blob', 0.2); schiet(e.x, e.z, naar + 0.08, 6.5, t.schade, false, 'blob', 0.2); }
+        if (e.klok <= 0) { e.klok = t.tempo; geluid('spuug'); schiet(e.x, e.z, naar - 0.08, 6.5, t.schade, false, 'blob', 0.2); schiet(e.x, e.z, naar + 0.08, 6.5, t.schade, false, 'blob', 0.2); }
       } else { volgFlow(e, t.snel, dt); }
     } else if (t.gedrag === 'rol') {
       e.tt -= dt;
       if (e.toestand === 'loop') {
-        if (ziet && d < 9 && e.klok <= 0) { e.toestand = 'laad'; e.tt = 0.55; }
+        if (ziet && d < 9 && e.klok <= 0) { e.toestand = 'laad'; e.tt = 0.55; geluid('rol'); }
         else if (ziet) { stapNaar(e, p.x, p.z, t.snel, dt); e.rol += dt * 2; } else { volgFlow(e, t.snel, dt); e.rol += dt * 2; }
       } else if (e.toestand === 'laad') {
         if (e.tt <= 0) { e.toestand = 'rol'; e.tt = 1.8; e.dx = dx / (d || 1); e.dz = dz / (d || 1); }
@@ -414,14 +600,14 @@
         var bots = schuif(e, e.dx * 6.5 * dt, e.dz * 6.5 * dt, t.r);
         e.rol += dt * 14;
         if (d < t.r + 0.4) { raakSpeler(t.schade, e.x, e.z, 7); bots = true; }
-        if (bots || e.tt <= 0) { e.toestand = 'duizel'; e.tt = 1.1; e.klok = t.tempo; if (bots) { spat(e.x, 0.3, e.z, [1.4, 1.4, 1.5], 6, 1.5); } }
+        if (bots || e.tt <= 0) { e.toestand = 'duizel'; e.tt = 1.1; e.klok = t.tempo; if (bots) { geluid('bots'); spat(e.x, 0.3, e.z, [1.4, 1.4, 1.5], 6, 1.5); } }
       } else if (e.tt <= 0) { e.toestand = 'loop'; }
     } else if (t.gedrag === 'baas') {
       var fel = e.hp < t.hp / 2;
       if (d > 3) { if (ziet) { stapNaar(e, p.x, p.z, t.snel * (fel ? 1.8 : 1), dt); } else { volgFlow(e, t.snel, dt); } }
       if (d < t.r + 0.6 && e.klok <= 0.9) { e.klok = 1.2; raakSpeler(18, e.x, e.z, 6); }
       else if (ziet && e.klok <= 0) {
-        e.klok = fel ? 1.15 : t.tempo;
+        e.klok = fel ? 1.15 : t.tempo; geluid('spuug');
         for (i = -2; i <= 2; i++) { schiet(e.x, e.z, naar + i * (fel ? 0.2 : 0.16), fel ? 7.5 : 6, t.schade, false, 'blob', 0.22); }
       }
       e.brood -= dt;
@@ -507,7 +693,7 @@
 
     for (i = 0; i < S.dingen.length; i++) {
       var ding = S.dingen[i];
-      if (ding.soort !== 'vat' && Math.abs(ding.x - p.x) < 0.5 && Math.abs(ding.z - p.z) < 0.5 && pak(ding)) { ding.weg = true; }
+      if (!ding.vast && ding.soort !== 'R' && Math.abs(ding.x - p.x) < 0.5 && Math.abs(ding.z - p.z) < 0.5 && pak(ding)) { ding.weg = true; }
     }
     S.dingen = S.dingen.filter(function (v) { return !v.weg; });
 
@@ -517,12 +703,24 @@
 
   /* ---------- tekenen ---------- */
 
+  /* beeld, grootte, hoogte van de onderkant, minimale helderheid */
+  var MEUBEL = { vat: ['vat', 0.8, 0, 0], T: ['tafel', 0.72, 0, 0.5], n: ['bezoeker', 0.84, 0, 0.7], F: ['f1rstie', 0.84, 0, 0.7], B: ['barman', 0.86, 0, 0.7],
+    V: ['automaat00', 0.94, 0, 0.95], Y: ['automaatsoda', 0.94, 0, 0.95], Q: ['bbq', 0.72, 0, 0.6], J: ['jukebox', 0.9, 0, 0.95], K: ['flipper', 0.86, 0, 0.9], R: ['glazen', 0.2, 0.46, 0.7] };
+
   function verzamel() {
     var uit = [], i, L, wit = [1.7, 1.6, 1.3];
     for (i = 0; i < S.lampen.length; i++) { uit.push({ x: S.lampen[i].x, y: 0.75, z: S.lampen[i].z, w: 0.5, h: 0.5, beeld: 'lamp', kleur: wit, gloed: true }); }
     for (i = 0; i < S.dingen.length; i++) {
       var d = S.dingen[i]; L = motor.licht(d.x, d.z);
-      if (d.soort === 'vat') { uit.push({ x: d.x, y: 0.4, z: d.z, w: 0.8, h: 0.8, beeld: 'vat', kleur: L }); continue; }
+      if (d.soort === 'i') { continue; }
+      var vorm = MEUBEL[d.soort];
+      if (vorm) {
+        var bl = vorm[0] === 'bezoeker' ? 'bezoeker' + (d.soortI + 1) : vorm[0];
+        var kl2 = [Math.max(L[0], vorm[3]), Math.max(L[1], vorm[3]), Math.max(L[2], vorm[3])];
+        uit.push({ x: d.x, y: vorm[2] + vorm[1] / 2, z: d.z, w: vorm[1], h: vorm[1], beeld: bl, kleur: kl2 });
+        if (d.soort === 'Q') { uit.push({ x: d.x, y: 0.62 + Math.sin(S.tijd * 3 + d.x) * 0.02, z: d.z, w: 0.5, h: 0.5, beeld: 'lamp', kleur: [1.5, 0.7, 0.3], gloed: true }); }
+        continue;
+      }
       var naam = LR.BIEREN[d.soort] ? 'bier' + d.soort : (d.soort === 'c' ? 'kurken' : (d.soort === 'o' ? 'co2' : 'wapen' + d.soort));
       var helder = [Math.max(L[0], 0.9), Math.max(L[1], 0.9), Math.max(L[2], 0.9)];
       uit.push({ x: d.x, y: 0.24 + Math.sin(S.tijd * 2.4 + d.fase) * 0.04, z: d.z, w: 0.4, h: 0.4, beeld: naam, kleur: helder });
@@ -627,7 +825,7 @@
       lijst.appendChild(knop('Verder: hoofdstuk ' + (opslag.lvl + 1) + ' · ' + LR.LEVELS[opslag.lvl].naam, function () { begin(opslag.lvl); }));
       lijst.appendChild(knop('Kies een hoofdstuk', schermHoofdstukken));
     }
-    lijst.appendChild(knop('Kleedkamer', function () { schermKleedkamer(schermMenu); }));
+    lijst.appendChild(knop('Kleedkamer', function () { muziekZet(); schermKleedkamer(schermMenu); }));
     lijst.appendChild(knop('Uitleg', function () { schermUitleg(schermMenu); }));
     var terug = el('a', 'lr-link', '← Alle spelletjes'); terug.href = '../';
     scherm('lr-scherm--menu',
@@ -693,6 +891,7 @@
   }
 
   function begin(n) {
+    muziekZet();
     if (touch) { try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) { r.catch(function () {}); } } catch (e) { /* hoeft niet */ } }
     var lv = LR.LEVELS[n];
     S = laadLevel(n, true);
@@ -706,13 +905,18 @@
     schuifje.setAttribute('aria-label', 'Kijkgevoeligheid');
     schuifje.addEventListener('input', function () { opslag.gevoel = Number(schuifje.value); bewaar(); });
     var g = knop('Geluid: ' + (opslag.geluid ? 'aan' : 'uit'), function () { opslag.geluid = !opslag.geluid; bewaar(); g.textContent = 'Geluid: ' + (opslag.geluid ? 'aan' : 'uit'); });
+    function mTekst() { return 'Muziek: ' + (opslag.muziek ? SPOREN[muziek.spoor].naam.toLowerCase() : 'uit'); }
+    var m = knop(mTekst(), function () {
+      var rij = ['sfeer', 'metal', 'rock', 'uit'], nu = opslag.muziek ? muziek.spoor : 'uit', volg = rij[(rij.indexOf(nu) + 1) % rij.length];
+      opslag.muziek = volg !== 'uit'; bewaar(); muziekZet(volg === 'uit' ? null : volg); m.textContent = mTekst();
+    });
     function terug() { stand = 'spel'; schermPauze(); }
     scherm('', el('h2', 'lr-kop', 'Pauze'),
       el('div', 'lr-rij', null,
         knop('Verder spelen', speel, 'lr-knop--hoofd'),
         knop('Uitleg', function () { schermUitleg(terug); }),
         knop('Kleedkamer', function () { schermKleedkamer(terug); }),
-        g,
+        g, m,
         el('label', 'lr-label', 'Kijkgevoeligheid', schuifje),
         knop('Stoppen', schermMenu, 'lr-knop--stil')));
   }
@@ -752,6 +956,28 @@
       el('div', 'lr-rij', null, knop('Naar het menu', schermMenu, 'lr-knop--hoofd')));
   }
 
+  function gesprek(d) {
+    var wie = LR.PRAAT[d.soort], tips = S.lv.tips || [];
+    stand = 'gesprek'; verlaatMuis(); ui.touch.classList.add('u-weg'); vuur = false; toets = {};
+    var beeldNaam = d.soort === 'n' ? 'bezoeker' + (d.soortI + 1) : (d.soort === 'F' ? 'f1rstie' : 'barman');
+    function zeg(eerste) {
+      var tip = tips.length ? tips[S.tipI % tips.length] : '';
+      if (tips.length) { S.tipI++; }
+      geluid('praat');
+      scherm('lr-scherm--gesprek',
+        el('div', 'lr-gesprek', null,
+          el('div', 'lr-gesprek__beeld', null, LR.kunst.beeld(beeldNaam)),
+          el('div', 'lr-gesprek__tekst', null,
+            el('p', 'lr-merk', wie.naam),
+            eerste ? el('p', 'lr-gesprek__zin', kies(wie.zinnen)) : null,
+            tip ? el('p', 'lr-gesprek__tip', tip) : null,
+            el('div', 'lr-rij lr-rij--naast', null,
+              knop('Nog een tip', function () { zeg(false); }, 'lr-knop--hoofd'),
+              knop('Dag', speel, 'lr-knop--stil')))));
+    }
+    zeg(true);
+  }
+
   /* ---------- de puzzels ---------- */
 
   function puzzel(titel, gelukt) {
@@ -783,10 +1009,10 @@
       var k = { naam: naam, b: b, om: false };
       b.addEventListener('click', function () {
         if (slot || k.om) { return; }
-        k.om = true; b.textContent = naam; b.classList.add('is-om'); open.push(k); geluid('raak');
+        k.om = true; b.textContent = naam; b.classList.add('is-om'); open.push(k); geluid('kaart');
         if (open.length < 2) { return; }
         if (open[0].naam === open[1].naam) {
-          open[0].b.classList.add('is-goed'); open[1].b.classList.add('is-goed'); open = []; goed++;
+          open[0].b.classList.add('is-goed'); open[1].b.classList.add('is-goed'); open = []; goed++; geluid('goed');
           if (goed === 4) { setTimeout(klaar, 500); }
         } else {
           slot = true;
@@ -820,7 +1046,7 @@
       b.addEventListener('click', function () {
         if (bezig) { return; }
         flits(i, 180);
-        if (reeks[bij] !== i) { bezig = true; uitleg.textContent = 'Net niet. Kijk nog een keer.'; setTimeout(function () { if (levend()) { toonReeks(); } }, 900); return; }
+        if (reeks[bij] !== i) { geluid('fout'); bezig = true; uitleg.textContent = 'Net niet. Kijk nog een keer.'; setTimeout(function () { if (levend()) { toonReeks(); } }, 900); return; }
         bij++;
         if (bij === reeks.length) { bezig = true; setTimeout(klaar, 350); }
       });
@@ -862,7 +1088,10 @@
     });
     window.addEventListener('keyup', function (e) { toets[e.code] = false; });
     window.addEventListener('blur', function () { toets = {}; vuur = false; if (stand === 'spel') { schermPauze(); } });
-    document.addEventListener('visibilitychange', function () { if (document.hidden && stand === 'spel') { schermPauze(); } });
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden && stand === 'spel') { schermPauze(); }
+      try { if (ac) { if (document.hidden) { ac.suspend(); } else { ac.resume(); } } } catch (e) { /* niets */ }
+    });
     document.addEventListener('pointerlockchange', function () {
       if (document.pointerLockElement && stand !== 'spel') { verlaatMuis(); }
       if (!document.pointerLockElement && stand === 'spel' && !touch) { schermPauze(); }
@@ -942,7 +1171,7 @@
     window.requestAnimationFrame(lus);
   }
 
-  LR.proef = { staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
+  LR.proef = { muziek: function () { return { spoor: muziek.spoor, tel: muziek.tel, aan: !!muziek.klok, ac: ac ? ac.state : 'geen' }; }, staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 }());

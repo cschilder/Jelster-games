@@ -531,6 +531,15 @@ staat op `/ronde/` en als zevende tegel op de startpagina.
 - **Aanpassen:** levels, verhaal, truien, vijanden en wapens staan in
   `static/js/ronde/data.js`. Een level is een plattegrond van tekens; de
   uitleg van de tekens staat bovenaan dat bestand.
+- **Inrichting:** de proeverij heeft een toog met barman, statafels,
+  bezoekers en F1RSTIES, affiches, automaten (0,0 en frisdrank), een
+  barbecue, dartbord, flipperkast en jukebox. Met mensen kun je praten; ze
+  geven tips over de bieren en de geheime kamers. Hun teksten staan in
+  `data.js` (`LR.PRAAT` en `tips` per hoofdstuk).
+- **Geheime kamers** herken je aan een kleine J* in de muur.
+- **Muziek en geluid** worden door het spel zelf gemaakt (geen
+  geluidsbestanden). De jukebox en het pauzemenu wisselen tussen sfeer,
+  metal, rock en uit.
 - **Besturing:** toetsenbord en muis, aanraakscherm (duimstok links, kijken
   rechts) of een gamecontroller. De uitleg zit in het spel onder "Uitleg".
 - **Nodig:** een browser met WebGL. Ontbreekt dat, dan meldt het spel dat.

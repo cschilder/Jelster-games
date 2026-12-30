@@ -108,6 +108,19 @@
     if (dz === -1) { vier(arr, [cx + 1, y1, cz, 0, v0], [cx, y1, cz, 1, v0], [cx, y0, cz, 1, v1], [cx + 1, y0, cz, 0, v1], 1.0); }
   }
 
+  /* Aan welke muur hangt iets dat in vakje (x,z) staat? Geeft [dx,dz] of null. */
+  function wand(x, z) {
+    var B = [[0, -1], [-1, 0], [1, 0], [0, 1]];
+    for (var i = 0; i < 4; i++) { if (isMuur(teken(x + B[i][0], z + B[i][1]))) { return B[i]; } }
+    return null;
+  }
+  /* Een plat ding aan de muur: w breed, van y0 tot y1. */
+  function wandvlak(arr, x, z, d, w, y0, y1) {
+    var cx = x + 0.5 + d[0] * 0.488, cz = z + 0.5 + d[1] * 0.488, rx = -d[1] * w / 2, rz = d[0] * w / 2;
+    vier(arr, [cx - rx, y1, cz - rz, 0, 0], [cx + rx, y1, cz + rz, 1, 0], [cx + rx, y0, cz + rz, 1, 1], [cx - rx, y0, cz - rz, 0, 1], 1.05);
+  }
+  var AFFICHES = ['poster1', 'poster2', 'poster4', 'poster3', 'poster6', 'poster5'];
+
   function laad(lv) {
     var i, x, z;
     level = lv;
@@ -132,6 +145,18 @@
           /* het vlak ligt op de rand van het buurvakje, aan onze kant */
           muurvlak(groep(naam), nx, nz, -BUREN[i][0], -BUREN[i][1], 0, 1, 0, 1);
         }
+        if (c === 'R') {            /* de toog: een laag blok met een blad erop */
+          for (i = 0; i < 4; i++) {
+            var buur = teken(x + BUREN[i][0], z + BUREN[i][1]);
+            if (buur !== 'R' && !isMuur(buur)) { muurvlak(groep('toog'), x, z, BUREN[i][0], BUREN[i][1], 0, 0.46, 0.54, 1); }
+          }
+          vier(groep('toogblad'), [x, 0.46, z, 0, 0], [x + 1, 0.46, z, 1, 0], [x + 1, 0.46, z + 1, 1, 1], [x, 0.46, z + 1, 0, 1], 1.1);
+        }
+        if (c === 'A' || c === 'i') {
+          var d = wand(x, z);
+          if (d && c === 'A') { wandvlak(groep('b:' + AFFICHES[(x * 3 + z * 5) % AFFICHES.length]), x, z, d, 0.66, 0.2, 0.86); }
+          if (d && c === 'i') { wandvlak(groep('b:dart'), x, z, d, 0.44, 0.36, 0.8); }
+        }
       }
     }
     Object.keys(groepen).forEach(function (naam) {
@@ -139,7 +164,7 @@
       var buf = gl.createBuffer();
       gl.bindBuffer(gl.ARRAY_BUFFER, buf);
       gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
-      vast.push({ tex: texVlak(naam), buf: buf, n: data.length / STAP });
+      vast.push({ tex: naam.indexOf('b:') === 0 ? texBeeld(naam.slice(2)) : texVlak(naam), buf: buf, n: data.length / STAP });
     });
   }
 
@@ -265,7 +290,7 @@
   }
 
   LR.motor = {
-    start: start, laad: laad, beeld: beeld, licht: licht, meet: meet, isMuur: isMuur,
+    start: start, laad: laad, beeld: beeld, licht: licht, meet: meet, isMuur: isMuur, wand: wand,
     scherpte: function () { return canvas ? canvas.width + 'x' + canvas.height : ''; }
   };
 }());

@@ -114,3 +114,15 @@ body.lr {
 .lr-tap { aspect-ratio: 1 / 1.5; min-height: 96px; border-radius: 14px 14px 40px 40px; border: 3px solid rgba(255, 255, 255, .35); cursor: pointer; opacity: .5; }
 .lr-tap--amber { background: #f2a71b; } .lr-tap--groen { background: #2fb45a; } .lr-tap--rood { background: #e0453a; } .lr-tap--blauw { background: #3b8be0; }
 .lr-tap.is-aan { opacity: 1; border-color: #fff; box-shadow: 0 0 28px 6px rgba(255, 255, 255, .55); transform: translateY(4px); }
+
+/* ---- praten met mensen in de brouwerij ---- */
+.lr-scherm--gesprek { background: linear-gradient(180deg, rgba(12, 9, 6, 0) 30%, rgba(12, 9, 6, .88) 75%); justify-content: flex-end; }
+.lr-scherm--gesprek > :first-child { margin-top: auto; }
+.lr-scherm--gesprek > :last-child { margin-bottom: 0; }
+.lr-gesprek { display: flex; align-items: flex-end; gap: 16px; width: min(100%, 760px); padding: 14px 18px; box-sizing: border-box; border: 3px solid #f6ecd8; background: #17120c; box-shadow: 8px 8px 0 rgba(0, 0, 0, .6); text-align: left; }
+.lr-gesprek__beeld { flex: 0 0 auto; width: clamp(84px, 22vmin, 170px); background: radial-gradient(circle at 50% 40%, #5a3c18, #120c06 75%); border: 2px solid var(--jg-amber, #f2a71b); }
+.lr-gesprek__beeld canvas { display: block; width: 100%; height: auto; }
+.lr-gesprek__tekst { flex: 1; min-width: 0; }
+.lr-gesprek__zin { margin: 0 0 .5em; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: clamp(15px, 2.4vmin, 19px); line-height: 1.4; color: #d9c9a8; }
+.lr-gesprek__tip { margin: 0 0 .7em; font-size: clamp(16px, 2.7vmin, 21px); line-height: 1.4; font-weight: 700; color: #fff; }
+.lr-gesprek .lr-rij--naast { justify-content: flex-start; margin-top: 0; }

@@ -11,6 +11,11 @@
  *   L         lamp
  *   O         houten vat (staat in de weg)
  *   M         puzzelkist (in een geheime kamer)
+ *   R         toog (de bar), B barman
+ *   T         statafel, n bezoeker, F een F1RSTIE (met ze praten geeft tips)
+ *   V Y       automaat met 0,0 en met frisdrank
+ *   Q J K     barbecue, jukebox, flipperkast
+ *   A i       affiche en dartbord (hangen aan de muur naast het vakje)
  *   g p f k u v Z   vijanden: glas, pul, fust, tapkraan, tapunit, viltje, eindbaas
  *   b h t     bieren: licht (leven), zwaar (veel leven), donker (vertraagde tijd)
  *   c o       kroonkurken en CO2 (munitie)
@@ -61,6 +66,13 @@
   LR.LEVELS = [
     {
       naam: 'De Proeverij',
+      tips: [
+        'Zie je ergens een kleine J* in de muur gekrast? Ga ervoor staan en gebruik hem. Daar zit een kamer achter.',
+        'Licht bier geeft je leven terug. Een zware jongen geeft nog veel meer, ook als je al vol zit.',
+        'Donker bier vult je vertraagde tijd. Houd die knop ingedrukt en alles gaat traag, behalve jij.',
+        'In de kamer met het dartbord zit rechts een muur los. Dat heb je niet van mij.',
+        'De automaten doen het nog. 0,0 geeft je wat leven, frisdrank een beetje vertraagde tijd.'
+      ],
       muren: { '#': 'hout', '%': 'baksteen', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
       mist: [0.10, 0.07, 0.04], licht: [1.0, 0.86, 0.66], kijk: 0,
       verhaal: [
@@ -70,30 +82,36 @@
         { beeld: 'opener', tekst: 'Ik had alleen de opener aan mijn sleutelbos. Klein ding. Maar hij had nog nooit een dop laten zitten.' }
       ],
       kaart: [
-        '########################',
-        '#P..L..#......#....k...#',
-        '#......D...g..#........#',
-        '#......#......D...L....#',
-        '####D###..L...#......g.#',
-        '#......#......####D#####',
-        '#.b....#..g...#........#',
+        '########=====###########',
+        '#P..L.A#.B....#....k..A#',
+        '#......D.RRR.g#........#',
+        '#V...F.#......D...L....#',
+        '####D###..L.Tn#......g.#',
+        '#i...n.#J.....####D#####',
+        '#.b..T.#..g..K#Y......Q#',
         '#..L...####D###..L..c..#',
         '#......S..#....g.......#',
         '#..g...#M.#.2......g...#',
         '####D#####......##D#####',
-        '#........#..L...#......#',
+        '#A......n#..L...#......#',
         '#..L..c..D......#..L.h.#',
-        '#........#...g..D......#',
+        '#...TF...#...g..D......#',
         '#.g......####...#....g.#',
         '#........#b.D...#####D##',
-        '#####D####..#...#......#',
+        '#####D####..#...#A.....#',
         '#......#######..D..L...X',
-        '#..L.t.......D..#......#',
+        '#Y.L.t.......D..#......#',
         '########################'
       ]
     },
     {
       naam: 'De Kelder',
+      tips: [
+        'Een fust rolt alleen rechtdoor. Stap opzij, dan knalt het tegen de muur en is het even duizelig.',
+        'De grote tapsleutel ligt midden in de kelder. Die slaat alles in een keer weg wat voor je staat.',
+        'Helemaal rechts, halverwege de kelder, klinkt de muur hol. Zoek de J*.',
+        'Spaar je kroonkurken voor wat ver weg staat. Wat dichtbij komt, sla je.'
+      ],
       muren: { '#': 'steen', '%': 'baksteen', '=': 'flessen' }, vloer: 'beton', plafond: 'gewelf',
       mist: [0.04, 0.05, 0.07], licht: [0.80, 0.86, 1.0], kijk: 0,
       verhaal: [
@@ -103,29 +121,35 @@
       ],
       kaart: [
         '##########################',
-        '#P...#.......#.....f.....#',
+        '#P..A#.......#.....f.....#',
         '#....D..L....#...........#',
-        '#..L.#.......D....L......#',
+        '#n.L.#.......D....L......#',
         '#....#..p....#......O..p.#',
         '##D###.......#####D#######',
         '#....#####D###.......#...#',
-        '#.c..#.......#..L....D.h.#',
+        '#.c..#A......#..L....D.h.#',
         '#....#..L..g.#.......#...#',
         '#.g..D.......D....f..#####',
         '#....#....O..#.......#M..#',
         '######..3....#####D###...#',
         '#....#.......#.......S...#',
         '#.b..###D#####..L....#####',
-        '#....#......#........#...#',
+        '#....#F.....#........#...#',
         '#..L.D..L...D....p...D.t.#',
         '#....#...f..#........#...#',
         '#.p..#......####D#####D###',
-        '#....#..c...#.....L......X',
+        '#....#..c...#V....L..J...X',
         '##########################'
       ]
     },
     {
       naam: 'De Brouwzaal',
+      tips: [
+        'Tapkranen staan stil maar spugen ver. Blijf bewegen, dan missen ze.',
+        'De viltjes zwieren heen en weer. Wacht tot ze dichtbij zijn en sla dan.',
+        'Bij de ketels ligt een CO2-fles. Die blaast alles achteruit wat voor je staat.',
+        'In de grote zaal rechts: kijk eens goed naar de onderste muur.'
+      ],
       muren: { '#': 'tegels', '%': 'baksteen', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
       mist: [0.07, 0.06, 0.03], licht: [1.0, 0.93, 0.80], kijk: 0,
       verhaal: [
@@ -135,28 +159,33 @@
       ],
       kaart: [
         '##########################',
-        '#P....#........=.......u.#',
+        '#P...A#........=.......u.#',
         '#.....D...L....=....L....#',
-        '#..L..#........D.........#',
+        '#n.L..#........D.........#',
         '#.....#..k.....=.....v...#',
         '###D###........=####D#####',
         '#.....####D#####.........#',
-        '#..c..#........#...L...b.#',
+        '#..c..#A.......#...L...b.#',
         '#.....#...L..v.D.........#',
         '#.k...#........#....u....#',
         '#.....D....4...#.........#',
         '#..L..#........###D###S###',
         '#.....#..v.....#.....#..M#',
         '###D#######D####..L..#...#',
-        '#......#.......#.....#####',
+        '#Y.....#.......#.....#####',
         '#..L...D...L...D..k......#',
-        '#....u.#.....o.#.....L.h.#',
+        '#....u.#F....o.#.....L.h.#',
         '#.t....#.v.....#..v......X',
         '##########################'
       ]
     },
     {
       naam: 'Het Bottellokaal',
+      tips: [
+        'Tapunits houden afstand. Loop op ze af, dan rijden ze achteruit tot ze klem staan.',
+        'In het middelste lokaal zit links een muur los. Daar staat een kist.',
+        'Vertraagde tijd is het meest waard als er veel tegelijk op je af komt.'
+      ],
       muren: { '#': 'tegels', '%': 'flessen', '=': 'ketel' }, vloer: 'beton', plafond: 'buizen',
       mist: [0.03, 0.07, 0.05], licht: [0.85, 1.0, 0.90], kijk: 0,
       verhaal: [
@@ -166,13 +195,13 @@
       ],
       kaart: [
         '############################',
-        '#P...#......%......#.......#',
+        '#P..A#......%......#.......#',
         '#....D..L...%..v...D...L...#',
-        '#..L.#......D......#.....p.#',
+        '#n.L.#......D......#.....p.#',
         '#....#..g...%...L..#..v....#',
         '##D###......%......###D#####',
         '#....###D####%%D%%%#.......#',
-        '#.b..#......#......#..L..c.#',
+        '#.b..#A.....#......#..L..c.#',
         '#....#..L...#..u...D.......#',
         '#.v..D......D......#...f...#',
         '#....#...p..#...L..#.......#',
@@ -180,8 +209,8 @@
         '#M...S......###D####.......#',
         '#....#..o...#......#..L..h.#',
         '######......#..L...D.......#',
-        '#....###D####......#..u..v.#',
-        '#.t..#......#...k..#.......#',
+        '#V...###D####......#..u..v.#',
+        '#.t..#F.....#...k..#.......#',
         '#....D..L...D......###D#####',
         '#.c..#....v.#..v...#......X#',
         '############################'
@@ -189,6 +218,11 @@
     },
     {
       naam: 'De Koelcel',
+      tips: [
+        'De Hoofdkraan wordt feller als hij half leeg is. Bewaar daar je CO2 voor.',
+        'Blijf rondjes lopen om de vaten. Zijn stralen gaan rechtdoor.',
+        'Linksonder in de koelcel, aan het eind van de onderste rij, zit een kamer.'
+      ],
       muren: { '#': 'staal', '%': 'staal', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
       mist: [0.05, 0.08, 0.11], licht: [0.78, 0.92, 1.0], kijk: 0, baas: true,
       verhaal: [
@@ -198,13 +232,13 @@
       ],
       kaart: [
         '##########################',
-        '#P...#...................#',
+        '#P..A#...................#',
         '#....D....L.........L....#',
         '#.h..#...................#',
         '#....#.....O...g...O.....#',
         '##D###...................#',
         '#....#.........Z.........X',
-        '#.c..#...................#',
+        '#nc..#...................#',
         '#.o..#.....O.......O.....#',
         '#....D...............g...#',
         '#.b..#....L.........L....#',
@@ -222,11 +256,28 @@
     { beeld: 'fles', tekst: 'Ik pakte een flesje Jelle uit de koeling en trok het open. Met de kleine opener. Door Jelle, voor Jelle. Buiten begon het eindelijk te regenen.' }
   ];
 
+  /* Wat de mensen in de brouwerij zeggen voor ze een tip geven. */
+  LR.PRAAT = {
+    n: { naam: 'Bezoeker', zinnen: [
+      'Ik kwam voor de rondleiding. Dit stond niet in de folder.',
+      'Zeg, is dit de proeverij of het doolhof?',
+      'Ik blijf hier staan tot het over is. Bij het bier.',
+      'Mijn glas liep net zelf weg. Dat doet het thuis nooit.' ] },
+    F: { naam: 'F1RSTIE', zinnen: [
+      'F1RSTIES! Wij waren er als eerste bij. Nu willen we er ook als eerste weer uit.',
+      'Een echte F1RSTIE laat geen bier staan. Maar dit bier laat ons niet staan.',
+      'Ik heb alle bieren van Jelster geproefd. Geen een beet ooit terug. Tot vanavond.' ] },
+    B: { naam: 'De barman', zinnen: [
+      'De tap is gesloten. Zeg dat maar tegen de tap.',
+      'Twintig jaar achter de bar en nu spuugt mijn eigen kraan naar me.',
+      'Van het huis: een goede raad.' ] }
+  };
+
   LR.UITLEG = [
     ['Lopen', 'W A S D of pijltjes', 'linker duim'],
     ['Kijken', 'muis', 'rechter duim, slepen'],
     ['Slaan of schieten', 'muisknop of spatie', 'knop met de ster'],
-    ['Gebruiken (geheime muur, kist, uitgang)', 'E', 'knop met de hand'],
+    ['Gebruiken en praten (mensen, automaten, geheime muur, kist, uitgang)', 'E', 'knop met de hand'],
     ['Wapen wisselen', '1 2 3 4 of muiswiel', 'knop met de pijltjes'],
     ['Vertraagde tijd', 'Shift', 'knop met de klok'],
     ['Pauze', 'Esc of P', 'knop rechtsboven']
