@@ -520,7 +520,7 @@ te kijken.
 
 ![Laatste Ronde](img/ronde.png)
 
-Een avontuur in zeven hoofdstukken (waarvan twee in de Rotterdamse metro), gezien door de ogen van de speler. Het
+Een avontuur in negen hoofdstukken (waarvan vier in de Rotterdamse metro), gezien door de ogen van de speler. Het
 staat op `/ronde/` en als zevende tegel op de startpagina.
 
 - **Werkt anders dan de andere spellen:** het draait helemaal in de browser

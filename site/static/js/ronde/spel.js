@@ -395,7 +395,7 @@
       e.dood = true; S.doden++;
       S.p.tijd = Math.min(100, S.p.tijd + 5);
       spat(e.x, e.t.h * 0.5, e.z, e.soort === 'v' ? [0.3, 1.3, 0.5] : [1.5, 1.5, 1.6], 18, 2.4);
-      geluid({ g: 'glas', p: 'glas', f: 'blik', k: 'blik', u: 'blik', v: 'karton', Z: 'baas' }[e.soort] || 'dood');
+      geluid({ g: 'glas', p: 'glas', f: 'blik', k: 'blik', u: 'blik', l: 'blik', v: 'karton', Z: 'baas' }[e.soort] || 'dood');
       if (e.soort === 'Z') { S.baasDood = true; meld('De Hoofdkraan is dicht. De uitgang is open.', 5); spat(e.x, 0.6, e.z, [1.8, 1.3, 0.4], 60, 3.5); }
     }
   }
@@ -440,7 +440,8 @@
       var d = S.dingen[i];
       if (!DOEN[d.soort]) { continue; }
       var dx = d.x - p.x, dz = d.z - p.z, afst = Math.sqrt(dx * dx + dz * dz);
-      if (afst < besteD && Math.abs(hoekVerschil(Math.atan2(dz, dx), p.hoek)) < 0.75) { besteD = afst; beste = d; }
+      /* alleen wat je echt kunt zien: niet door een muur heen */
+      if (afst < besteD && Math.abs(hoekVerschil(Math.atan2(dz, dx), p.hoek)) < 0.75 && zicht(p.x, p.z, d.x - dx / (afst || 1) * 0.3, d.z - dz / (afst || 1) * 0.3)) { besteD = afst; beste = d; }
     }
     return beste;
   }

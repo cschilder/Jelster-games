@@ -38,6 +38,7 @@
     f: { naam: 'Fust', beeld: 'fust', hp: 110, snel: 1.0, r: 0.32, h: 0.7, gedrag: 'rol', schade: 22, tempo: 2.6 },
     k: { naam: 'Tapkraan', beeld: 'kraan', hp: 50, snel: 0, r: 0.25, h: 0.85, gedrag: 'toren', schade: 9, tempo: 1.6 },
     u: { naam: 'Tapunit', beeld: 'unit', hp: 80, snel: 1.1, r: 0.33, h: 0.8, gedrag: 'schutter', schade: 9, tempo: 2.2 },
+    l: { naam: 'Leeg blikje', beeld: 'blikje', hp: 14, snel: 3.3, r: 0.18, h: 0.4, gedrag: 'bijt', schade: 4, tempo: 0.55 },
     v: { naam: 'Groen viltje', beeld: 'viltje', hp: 45, snel: 2.15, r: 0.3, h: 0.9, gedrag: 'bijt', schade: 14, tempo: 0.8 },
     Z: { naam: 'De Hoofdkraan', beeld: 'baas', hp: 900, snel: 0.45, r: 0.6, h: 1.0, gedrag: 'baas', schade: 10, tempo: 1.8 }
   };
@@ -55,16 +56,20 @@
     { id: 'hammer', kleur: '#1d1d22', inkt: '#f9b233', tekst: 'Stop! Hammer time', hoe: 'geheim1' },
     { id: 'vat', kleur: '#7a3b1d', inkt: '#f6e7c8', tekst: 'Liefde van het vat.', hoe: 'einde2' },
     { id: 'koekies', kleur: '#c98a3c', inkt: '#2a1606', tekst: 'Niet lullen maar koekies!', hoe: 'geheim2' },
-    { id: 'avond', kleur: '#27304f', inkt: '#f2d98a', tekst: 'Voor al je avonturen in de avonduren.', hoe: 'einde5' },
-    { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim5' },
-    { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde6' },
-    { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim6' },
-    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim7' },
-    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde7' },
+    { id: 'avond', kleur: '#27304f', inkt: '#f2d98a', tekst: 'Voor al je avonturen in de avonduren.', hoe: 'einde7' },
+    { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim7' },
+    { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde8' },
+    { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim8' },
+    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim9' },
+    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde9' },
     { id: 'metro', kleur: '#17643c', inkt: '#f4f1e4', tekst: 'Laatste metro gemist', hoe: 'einde3' },
     { id: 'zwart', kleur: '#f2c21a', inkt: '#16181b', tekst: 'Ik reed zwart. Het bier ook.', hoe: 'geheim3' },
     { id: 'buis', kleur: '#2a2d31', inkt: '#f2c21a', tekst: 'Licht aan het eind van de buis', hoe: 'einde4' },
     { id: 'nul10', kleur: '#d9661f', inkt: '#101113', tekst: '010', hoe: 'geheim4' },
+    { id: 'haven', kleur: '#1e6fb5', inkt: '#f4f1e4', tekst: 'Overstappen op bier', hoe: 'einde5' },
+    { id: 'blik', kleur: '#c9ced1', inkt: '#16181b', tekst: 'Blik op oneindig', hoe: 'geheim5' },
+    { id: 'maas', kleur: '#0f2f4a', inkt: '#9fd0f0', tekst: 'Onder de Maas door', hoe: 'einde6' },
+    { id: 'diep', kleur: '#2f7d6b', inkt: '#f4f1e4', tekst: '18 meter diep en nog dorst', hoe: 'geheim6' },
     { id: 'f1rst', kleur: '#0c0c0e', inkt: '#e0161b', tekst: 'F1RSTBLOOD', hoe: 'praat' }
   ];
 
@@ -174,14 +179,14 @@
         '#......#..V.Y....RRR.......#',
         '###D####..........B...L....#',
         '#......#####D######....g...#',
-        '#..g...#.......L..#####D####',
-        '#......D....p.....D........#',
+        '#..g...#..l....L..#####D####',
+        '#......D....p.l...D........#',
         '#..L...#.....E....#..u..L..#',
-        '#W....g#...W..W...#........#',
+        '#W....g#...W..W...#......g.#',
         '########....v.....#....k...#',
-        '%.......................c..X',
+        '%....l.l............v...c..X',
         '%..L.....F..L....n...L.....%',
-        '%b.........................%',
+        '%b..........f..g...........%',
         '============================'
       ]
     },
@@ -200,23 +205,95 @@
         { beeld: 'fust', tekst: 'In de buis is het nooit helemaal donker en nooit helemaal stil. Kabels zoemen. Water tikt. En ergens voor me rolde iets zwaars over de rails.' },
         { beeld: 'viltje', tekst: 'Op de wand had iemand 010 gespoten. Eronder plakte een viltje. Groen. Nat. Het liet los en keek me aan met twee rode sterren.' },
         { beeld: 'kraan', tekst: 'Halverwege stond een metro stil, deuren open, licht aan. De reizigers waren doorgelopen naar een dienstruimte. Daar werd getapt. In Rotterdam wordt altijd ergens getapt.' },
-        { beeld: 'opener', tekst: 'De leiding boog af naar een luik in het plafond. Ik wist wat daarboven lag. Mijn eigen brouwzaal. Ik was een rondje onder de stad gelopen om thuis in te breken.' }
+        { beeld: 'opener', tekst: 'De leiding boog af naar een luik in het plafond. Ik wist wat daarboven lag. Mijn eigen brouwzaal. Het luik zat dicht. De buis liep door, naar het volgende station.' }
       ],
       kaart: [
         '##############################',
-        '#P.....L.....g......L....v...#',
-        '#..............f.............#',
+        '#P.....L..l..g......L....v...#',
+        '#..........l...f........g....#',
         '###D######%%%%######D#########',
-        '#.....#.A....i...#....#......#',
-        '#.RRR.#..T.n..W..D....S...M..#',
+        '#.....#.A......i.#....#......#',
+        '#.RRR.#..T.n..W..D.g..S...M..#',
         '#..B..#......J...#....#......#',
         '#.....D..F....K..#.g..########',
         '#.L...#....L.....#....D...L..#',
         '###D######D#######D####......#',
-        '#......L.......u.....L.......#',
+        '#......L.l.....u.....L...v...#',
         '#.p..........==========....k.#',
-        '#..............t.........c..X#',
-        '#b.....L..............L.....h#',
+        '#..............t....f....c..X#',
+        '#b.....L....ll........L.....h#',
+        '##############################'
+      ]
+    },
+    {
+      naam: 'Metrostation Leuvehaven', wapens: 3,
+      tips: [
+        'Lege blikjes zijn snel maar stellen weinig voor. Een tik en ze liggen plat.',
+        'Achter de wachtruimte zit een losse tegelwand. De J* gloeit er zachtjes.',
+        'De twee metrostellen op het spoor geven dekking. Loop er niet tussen als er een fust aankomt.',
+        'De uitgang zit beneden, aan het eind van de onderste hal.'
+      ],
+      muren: { '#': 'metrotegel', '%': 'metrobord2', '=': 'metrostel' }, vloer: 'perron', vloer2: { naam: 'spoor', van: 1, tot: 2 }, plafond: 'tlplafond',
+      affiches: ['poster8', 'poster7', 'poster4', 'poster2'],
+      mist: [0.03, 0.04, 0.06], licht: [0.80, 0.90, 1.0], kijk: 0,
+      verhaal: [
+        { beeld: 'blikje', tekst: 'Leuvehaven. Het luik naar mijn brouwzaal zat dichtgelast. Vers. De lasnaad was nog warm. Iemand wilde dat ik doorliep.' },
+        { beeld: 'blikje', tekst: 'Het perron ritselde. Blikjes. Leeg, gedeukt en met honderden. Ze rolden niet weg van mijn voeten. Ze rolden ernaartoe.' },
+        { beeld: 'viltje', tekst: 'Op het spoor stonden twee metrostellen, deuren open, niemand erin. Alleen viltjes op de stoelen. Die hadden wel een zitplaats.' },
+        { beeld: 'opener', tekst: 'De leiding liep verder naar het zuiden. Naar de rivier. Ik volgde. Een brouwer laat zijn bier niet alleen de stad in gaan.' }
+      ],
+      kaart: [
+        '############################',
+        '#P....L.......l.l....L...l.#',
+        '#......====.........====...#',
+        '#..........................#',
+        '#..W..n...L..E....W...F..L.#',
+        '#...........l..............#',
+        '####D#######%%%%%###########',
+        '#.....#..A.......i..#......#',
+        '#.RRR.#...T.n.......S...M..#',
+        '#..B..D......J...K..#..h...#',
+        '#.L...#..V.Y....L...#......#',
+        '####D########D##############',
+        '#..........p......f......L.#',
+        '#..L...u......L............#',
+        '#.W......v.....k....W..c...X',
+        '#b.....g...l...g......t....#',
+        '############################'
+      ]
+    },
+    {
+      naam: 'Onder de Maas', wapens: 3,
+      tips: [
+        'Hier beneden hoor je ze eerder dan je ze ziet. Blijf even staan en luister.',
+        'In de pompkamer zit een losse wand. De J* zit rechts, naast de jukebox.',
+        'De buis maakt twee bochten. Achter elke bocht staat iets te wachten.',
+        'Bewaar je vertraagde tijd voor het laatste stuk. Daar staat een kraan aan het eind.'
+      ],
+      muren: { '#': 'lek', '%': 'graffiti', '=': 'metrostel' }, vloer: 'spoor', vloer2: { naam: 'beton', van: 4, tot: 6 }, plafond: 'tlplafond',
+      affiches: ['poster7', 'poster8'],
+      mist: [0.01, 0.03, 0.035], licht: [0.62, 0.86, 0.95], kijk: 0,
+      verhaal: [
+        { beeld: 'fust', tekst: 'Achttien meter onder de Maas. Boven me een rivier, om me heen beton dat zweette. Het water wilde naar binnen. Ik begreep het wel. Iedereen wil ergens binnen.' },
+        { beeld: 'kraan', tekst: 'De leiding trilde nu. Er werd gepompt, hard, in de verkeerde richting. Niet de stad in. Terug. Alles wat ze hadden afgetapt, ging naar één plek.' },
+        { beeld: 'blikje', tekst: 'In de pompkamer zaten mensen die de laatste metro hadden gemist. Ze dronken wat er was. Niemand vroeg waar het vandaan kwam. Verstandige mensen.' },
+        { beeld: 'opener', tekst: 'Aan het eind van de buis hing een ladder omhoog. Bovenaan rook het naar mout. Ik was weer thuis. De deur stond dit keer open. Dat is nooit een goed teken.' }
+      ],
+      kaart: [
+        '##############################',
+        '#P.....L......l...f.....L....#',
+        '#...........l..........g.....#',
+        '#########%%%%############..l.#',
+        '#L....#.A....i..#......##....#',
+        '#.RRR.#..T.n....S...M..##.L..#',
+        '#..B..D.....J.W.#......##....#',
+        '###D#####D###############....#',
+        '#....L.....u.......L......v..#',
+        '#..l....====.....l...........#',
+        '#....#########################',
+        '#..L......p.....l.....L......#',
+        '#.....f.......v......k...c...X',
+        '#b......l.......t.....l.....h#',
         '##############################'
       ]
     },
@@ -231,7 +308,7 @@
       muren: { '#': 'tegels', '%': 'baksteen', '=': 'ketel' }, vloer: 'ruit', plafond: 'buizen',
       mist: [0.07, 0.06, 0.03], licht: [1.0, 0.93, 0.80], kijk: 0,
       verhaal: [
-        { beeld: 'kraan', tekst: 'Het luik kwam uit onder mijn eigen brouwzaal. Alles stond aan. De ketels kookten, de pompen draaiden. Iemand brouwde hier. Ik was het niet.' },
+        { beeld: 'kraan', tekst: 'De ladder kwam uit onder mijn eigen brouwzaal. Alles stond aan. De ketels kookten, de pompen draaiden. Iemand brouwde hier. Ik was het niet.' },
         { beeld: 'viltje', tekst: 'Toen zag ik waar ze vandaan kwamen. De groene viltjes. Iemand had ze in de leidingen gepropt. Ze hadden zich volgezogen en kwamen er groter uit. Manshoog. Met honger.' },
         { beeld: 'unit', tekst: 'De rijdende tapunits deden met ze mee. Verraders op wieltjes. Bij de ketels lag nog een CO2-fles. Druk genoeg om een heel feest weg te blazen.' }
       ],
