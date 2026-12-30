@@ -16,13 +16,17 @@
   var STAP = 8;               // getallen per hoekpunt: plek 3, plaatje 2, kleur 3
 
   var VS = 'attribute vec3 aPos; attribute vec2 aUv; attribute vec3 aCol;' +
-    'uniform mat4 uMvp; varying vec2 vUv; varying vec3 vCol; varying float vVer;' +
-    'void main(){ gl_Position = uMvp * vec4(aPos, 1.0); vUv = aUv; vCol = aCol; vVer = gl_Position.w; }';
+    'uniform mat4 uMvp; varying vec2 vUv; varying vec3 vCol; varying float vVer; varying vec3 vPos;' +
+    'void main(){ gl_Position = uMvp * vec4(aPos, 1.0); vUv = aUv; vCol = aCol; vVer = gl_Position.w; vPos = aPos; }';
   var FS = 'precision mediump float; uniform sampler2D uTex; uniform vec3 uMist; uniform float uDicht; uniform float uKnip;' +
-    'varying vec2 vUv; varying vec3 vCol; varying float vVer;' +
+    'uniform vec3 uLamp[10]; uniform float uLicht;' +
+    'varying vec2 vUv; varying vec3 vCol; varying float vVer; varying vec3 vPos;' +
     'void main(){ vec4 t = texture2D(uTex, vUv); if (t.a < uKnip) discard;' +
+    ' float l = 1.0;' +
+    /* het licht van elke lamp wordt per beeldpunt uitgerekend: zachte lichtkringen */
+    ' if (uLicht > 0.5) { l = 0.36; for (int i = 0; i < 10; i++) { vec3 d = uLamp[i] - vPos; l += 1.25 / (1.0 + dot(d, d) * 0.75); } l = min(l, 1.7); }' +
     ' float f = clamp(exp(-uDicht * vVer), 0.0, 1.0);' +
-    ' gl_FragColor = vec4(mix(uMist, t.rgb * vCol, f), t.a); }';
+    ' gl_FragColor = vec4(mix(uMist, t.rgb * vCol * l, f), t.a); }';
 
   function shader(soort, bron) {
     var s = gl.createShader(soort);
@@ -43,7 +47,8 @@
     if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { return false; }
     gl.useProgram(prog);
     ['aPos', 'aUv', 'aCol'].forEach(function (n) { loc[n] = gl.getAttribLocation(prog, n); gl.enableVertexAttribArray(loc[n]); });
-    ['uMvp', 'uTex', 'uMist', 'uDicht', 'uKnip'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+    ['uMvp', 'uTex', 'uMist', 'uDicht', 'uKnip', 'uLicht'].forEach(function (n) { loc[n] = gl.getUniformLocation(prog, n); });
+    loc.uLamp = gl.getUniformLocation(prog, 'uLamp[0]');
     dynBuf = gl.createBuffer();
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
@@ -92,8 +97,8 @@
   function teken(x, z) { var r = level.kaart[z]; return (r && r[x]) || '#'; }
 
   function punt(arr, x, y, z, u, v, f) {
-    var l = lichtOp(x, y, z) * f, k = level.licht;
-    arr.push(x, y, z, u, v, l * k[0], l * k[1], l * k[2]);
+    var k = level.licht;      /* het lamplicht zelf komt er per beeldpunt bij */
+    arr.push(x, y, z, u, v, f * k[0], f * k[1], f * k[2]);
   }
   /* Vierhoek uit vier hoekpunten [x,y,z,u,v], linksboven, rechtsboven, rechtsonder, linksonder. */
   function vier(arr, a, b, c, d, f) {
@@ -232,6 +237,13 @@
     gl.uniform1f(loc.uDicht, 0.11);
     gl.uniform1f(loc.uKnip, 0.5);
     gl.uniform1i(loc.uTex, 0);
+    var lampData = new Float32Array(30);
+    for (i = 0; i < 10; i++) {
+      if (lampen[i]) { lampData[i * 3] = lampen[i][0]; lampData[i * 3 + 1] = 0.85; lampData[i * 3 + 2] = lampen[i][1]; }
+      else { lampData[i * 3 + 1] = -9999; }
+    }
+    gl.uniform3fv(loc.uLamp, lampData);
+    gl.uniform1f(loc.uLicht, 1);
     gl.disable(gl.BLEND); gl.depthMask(true);
     for (i = 0; i < vast.length; i++) {
       gl.bindTexture(gl.TEXTURE_2D, vast[i].tex);
@@ -259,6 +271,7 @@
     tekenLos(texGeheim(level.muren['#']), stil);
 
     /* plaatjes: eerst de harde, daarna de zachte (gloed, wolken) van ver naar dichtbij */
+    gl.uniform1f(loc.uLicht, 0);
     var rx = -Math.sin(cam.hoek), rz = Math.cos(cam.hoek);
     var hard = {}, zacht = [];
     function quad(arr, s) {

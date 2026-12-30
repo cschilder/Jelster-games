@@ -233,6 +233,7 @@
       baasDood: false, baas: null, melding: '', meldT: 0, rood: 0, waas: 0, traag: false, demo: !!demo,
       p: { x: 1.5, z: 1.5, hoek: lv.kijk || 0, helling: 0, hp: 100, tijd: 50, wapen: 1, heeft: [1], kurken: 0, co2: 0, rust: 0, zwaai: 0, stap: 0, duwX: 0, duwZ: 0 }
     };
+    var tel = { n: 0, F: 0 };
     motor.laad(lv);
     for (z = 0; z < H; z++) {
       var rij = [];
@@ -248,7 +249,7 @@
         else if (VAST.indexOf(c) >= 0) {
           vak = c;
           if (c === 'R') { if ((x + z) % 2) { s.dingen.push({ soort: 'R', x: x + 0.5, z: z + 0.5 }); } }
-          else { s.dingen.push({ soort: c === 'O' ? 'vat' : c, x: x + 0.5, z: z + 0.5, vast: true, soortI: (x * 7 + z * 3 + n * 5) % 8, keer: 0 }); }
+          else { s.dingen.push({ soort: c === 'O' ? 'vat' : c, x: x + 0.5, z: z + 0.5, vast: true, soortI: wieIs(c, n, tel), keer: 0 }); }
         }
         else if (c === 'i') { var w = motor.wand(x, z) || [0, 0]; s.dingen.push({ soort: 'i', x: x + 0.5 + w[0] * 0.45, z: z + 0.5 + w[1] * 0.45, vast: true, keer: 0 }); }
         else if (c === 'L') { s.lampen.push({ x: x + 0.5, z: z + 0.5 }); }
@@ -271,6 +272,20 @@
     if (s.p.heeft.indexOf(2) >= 0) { s.p.kurken = 24; s.p.wapen = 2; }
     if (s.p.heeft.indexOf(4) >= 0) { s.p.co2 = 6; }
     return s;
+  }
+
+  /* Wie staat er? Bezoekers om en om vrouw en man, zodat elk hoofdstuk gemengd is. */
+  var N_ORDE = [1, 0, 3, 2, 5, 4, 6, 7];
+  function wieIs(c, n, tel) {
+    if (c === 'n') { return N_ORDE[(tel.n++ + n * 3) % 8]; }
+    if (c === 'F') { return (tel.F++ + n + 1) % 2; }
+    return (n + 1) % 2;
+  }
+  /* Een zak met zinnen: pas als alles geweest is, komt er iets terug. */
+  var zakken = {};
+  function uitZak(naam, lijst) {
+    if (!zakken[naam] || !zakken[naam].length) { zakken[naam] = lijst.slice().sort(function () { return Math.random() - 0.5; }); }
+    return zakken[naam].pop();
   }
 
   function maakVijand(soort, x, z) {
@@ -717,6 +732,15 @@
   function verzamel() {
     var uit = [], i, L, wit = [1.7, 1.6, 1.3];
     for (i = 0; i < S.lampen.length; i++) { uit.push({ x: S.lampen[i].x, y: 0.75, z: S.lampen[i].z, w: 0.5, h: 0.5, beeld: 'lamp', kleur: wit, gloed: true }); }
+    for (i = 0; i < S.deuren.length; i++) {
+      var gd = S.deuren[i];
+      if (gd.soort !== 'S' || gd.doel) { continue; }
+      var puls = 0.75 + Math.sin(S.tijd * 2.6) * 0.35, GB = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+      for (var gi = 0; gi < 4; gi++) {
+        var gc = S.G[gd.z + GB[gi][1]] && S.G[gd.z + GB[gi][1]][gd.x + GB[gi][0]];
+        if (gc === '.') { uit.push({ x: gd.x + 0.5 + GB[gi][0] * 0.54, y: 0.58, z: gd.z + 0.5 + GB[gi][1] * 0.54, w: 0.5, h: 0.5, beeld: 'gloedje', kleur: [puls, puls * 0.85, puls * 0.5], gloed: true }); }
+      }
+    }
     for (i = 0; i < S.dingen.length; i++) {
       var d = S.dingen[i]; L = motor.licht(d.x, d.z);
       if (d.soort === 'i') { continue; }
@@ -973,17 +997,19 @@
     function zeg(eerste) {
       var tip = tips.length ? tips[S.tipI % tips.length] : '';
       if (tips.length) { S.tipI++; }
+      /* eerst iets van henzelf, daarna om en om een grapje of weer iets van henzelf */
+      var zin = (eerste || Math.random() < 0.45) ? uitZak(d.soort, wie.zinnen) : uitZak('grap', LR.GRAPPEN);
       geluid('praat');
       scherm('lr-scherm--gesprek',
         el('div', 'lr-gesprek', null,
           el('div', 'lr-gesprek__beeld', null, LR.kunst.beeld(beeldNaam)),
           el('div', 'lr-gesprek__tekst', null,
             el('p', 'lr-merk', naam),
-            eerste ? el('p', 'lr-gesprek__zin', kies(wie.zinnen)) : null,
+            el('p', 'lr-gesprek__zin', zin),
             (eerste && cadeau) ? el('p', 'lr-gesprek__tip', 'Hier, een shirt van ons. Hij hangt in je kleedkamer.') : null,
-            tip ? el('p', 'lr-gesprek__tip', tip) : null,
+            tip ? el('p', 'lr-gesprek__tip', 'Tip: ' + tip) : null,
             el('div', 'lr-rij lr-rij--naast', null,
-              knop('Nog een tip', function () { zeg(false); }, 'lr-knop--hoofd'),
+              knop('Vertel nog eens wat', function () { zeg(false); }, 'lr-knop--hoofd'),
               knop('Dag', speel, 'lr-knop--stil')))));
     }
     zeg(true);

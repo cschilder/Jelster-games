@@ -21,13 +21,55 @@
     };
   }
 
-  function mk(size, draw) {
+  /* Hoe scherp er getekend wordt. Alles is ontworpen op 256 punten en wordt
+     vergroot getekend: muren en vloeren 4x op grote schermen (1024 punten),
+     2x op telefoons; figuren en voorwerpen 2x (512 punten). */
+  var GROOT = Math.max(window.screen.width, window.screen.height) * (window.devicePixelRatio || 1) >= 1800 && !(navigator.maxTouchPoints > 1 && Math.min(window.screen.width, window.screen.height) < 700);
+  var K_VLAK = GROOT ? 4 : 2, K_BEELD = 2;
+
+  function mk(size, draw, k) {
     var c = document.createElement('canvas');
-    c.width = c.height = size;
+    k = k || 1;
+    c.width = c.height = size * k;
     var g = c.getContext('2d');
+    g.scale(k, k);
     draw(g, size);
+    g.setTransform(1, 0, 0, 1, 0, 0);
     return c;
   }
+
+  /* Materiaal: fijne korrel per beeldpunt en zachte vlekken, zodat een vlak
+     niet egaal van kleur is. Bij muren ook wat schaduw langs vloer en plafond.
+     De vlekken herhalen zich netjes, zodat de tegels op elkaar aansluiten. */
+  function materiaal(c, zaad, muur) {
+    var g = c.getContext('2d'), n = c.width, beeld = g.getImageData(0, 0, n, n), d = beeld.data, r = rng(zaad);
+    var R = 12, rooster = [], i, x, y;
+    for (i = 0; i < R * R; i++) { rooster.push(r()); }
+    function zacht(t) { return t * t * (3 - 2 * t); }
+    for (y = 0; y < n; y++) {
+      var fy = y / n * R, y0 = Math.floor(fy), ty = zacht(fy - y0), y1 = (y0 + 1) % R;
+      var rand = 1;
+      if (muur) { var v = y / n; rand = 1 - 0.30 * Math.max(0, 1 - v / 0.07) - 0.36 * Math.max(0, (v - 0.9) / 0.1); }
+      for (x = 0; x < n; x++) {
+        var fx = x / n * R, x0 = Math.floor(fx), tx = zacht(fx - x0), x1 = (x0 + 1) % R;
+        var a = rooster[y0 * R + x0] * (1 - tx) + rooster[y0 * R + x1] * tx, b = rooster[y1 * R + x0] * (1 - tx) + rooster[y1 * R + x1] * tx;
+        var f = (0.9 + (a * (1 - ty) + b * ty) * 0.2) * (0.955 + r() * 0.09) * rand, k = (y * n + x) * 4;
+        d[k] = Math.min(255, d[k] * f); d[k + 1] = Math.min(255, d[k + 1] * f); d[k + 2] = Math.min(255, d[k + 2] * f);
+      }
+    }
+    g.putImageData(beeld, 0, 0);
+    return c;
+  }
+  /* Diepte voor figuren: licht van linksboven, schaduw rechtsonder. */
+  function diepte(c) {
+    var g = c.getContext('2d'), n = c.width, gr = g.createLinearGradient(0, 0, n, n);
+    gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.30)');
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, n, n);
+    g.globalCompositeOperation = 'source-over';
+    return c;
+  }
+  var MUREN = { hout: 1, baksteen: 1, steen: 1, tegels: 1, staal: 1, flessen: 1, ketel: 1, uitgang: 1 };
+  var PLAT = /^(poster|dart|wit|lamp|wolk|blob|gloedje)/;
 
   function korrel(g, s, r, n, licht, donker) {
     for (var i = 0; i < n; i++) {
@@ -248,22 +290,27 @@
 
   function vlak(naam) {
     var key = 'v:' + naam;
-    if (!cache[key]) { cache[key] = mk(256, VLAKKEN[naam] || VLAKKEN.baksteen); }
+    if (!cache[key]) { cache[key] = materiaal(mk(256, VLAKKEN[naam] || VLAKKEN.baksteen, K_VLAK), naam.length * 97 + naam.charCodeAt(0), MUREN[naam]); }
     return cache[key];
   }
 
-  /* Een geheime muur: dezelfde muur met een klein gekrast sterretje. */
+  /* Een geheime muur: dezelfde muur met een scheur en een oplichtend J*-teken. */
   function geheim(naam) {
     var key = 'g:' + naam;
     if (!cache[key]) {
       cache[key] = mk(256, function (g, s) {
-        g.drawImage(vlak(naam), 0, 0);
-        g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 2;
-        g.beginPath(); g.moveTo(96, 0); g.lineTo(92, 90); g.lineTo(100, 170); g.lineTo(95, s); g.stroke();
-        g.font = '900 34px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = 'rgba(0,0,0,.45)'; g.fillText('J*', 130, 112);
-        g.fillStyle = 'rgba(249,178,51,.6)'; g.fillText('J*', 128, 110);
-      });
+        g.drawImage(vlak(naam), 0, 0, s, s);
+        g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2.5; g.lineJoin = 'round';
+        g.beginPath(); g.moveTo(84, 0); g.lineTo(80, 60); g.lineTo(88, 120); g.lineTo(81, 190); g.lineTo(86, s); g.stroke();
+        g.beginPath(); g.moveTo(176, 0); g.lineTo(172, 80); g.lineTo(178, 150); g.lineTo(173, s); g.stroke();
+        var gr = g.createRadialGradient(128, 108, 4, 128, 108, 58);
+        gr.addColorStop(0, 'rgba(255,190,70,.55)'); gr.addColorStop(1, 'rgba(255,190,70,0)');
+        g.fillStyle = gr; g.fillRect(60, 40, 136, 136);
+        g.font = '900 52px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = 'rgba(0,0,0,.6)'; g.fillText('J*', 131, 111);
+        g.fillStyle = '#ffc24a'; g.fillText('J*', 128, 108);
+        g.strokeStyle = 'rgba(255,240,200,.7)'; g.lineWidth = 1; g.strokeText('J*', 128, 108);
+      }, K_VLAK);
     }
     return cache[key];
   }
@@ -489,6 +536,11 @@
       }
     },
     wit: function (g, s) { g.fillStyle = '#fff'; g.fillRect(0, 0, s, s); },
+    gloedje: function (g, s) {
+      var gr = g.createRadialGradient(128, 128, 4, 128, 128, 124);
+      gr.addColorStop(0, 'rgba(255,214,120,.95)'); gr.addColorStop(0.35, 'rgba(255,180,60,.45)'); gr.addColorStop(1, 'rgba(255,170,40,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, s, s);
+    },
     opener: function (g, s) { opener(g, 128, 236, 200, 84, '#f9b233'); },
     fles: function (g, s) { fles(g, 128, 246, 236, '#4a2c12', '#f2c23a'); }
   };
@@ -872,14 +924,15 @@
     if (!cache[key]) {
       var fn = BEELDEN[naam];
       if (!fn && naam.indexOf('bier') === 0) { fn = bier(LR.BIEREN[naam.slice(4)].kleur); }
-      cache[key] = mk(256, fn || BEELDEN.wit);
+      cache[key] = mk(256, fn || BEELDEN.wit, naam === 'wit' ? 1 : K_BEELD);
+      if (!PLAT.test(naam)) { diepte(cache[key]); }
     }
     return cache[key];
   }
 
   /* De hand met het wapen, zoals je die onder in beeld ziet. */
   function hand(wapen, trui) {
-    return mk(512, function (g, s) {
+    return diepte(mk(512, function (g, s) {
       g.save(); g.translate(300, 330); g.rotate(-0.28);
       if (wapen === 1) { opener(g, 0, 40, 210, 96, '#f9b233'); }
       if (wapen === 2) {
@@ -914,7 +967,7 @@
       g.fillStyle = trui.inkt; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText('J*', 14, 190);
       g.restore();
-    });
+    }, GROOT ? 2 : 1));
   }
 
   /* De speler in de kleedkamer: een figuur met de gekozen trui en spreuk. */
