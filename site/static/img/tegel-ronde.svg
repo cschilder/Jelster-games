@@ -1,23 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 270" role="img" aria-label="Laatste Ronde">
   <defs>
-    <linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1c0e"/><stop offset="1" stop-color="#0f0b07"/></linearGradient>
-    <radialGradient id="l" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".9"/><stop offset="1" stop-color="#ffc85a" stop-opacity="0"/></radialGradient>
+    <linearGradient id="wand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3f4447"/><stop offset="1" stop-color="#14171a"/></linearGradient>
+    <linearGradient id="wand2" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#3a3f42"/><stop offset="1" stop-color="#14171a"/></linearGradient>
+    <linearGradient id="vloer" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b3a36"/><stop offset="1" stop-color="#0e0f10"/></linearGradient>
+    <linearGradient id="plafond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2023"/><stop offset="1" stop-color="#08090a"/></linearGradient>
+    <linearGradient id="rail" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#e3e7ea"/><stop offset="1" stop-color="#4c5257"/></linearGradient>
+    <radialGradient id="lamp" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#ffe7a6" stop-opacity=".95"/><stop offset=".4" stop-color="#ffb648" stop-opacity=".4"/><stop offset="1" stop-color="#ffb648" stop-opacity="0"/></radialGradient>
+    <radialGradient id="vilt" cx="0.38" cy="0.32" r="0.8"><stop offset="0" stop-color="#2fae62"/><stop offset=".7" stop-color="#17703c"/><stop offset="1" stop-color="#0c4a26"/></radialGradient>
+    <radialGradient id="rand" cx="0.5" cy="0.5" r="0.75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".75"/></radialGradient>
+    <linearGradient id="staal" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f6f7"/><stop offset=".5" stop-color="#b9c0c5"/><stop offset="1" stop-color="#6d757b"/></linearGradient>
+    <linearGradient id="huid" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3c7a0"/><stop offset="1" stop-color="#b9805a"/></linearGradient>
+    <linearGradient id="mouw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2a2a2e"/><stop offset="1" stop-color="#060607"/></linearGradient>
+    <mask id="hap" maskUnits="userSpaceOnUse" x="-60" y="-60" width="120" height="120"><circle r="49" fill="#fff"/><path d="M60 -26 L50 -22 L38 -15 L42 -8 L28 -6 L33 2 L20 5 L30 11 L24 17 L36 18 L40 26 L52 24 L60 28 Z" fill="#000"/></mask>
   </defs>
-  <rect width="480" height="270" fill="url(#v)"/>
-  <polygon points="0,0 170,95 310,95 480,0" fill="#1a120a"/>
-  <polygon points="0,270 170,175 310,175 480,270" fill="#5a3a1c"/>
-  <polygon points="0,0 170,95 170,175 0,270" fill="#7a4d24"/>
-  <polygon points="480,0 310,95 310,175 480,270" fill="#6a421f"/>
-  <rect x="170" y="95" width="140" height="80" fill="#3a2412"/>
-  <circle cx="240" cy="86" r="46" fill="url(#l)"/>
-  <g transform="translate(240 150)">
-    <circle r="34" fill="#1f8a45" stroke="#0f5a2c" stroke-width="5"/>
-    <polygon points="6,0 40,-12 40,12" fill="#3a2412"/>
-    <text x="-12" y="22" font-family="sans-serif" font-weight="700" font-size="26" fill="#fff" text-anchor="middle">H</text>
-    <circle cx="-12" cy="-12" r="6" fill="#e0241b"/><circle cx="6" cy="-18" r="5" fill="#e0241b"/>
+  <!-- de metrobuis -->
+  <rect width="480" height="270" fill="#08090a"/>
+  <polygon points="0,0 480,0 300,104 180,104" fill="url(#plafond)"/>
+  <polygon points="0,0 180,104 180,166 0,270" fill="url(#wand)"/>
+  <polygon points="480,0 300,104 300,166 480,270" fill="url(#wand2)"/>
+  <polygon points="0,270 180,166 300,166 480,270" fill="url(#vloer)"/>
+  <rect x="180" y="104" width="120" height="62" fill="#050607"/>
+  <!-- betonnen ringen en kabels -->
+  <g stroke="#0a0b0c" stroke-width="2" opacity=".7">
+    <line x1="60" y1="35" x2="60" y2="235"/><line x1="110" y1="64" x2="110" y2="206"/><line x1="146" y1="84" x2="146" y2="186"/>
+    <line x1="420" y1="35" x2="420" y2="235"/><line x1="370" y1="64" x2="370" y2="206"/><line x1="334" y1="84" x2="334" y2="186"/>
   </g>
-  <g transform="translate(380 250) rotate(-16)">
-    <path d="M-10 0V-70Q-28 -78 -24 -104Q0 -128 24 -104Q28 -78 10 -70V0Z" fill="#f9b233" stroke="#1b1509" stroke-width="4"/>
-    <ellipse cx="0" cy="-98" rx="13" ry="9" fill="#5a3a1c"/>
+  <g fill="none" stroke-linecap="round">
+    <path d="M0 96 L180 126" stroke="#0c0d0e" stroke-width="5"/><path d="M0 110 L180 131" stroke="#7a2a1c" stroke-width="2.5"/>
+    <path d="M480 96 L300 126" stroke="#0c0d0e" stroke-width="5"/><path d="M480 110 L300 131" stroke="#7a2a1c" stroke-width="2.5"/>
   </g>
+  <!-- tl-buizen -->
+  <g fill="#e9f6ff">
+    <polygon points="222,6 258,6 250,40 230,40"/><polygon points="232,56 248,56 245,76 235,76" opacity=".85"/><polygon points="236,86 244,86 243,97 237,97" opacity=".7"/>
+  </g>
+  <ellipse cx="240" cy="24" rx="150" ry="34" fill="#cfe8ff" opacity=".10"/>
+  <!-- dwarsliggers en rails -->
+  <g fill="#5a5850" opacity=".85">
+    <polygon points="70,262 410,262 396,250 84,250"/><polygon points="112,232 368,232 358,223 122,223"/><polygon points="140,210 340,210 333,203 147,203"/><polygon points="158,194 322,194 317,189 163,189"/><polygon points="170,182 310,182 307,178 173,178"/>
+  </g>
+  <polygon points="120,270 140,270 218,166 212,166" fill="url(#rail)"/>
+  <polygon points="340,270 360,270 268,166 262,166" fill="url(#rail)"/>
+  <polygon points="24,270 36,270 190,166 187,166" fill="#f2c21a" opacity=".8"/>
+  <!-- lamp in de verte -->
+  <circle cx="240" cy="132" r="46" fill="url(#lamp)"/>
+  <!-- het groene viltje: bedrukt karton met een hap eruit -->
+  <ellipse cx="206" cy="214" rx="46" ry="7" fill="#000" opacity=".5"/>
+  <g transform="translate(206 158)" mask="url(#hap)">
+    <circle r="48" fill="#e9e2cf"/>
+    <circle r="44" fill="url(#vilt)"/>
+    <circle r="38.5" fill="none" stroke="#f4f1e4" stroke-width="2"/>
+    <path d="M50 -22 L38 -15 L42 -8 L28 -6 L33 2 L20 5 L30 11 L24 17 L36 18 L40 26 L52 24" fill="none" stroke="#f4eedb" stroke-width="5" stroke-linejoin="round"/>
+    <text x="-12" y="22" font-family="Georgia, 'Times New Roman', serif" font-weight="700" font-size="36" fill="#f8f5e9" text-anchor="middle">H</text>
+    <g fill="#e0161b" stroke="#fff" stroke-width="1.2" stroke-linejoin="round">
+      <path d="M-22 -30 l2.6 6 6.4 .6 -4.8 4.3 1.4 6.3 -5.6 -3.3 -5.6 3.3 1.4 -6.3 -4.8 -4.3 6.4 -.6z"/>
+      <path d="M8 -34 l2.6 6 6.4 .6 -4.8 4.3 1.4 6.3 -5.6 -3.3 -5.6 3.3 1.4 -6.3 -4.8 -4.3 6.4 -.6z"/>
+    </g>
+    <circle cx="-14" cy="24" r="17" fill="none" stroke="#0c4a26" stroke-width="2" opacity=".45"/>
+    <path d="M-40 -18 L30 34" stroke="#0c4a26" stroke-width="1.5" opacity=".4"/>
+    <ellipse cx="-20" cy="-10" rx="26" ry="20" fill="#fff" opacity=".08"/>
+  </g>
+  <!-- hand met de opener -->
+  <g transform="translate(372 150) rotate(16)">
+    <path d="M-10 26 L10 26 L16 120 L-16 120 Z" fill="url(#staal)" stroke="#3d4347" stroke-width="2"/>
+    <circle cx="0" cy="0" r="34" fill="url(#staal)" stroke="#3d4347" stroke-width="2"/>
+    <ellipse cx="0" cy="-2" rx="19" ry="17" fill="#0b0c0d" stroke="#3d4347" stroke-width="2"/>
+    <ellipse cx="-12" cy="-22" rx="10" ry="3" fill="#fff" opacity=".7" transform="rotate(-35 -12 -22)"/>
+    <text x="0" y="78" font-family="Arial, sans-serif" font-weight="900" font-size="15" fill="#3d4347" text-anchor="middle">J*</text>
+  </g>
+  <g transform="translate(392 232) rotate(12)">
+    <path d="M-34 8 q-6 -30 16 -34 q8 -10 18 -2 q10 -8 18 2 q14 -4 16 14 l2 40 l-66 6z" fill="url(#huid)" stroke="#7a4a30" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-18 -24 v16 M0 -28 v18 M18 -24 v16" stroke="#7a4a30" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <polygon points="-40,28 44,20 70,80 -44,80" fill="url(#mouw)"/>
+  </g>
+  <rect width="480" height="270" fill="url(#rand)"/>
 </svg>
