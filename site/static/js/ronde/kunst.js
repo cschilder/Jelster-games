@@ -513,18 +513,31 @@
   }
 
   function opener(g, x, y, len, breed, kleur) {
-    /* Een platte flesopener, rechtop: steel onder, kop met gat boven. */
-    g.fillStyle = kleur; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 4;
-    g.beginPath();
-    g.moveTo(x - breed * 0.22, y); g.lineTo(x - breed * 0.22, y - len * 0.55);
-    g.quadraticCurveTo(x - breed * 0.6, y - len * 0.62, x - breed * 0.5, y - len * 0.86);
-    g.quadraticCurveTo(x, y - len * 1.08, x + breed * 0.5, y - len * 0.86);
-    g.quadraticCurveTo(x + breed * 0.6, y - len * 0.62, x + breed * 0.22, y - len * 0.55);
-    g.lineTo(x + breed * 0.22, y); g.closePath(); g.fill(); g.stroke();
+    /* Een platte metalen flesopener, rechtop: steel onder, kop met gat boven. */
+    var gr = g.createLinearGradient(x - breed * 0.55, 0, x + breed * 0.55, 0);
+    gr.addColorStop(0, tint(kleur, 0.5)); gr.addColorStop(0.25, tint(kleur, 1.3)); gr.addColorStop(0.55, kleur); gr.addColorStop(1, tint(kleur, 0.42));
+    var vorm = function () {
+      g.beginPath();
+      g.moveTo(x - breed * 0.2, y); g.lineTo(x - breed * 0.2, y - len * 0.55);
+      g.quadraticCurveTo(x - breed * 0.6, y - len * 0.62, x - breed * 0.5, y - len * 0.86);
+      g.quadraticCurveTo(x, y - len * 1.08, x + breed * 0.5, y - len * 0.86);
+      g.quadraticCurveTo(x + breed * 0.6, y - len * 0.62, x + breed * 0.2, y - len * 0.55);
+      g.lineTo(x + breed * 0.2, y); g.closePath();
+    };
+    vorm(); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = Math.max(1.5, breed * 0.02); g.stroke();
+    /* afgeschuinde rand: licht boven, donker onder */
+    g.save(); vorm(); g.clip();
+    g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = breed * 0.05; g.beginPath(); g.moveTo(x - breed * 0.15, y); g.lineTo(x - breed * 0.15, y - len * 0.55); g.quadraticCurveTo(x - breed * 0.5, y - len * 0.64, x - breed * 0.42, y - len * 0.86); g.quadraticCurveTo(x - breed * 0.2, y - len * 1.0, x + breed * 0.1, y - len * 1.0); g.stroke();
+    g.restore();
+    /* het gat, met een lipje om de dop te pakken */
     g.globalCompositeOperation = 'destination-out';
     g.beginPath(); g.ellipse(x, y - len * 0.8, breed * 0.3, len * 0.1, 0, 0, TAU); g.fill();
     g.globalCompositeOperation = 'source-over';
-    g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - breed * 0.15, y - len * 0.5, breed * 0.08, len * 0.45);
+    g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = breed * 0.035; g.beginPath(); g.ellipse(x, y - len * 0.8, breed * 0.31, len * 0.104, 0, Math.PI, TAU); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(x, y - len * 0.8, breed * 0.31, len * 0.104, 0, 0.2, Math.PI - 0.2); g.stroke();
+    g.fillStyle = tint(kleur, 0.7); g.beginPath(); g.moveTo(x - breed * 0.1, y - len * 0.705); g.lineTo(x + breed * 0.1, y - len * 0.705); g.lineTo(x + breed * 0.06, y - len * 0.74); g.lineTo(x - breed * 0.06, y - len * 0.74); g.closePath(); g.fill();
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.font = '900 ' + Math.round(breed * 0.2) + 'px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', x, y - len * 0.42);
   }
 
   var BEELDEN = {
@@ -1297,43 +1310,96 @@
   }
 
   /* De hand met het wapen, zoals je die onder in beeld ziet. */
+  /* De hand van de speler met het gereedschap, van achteren gezien: de
+     rug van de hand rechts, vier vingers om de steel, de duim eroverheen. */
   function hand(wapen, trui) {
-    return diepte(mk(512, function (g, s) {
+    return mk(512, function (g, s) {
+      var HUID = '#d2a17c', i;
       g.save(); g.translate(300, 330); g.rotate(-0.28);
-      if (wapen === 1) { opener(g, 0, 40, 210, 96, '#f9b233'); }
-      if (wapen === 2) {
-        opener(g, 0, 40, 300, 110, '#c9d2d8');
-        dop(g, 0, -262, 40, '#d8b040');
-      }
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      if (wapen === 1) { opener(g, 0, 60, 230, 96, '#e09a1c'); }
+      if (wapen === 2) { opener(g, 0, 60, 320, 110, '#b9c2c8'); dop(g, 0, -262, 40, '#d8b040'); }
       if (wapen === 3) {
-        g.fillStyle = '#b9c4cc'; g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 5;
-        g.beginPath(); g.rect(-22, -250, 44, 300); g.fill(); g.stroke();
-        g.beginPath(); g.arc(0, -262, 66, 0, TAU); g.fill(); g.stroke();
-        g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, -284, 32, 0, TAU); g.fill();
-        g.globalCompositeOperation = 'source-over';
+        g.fillStyle = chroom(g, -24, 24); g.fillRect(-22, -250, 44, 320);
+        g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 2.5; g.strokeRect(-22, -250, 44, 320);
+        var kop = g.createRadialGradient(-22, -290, 6, 0, -262, 70); kop.addColorStop(0, '#fbfdfe'); kop.addColorStop(0.5, '#9aa4ab'); kop.addColorStop(1, '#394046');
+        g.fillStyle = kop; g.beginPath(); g.arc(0, -262, 66, 0, TAU); g.fill(); g.stroke();
+        g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(0, -284, 32, 0, TAU); g.fill(); g.globalCompositeOperation = 'source-over';
+        g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 4; g.beginPath(); g.arc(0, -284, 33, Math.PI, TAU); g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(0, -284, 33, 0.2, Math.PI - 0.2); g.stroke();
+        g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (i = 0; i < 9; i++) { g.beginPath(); g.moveTo(-22, -150 + i * 12); g.lineTo(22, -160 + i * 12); g.stroke(); }
       }
       if (wapen === 4) {
-        var gr = g.createLinearGradient(-60, 0, 60, 0);
-        gr.addColorStop(0, '#5a6670'); gr.addColorStop(0.4, '#eef4f7'); gr.addColorStop(1, '#4a555e');
-        g.fillStyle = gr; g.beginPath(); g.moveTo(-58, 60); g.lineTo(-58, -170); g.quadraticCurveTo(-58, -230, -18, -236);
-        g.lineTo(18, -236); g.quadraticCurveTo(58, -230, 58, -170); g.lineTo(58, 60); g.closePath(); g.fill();
-        g.fillStyle = '#1b1509'; g.fillRect(-18, -280, 36, 46); g.fillRect(-10, -306, 20, 28);
-        g.fillStyle = '#2f7dd0'; g.fillRect(-58, -150, 116, 70);
+        g.fillStyle = chroom(g, -60, 60); g.beginPath(); g.moveTo(-58, 80); g.lineTo(-58, -170); g.quadraticCurveTo(-58, -230, -18, -236);
+        g.lineTo(18, -236); g.quadraticCurveTo(58, -230, 58, -170); g.lineTo(58, 80); g.closePath(); g.fill();
+        g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2.5; g.stroke();
+        var mes = g.createLinearGradient(-20, 0, 20, 0); mes.addColorStop(0, '#6a4e16'); mes.addColorStop(0.4, '#f2d27a'); mes.addColorStop(1, '#6a4e16');
+        g.fillStyle = mes; g.fillRect(-18, -280, 36, 46); g.fillRect(-10, -306, 20, 28); g.fillRect(-40, -270, 26, 12);
+        g.fillStyle = '#16181b'; g.beginPath(); g.arc(-46, -264, 12, 0, TAU); g.fill();
+        g.fillStyle = '#1e6fb5'; g.fillRect(-57, -150, 114, 70);
+        var gl = g.createLinearGradient(-58, 0, 58, 0); gl.addColorStop(0, 'rgba(0,0,0,.45)'); gl.addColorStop(0.25, 'rgba(255,255,255,.3)'); gl.addColorStop(1, 'rgba(0,0,0,.5)');
+        g.fillStyle = gl; g.fillRect(-57, -150, 114, 70);
         g.fillStyle = '#fff'; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('CO2', 0, -114);
       }
-      /* de vuist */
-      g.fillStyle = '#e7b48c'; g.strokeStyle = 'rgba(70,35,15,.6)'; g.lineWidth = 5;
-      g.beginPath(); g.ellipse(0, 40, 74, 62, 0, 0, TAU); g.fill(); g.stroke();
-      for (var i = 0; i < 4; i++) { g.beginPath(); g.ellipse(-48 + i * 32, 2, 19, 26, 0, 0, TAU); g.fill(); g.stroke(); }
-      g.beginPath(); g.ellipse(-70, 44, 24, 34, 0.5, 0, TAU); g.fill(); g.stroke();
-      /* de mouw van de trui */
-      g.fillStyle = trui.kleur; g.strokeStyle = 'rgba(0,0,0,.5)';
-      g.beginPath(); g.moveTo(-72, 84); g.lineTo(72, 84); g.lineTo(150, 420); g.lineTo(-110, 420); g.closePath(); g.fill(); g.stroke();
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-78, 84, 156, 26);
-      g.fillStyle = trui.inkt; g.font = 'bold 44px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('J*', 14, 190);
+
+      /* ---- de mouw ---- */
+      var mouw = function () { g.beginPath(); g.moveTo(-34, 118); g.quadraticCurveTo(30, 96, 96, 110); g.lineTo(190, 430); g.lineTo(-100, 430); g.closePath(); };
+      mouw(); g.fillStyle = stof(g, trui.kleur, -80, 170); g.fill();
+      g.save(); mouw(); g.clip();
+      /* plooien in de stof */
+      g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = 7; g.beginPath(); g.moveTo(-10, 170); g.quadraticCurveTo(50, 190, 120, 168); g.moveTo(-40, 250); g.quadraticCurveTo(40, 280, 150, 244); g.moveTo(20, 330); g.quadraticCurveTo(80, 350, 170, 330); g.stroke();
+      g.strokeStyle = 'rgba(255,255,255,.10)'; g.lineWidth = 5; g.beginPath(); g.moveTo(-14, 160); g.quadraticCurveTo(46, 180, 116, 158); g.moveTo(-44, 240); g.quadraticCurveTo(36, 270, 146, 234); g.stroke();
+      /* de boord met ribbels */
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.moveTo(-40, 114); g.quadraticCurveTo(30, 92, 100, 106); g.lineTo(108, 142); g.quadraticCurveTo(34, 128, -44, 150); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 2; for (i = 0; i < 15; i++) { g.beginPath(); g.moveTo(-36 + i * 9.6, 116 - Math.sin(i / 14 * Math.PI) * 14); g.lineTo(-40 + i * 10.4, 150 - Math.sin(i / 14 * Math.PI) * 16); g.stroke(); }
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.moveTo(-34, 118); g.quadraticCurveTo(30, 96, 96, 110); g.lineTo(96, 122); g.quadraticCurveTo(30, 106, -34, 130); g.closePath(); g.fill();
       g.restore();
-    }, GROOT ? 2 : 1));
+      g.fillStyle = trui.inkt; g.globalAlpha = 0.85; g.font = 'bold 40px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', 50, 220); g.globalAlpha = 1;
+
+      /* ---- pols en rug van de hand ---- */
+      var rug = g.createRadialGradient(40, 20, 6, 30, 50, 110);
+      rug.addColorStop(0, tint(HUID, 1.18)); rug.addColorStop(0.55, HUID); rug.addColorStop(1, tint(HUID, 0.58));
+      g.fillStyle = rug; g.beginPath();
+      g.moveTo(-6, -14); g.quadraticCurveTo(52, -26, 78, 8); g.quadraticCurveTo(96, 50, 84, 112); g.lineTo(-22, 122); g.quadraticCurveTo(-34, 96, -30, 70); g.closePath(); g.fill();
+      /* pezen en knokkels */
+      g.strokeStyle = 'rgba(90,50,30,.22)'; g.lineWidth = 3;
+      for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(44, -2 + i * 24); g.quadraticCurveTo(66, 30 + i * 14, 62, 104); g.stroke(); }
+      g.strokeStyle = 'rgba(255,255,255,.14)'; g.lineWidth = 2;
+      for (i = 0; i < 4; i++) { g.beginPath(); g.moveTo(47, -2 + i * 24); g.quadraticCurveTo(69, 30 + i * 14, 65, 100); g.stroke(); }
+      /* een ader */
+      g.strokeStyle = 'rgba(70,90,120,.18)'; g.lineWidth = 3; g.beginPath(); g.moveTo(74, 40); g.quadraticCurveTo(60, 70, 70, 108); g.stroke();
+
+      /* ---- vier vingers om de steel, van wijsvinger (boven) naar pink ---- */
+      for (i = 0; i < 4; i++) {
+        var y = -10 + i * 25, w = 24 - (i === 3 ? 4 : 0), x0 = -56 + (i === 3 ? 8 : (i === 0 ? 4 : 0)), x1 = 44;
+        var vg = g.createLinearGradient(0, y, 0, y + w);
+        vg.addColorStop(0, tint(HUID, 1.16)); vg.addColorStop(0.5, HUID); vg.addColorStop(1, tint(HUID, 0.55));
+        g.fillStyle = vg; g.beginPath();
+        g.moveTo(x0 + w / 2, y); g.lineTo(x1, y - 2); g.quadraticCurveTo(x1 + 22, y + w / 2, x1, y + w + 1); g.lineTo(x0 + w / 2, y + w); g.quadraticCurveTo(x0 - 4, y + w / 2, x0 + w / 2, y); g.closePath(); g.fill();
+        /* de vouw bij het middelste kootje en de knokkel */
+        g.strokeStyle = 'rgba(80,40,24,.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-8, y + 3); g.quadraticCurveTo(-4, y + w / 2, -8, y + w - 3); g.stroke();
+        g.strokeStyle = 'rgba(80,40,24,.25)'; g.beginPath(); g.moveTo(-13, y + 4); g.quadraticCurveTo(-9, y + w / 2, -13, y + w - 4); g.stroke();
+        var kn = g.createRadialGradient(x1 + 2, y + w / 2 - 3, 1, x1 + 4, y + w / 2, 15); kn.addColorStop(0, 'rgba(255,235,215,.55)'); kn.addColorStop(1, 'rgba(255,235,215,0)');
+        g.fillStyle = kn; g.beginPath(); g.arc(x1 + 4, y + w / 2, 15, 0, TAU); g.fill();
+        g.strokeStyle = 'rgba(80,40,24,.3)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x1 - 2, y + 6); g.lineTo(x1 + 6, y + 9); g.moveTo(x1 - 2, y + w - 7); g.lineTo(x1 + 6, y + w - 9); g.stroke();
+        /* donkere naad tussen de vingers */
+        if (i) { g.strokeStyle = 'rgba(50,24,12,.55)'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0 + 6, y); g.lineTo(x1 + 4, y - 1); g.stroke(); }
+      }
+      /* ---- de duim ligt schuin over de steel ---- */
+      g.save(); g.translate(8, -22); g.rotate(-0.42);
+      var dg = g.createLinearGradient(0, -15, 0, 15); dg.addColorStop(0, tint(HUID, 1.2)); dg.addColorStop(0.5, HUID); dg.addColorStop(1, tint(HUID, 0.55));
+      g.fillStyle = dg; g.beginPath(); g.moveTo(52, -12); g.lineTo(-34, -15); g.quadraticCurveTo(-58, -2, -36, 14); g.lineTo(54, 18); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(50,24,12,.4)'; g.lineWidth = 2; g.beginPath(); g.moveTo(-36, 14); g.lineTo(54, 18); g.stroke();
+      /* duimnagel */
+      g.fillStyle = 'rgba(245,225,210,.75)'; g.beginPath(); g.moveTo(-44, -8); g.quadraticCurveTo(-30, -13, -18, -10); g.lineTo(-18, 4); g.quadraticCurveTo(-32, 8, -45, 3); g.quadraticCurveTo(-49, -3, -44, -8); g.fill();
+      g.strokeStyle = 'rgba(120,70,50,.45)'; g.lineWidth = 1.5; g.stroke();
+      g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(-40, -8, 16, 2.5);
+      g.strokeStyle = 'rgba(80,40,24,.35)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(4, -10); g.quadraticCurveTo(8, 0, 4, 12); g.moveTo(10, -10); g.quadraticCurveTo(14, 0, 10, 13); g.stroke();
+      g.restore();
+      /* schaduw van de hand op de mouw */
+      g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(30, 118, 62, 8, -0.08, 0, TAU); g.fill();
+      g.restore();
+    }, GROOT ? 2 : 1);
   }
 
   /* De speler in de kleedkamer: een figuur met de gekozen trui en spreuk. */
