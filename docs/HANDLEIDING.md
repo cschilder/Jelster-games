@@ -531,7 +531,7 @@ staat op `/ronde/` en als zevende tegel op de startpagina.
 - **Aanpassen:** levels, verhaal, truien, vijanden en wapens staan in
   `static/js/ronde/data.js`. Een level is een plattegrond van tekens; de
   uitleg van de tekens staat bovenaan dat bestand.
-- **Inrichting:** de proeverij heeft een toog met barman, statafels,
+- **Inrichting:** elk hoofdstuk heeft een toog met barman, statafels,
   bezoekers en F1RSTIES, affiches, automaten (0,0 en frisdrank), een
   barbecue, dartbord, flipperkast en jukebox. Met mensen kun je praten; ze
   geven tips over de bieren en de geheime kamers. Hun teksten staan in

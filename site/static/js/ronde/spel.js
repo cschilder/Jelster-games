@@ -856,6 +856,7 @@
 
   function hoeTekst(hoe) {
     if (hoe === 'start') { return ''; }
+    if (hoe === 'praat') { return 'Praat met een F1RSTIE'; }
     return (hoe.indexOf('einde') === 0 ? 'Speel hoofdstuk ' : 'Vind het geheim van hoofdstuk ') + hoe.slice(-1) + (hoe.indexOf('einde') === 0 ? ' uit' : '');
   }
   function schermKleedkamer(terug) {
@@ -960,6 +961,7 @@
     var wie = LR.PRAAT[d.soort], tips = S.lv.tips || [];
     stand = 'gesprek'; verlaatMuis(); ui.touch.classList.add('u-weg'); vuur = false; toets = {};
     var beeldNaam = d.soort === 'n' ? 'bezoeker' + (d.soortI + 1) : (d.soort === 'F' ? 'f1rstie' : 'barman');
+    var cadeau = d.soort === 'F' ? geefTrui('praat') : null;
     function zeg(eerste) {
       var tip = tips.length ? tips[S.tipI % tips.length] : '';
       if (tips.length) { S.tipI++; }
@@ -970,6 +972,7 @@
           el('div', 'lr-gesprek__tekst', null,
             el('p', 'lr-merk', wie.naam),
             eerste ? el('p', 'lr-gesprek__zin', kies(wie.zinnen)) : null,
+            (eerste && cadeau) ? el('p', 'lr-gesprek__tip', 'Hier, een shirt van ons. Hij hangt in je kleedkamer.') : null,
             tip ? el('p', 'lr-gesprek__tip', tip) : null,
             el('div', 'lr-rij lr-rij--naast', null,
               knop('Nog een tip', function () { zeg(false); }, 'lr-knop--hoofd'),

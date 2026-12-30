@@ -611,6 +611,15 @@
       g.beginPath(); g.moveTo(88, 74); g.lineTo(168, 74); g.lineTo(184, 106); g.lineTo(166, 114); g.lineTo(164, 176); g.lineTo(92, 176);
       g.lineTo(90, 114); g.lineTo(72, 106); g.closePath(); g.fill(); g.stroke();
       if (o.schort) { g.fillStyle = '#1b1509'; g.fillRect(100, 108, 56, 84); g.fillStyle = '#f9b233'; g.font = 'bold 22px sans-serif'; g.textAlign = 'center'; g.fillText('J*', 128, 150); }
+      if (o.bloed) {
+        /* F1RSTIES: zwart shirt, rode tekst F1RSTBLOOD, J*-logo en een rode bloeddruppel */
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#e0161b'; g.font = '900 12.5px sans-serif'; g.fillText('F1RSTBLOOD', 128, 96);
+        g.fillStyle = '#f6ecd8'; g.font = '900 30px sans-serif'; g.fillText('J*', 120, 128);
+        g.fillStyle = '#e0161b'; g.beginPath(); g.moveTo(150, 112); g.bezierCurveTo(162, 130, 160, 142, 150, 142); g.bezierCurveTo(140, 142, 138, 130, 150, 112); g.fill();
+        g.fillStyle = 'rgba(255,255,255,.6)'; g.beginPath(); g.arc(147, 134, 2.2, 0, TAU); g.fill();
+        g.fillStyle = '#e0161b'; g.fillRect(104, 152, 48, 3);
+      }
       if (o.tekst) {
         g.fillStyle = o.inkt; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.font = '900 ' + (o.tekst.length > 5 ? 15 : 26) + 'px sans-serif';
@@ -632,7 +641,7 @@
   BEELDEN.bezoeker1 = mens({ shirt: '#3b6ea8', huid: '#e7b48c', haar: '#3a2412', glas: '#f2c23a' });
   BEELDEN.bezoeker2 = mens({ shirt: '#8a2f3c', huid: '#c98a62', haar: '#16120d', lang: true, glas: '#3a2a22', broek: '#3a3d42' });
   BEELDEN.bezoeker3 = mens({ shirt: '#4d6b3a', huid: '#f0c8a4', haar: '#b9b4a6', baard: true, glas: '#d9661f', tekst: 'J*', inkt: '#f9b233' });
-  BEELDEN.f1rstie = mens({ shirt: '#111114', huid: '#e7b48c', haar: '#f9b233', pet: true, tekst: 'F1RSTIE', inkt: '#f9b233', onder: 'JELSTER', glas: '#f2a71b' });
+  BEELDEN.f1rstie = mens({ shirt: '#0c0c0e', huid: '#e7b48c', haar: '#16120d', pet: true, bloed: true, glas: '#b3261e', broek: '#1b1c20' });
   BEELDEN.barman = mens({ shirt: '#f4efe2', huid: '#d9a27a', haar: '#16120d', baard: true, schort: true, glas: false });
 
   BEELDEN.tafel = function (g, s) {
@@ -769,9 +778,10 @@
   BEELDEN.poster3 = affiche('#f36a12', '#ffffff', function (g) {
     regels(g, ['ORANGE', 'IS THE', 'NEW WIT'], 60, 34, '#ffffff', 40); fles(g, 128, 240, 84, '#4a2c12', '#ffffff');
   });
-  BEELDEN.poster4 = affiche('#111114', '#f9b233', function (g) {
-    regels(g, ['F1RSTIES'], 50, 34, '#f9b233'); regels(g, ['ALTIJD', 'ALS EERSTE', 'AAN DE TAP'], 108, 22, '#f6ecd8', 30);
-    regels(g, ['J*'], 214, 44, '#f9b233');
+  BEELDEN.poster4 = affiche('#0c0c0e', '#e0161b', function (g) {
+    regels(g, ['F1RSTBLOOD'], 44, 27, '#e0161b'); regels(g, ['J*'], 112, 84, '#f6ecd8');
+    g.fillStyle = '#e0161b'; g.beginPath(); g.moveTo(182, 76); g.bezierCurveTo(206, 112, 202, 136, 182, 136); g.bezierCurveTo(162, 136, 158, 112, 182, 76); g.fill();
+    regels(g, ['JELSTER F1RSTIES', 'ALTIJD ALS EERSTE', 'AAN DE TAP'], 186, 15, '#e0161b', 21);
   });
   BEELDEN.poster5 = affiche('#e9d9a6', '#3a2a10', function (g) {
     regels(g, ['DOOR', 'JELLE', 'VOOR', 'JELLE'], 46, 36, '#3a2a10', 42); regels(g, ['BLOND'], 226, 20, '#b06a10');
