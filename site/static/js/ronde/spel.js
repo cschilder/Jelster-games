@@ -139,77 +139,228 @@
 
 
   /* ---------- muziek ----------
-     Geen bestanden: de muziek wordt ter plekke gemaakt met een vervormde
-     "gitaar" (twee zaagtanden met een kwint), een bas en ruis-drums.
-     Elk spoor is een rijtje maten van zestien tellen. Een getal is een toon
-     (halve tonen boven de grondtoon), een punt is stilte, een uitroepteken
-     laat het akkoord doorklinken. */
-  var SPOREN = {
-    sfeer: { naam: 'Sfeer', bpm: 84, grond: 41.2, vol: 0.5, gitaar: false,
-      maten: ['0 . . . . . 0 . . . 3 . . . . .', '0 . . . . . 0 . . . -2 . . . . .', '0 . . . . . 0 . . . 5 . . . 3 .', '0 . . . . . . . -2 . . . . . . .'],
-      kick: 'x . . . . . . . x . . . . . . .', snare: '. . . . . . . . . . . . . . . .', hat: '. . . . x . . . . . . . x . . .' },
-    metal: { naam: 'Metal', bpm: 172, grond: 82.41, vol: 1, gitaar: true,
-      maten: ['0 0 . 0 0 . 3! . 0 0 . 0 5! . 3! .', '0 0 . 0 0 . 6! . 0 0 . 0 5! . 3! .', '0 0 . 0 0 . 3! . 0 0 . 0 5! . 3! .', '0 0 7 0 0 6 0 0 5! . . . 3! . 1! .',
-        '8! . . . 0 0 0 0 7! . . . 0 0 0 0', '5! . . . 0 0 0 0 3! . 1! . 0! . . .'],
-      kick: 'x x . x x . . . x x . x . . x .', snare: '. . . . x . . . . . . . x . . .', hat: 'x . x . x . x . x . x . x . x .' },
-    rock: { naam: 'Rock', bpm: 126, grond: 110, vol: 0.9, gitaar: true,
-      maten: ['0! . . 0 . . 0! . . . 0 . 0! . . .', '-2! . . -2 . . -2! . . . -2 . -2! . . .', '5! . . 5 . . 5! . . . 5 . 5! . . .', '0! . 0 . 3! . 0 . 5! . 3 . 0! . . .'],
-      kick: 'x . . . . . . x x . . . . . . .', snare: '. . . . x . . . . . . . x . . .', hat: 'x . x . x . x . x . x . x . x .' }
+     Geen bestanden: de muziek wordt ter plekke gespeeld door een bandje van
+     nagebouwde instrumenten.
+     - gitaar: zaagtandtonen (grondtoon, kwint, octaaf) door een vervormer en
+       een nagebootste gitaarkast, dubbel opgenomen (links en rechts);
+     - sologitaar met vibrato en echo; basgitaar; een drumstel met basdrum,
+       snaredrum, hihat, bekkens en toms; een galm over het geheel.
+     Elk nummer bestaat uit delen (intro, couplet, refrein, solo). Een deel is
+     een rijtje maten van zestien tellen. Een getal is een toon in halve
+     tonen boven de grondtoon, een punt is stilte, een uitroepteken laat het
+     akkoord doorklinken; in een solo houdt een streepje de toon aan. */
+  var DRUMS = {
+    uit:    { k: '................', s: '................', h: '................' },
+    tik:    { k: '................', s: '................', h: 'x...x...x...x...' },
+    rock:   { k: 'x.......x.x.....', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+    rock2:  { k: 'x..x....x.x....x', s: '....x.......x...', h: 'x.x.x.x.x.x.x.o.' },
+    groot:  { k: 'x.....x.x.....x.', s: '....x.......x...', h: 'o...o...o...o...' },
+    galop:  { k: 'x.xxx.xxx.xxx.xx', s: '....x.......x...', h: 'x.x.x.x.x.x.x.x.' },
+    dubbel: { k: 'xxxxxxxxxxxxxxxx', s: '....x.......x...', h: 'x...x...x...x...' },
+    half:   { k: 'x.....x...x.....', s: '........x.......', h: 'o...x...o...x...' },
+    jazz:   { k: 'x.........x.....', s: '................', h: 'x..xx.x..xx.x..x' }
   };
-  var muziek = { spoor: 'sfeer', tel: 0, tijd: 0, klok: null, uit: null, git: null, delen: {} };
+  var SPOREN = {
+    sfeer: { naam: 'Sfeer', bpm: 76, grond: 55, vol: 0.75, stijl: 'jazz',
+      delen: [
+        { drum: 'jazz', akk: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -4, 0, 3], [-5, -1, 2, 5]],
+          maten: ['0 . . . . . 7 . 0 . . . 3 . . .', '-4 . . . . . 3 . -4 . . . 0 . . .', '-7 . . . . . 0 . -7 . . . -4 . -5 .', '-5 . . . . . 2 . -5 . . . -1 . . .'] },
+        { drum: 'jazz', akk: [[0, 3, 7, 10], [-4, 0, 3, 7], [-7, -4, 0, 3], [-5, -1, 2, 5]],
+          maten: ['0 . . . . . 7 . 0 . . . 3 . . .', '-4 . . . . . 3 . -4 . . . 0 . . .', '-7 . . . . . 0 . -7 . . . -4 . -5 .', '-5 . . . . . 2 . -5 . . . -1 . . .'],
+          solo: ['. . . . 12 - - - 15 - 14 - 12 - - -', '10 - - - - - 7 - 8 - - - - - . .', '. . 5 - 7 - 8 - 12 - - - 10 - 8 -', '7 - - - - - - - 11 - - - 8 - . .'] }
+      ] },
+    metal: { naam: 'Metal', bpm: 168, grond: 82.41, vol: 1, stijl: 'band',
+      delen: [
+        { keer: 1, drum: 'tik', maten: ['0! . . . . . . . . . . . . . . .', '0! . . . . . . . 0 0 0 0 0 0 0 0'] },
+        { keer: 2, drum: 'galop', maten: ['0 . 0 0 0 . 0 0 0 . 0 0 3! . 5! .', '0 . 0 0 0 . 0 0 0 . 0 0 6! . 5! .', '0 . 0 0 0 . 0 0 0 . 0 0 3! . 5! .', '0 . 0 0 0 . 0 0 8! . 7! . 5! . 3! .'] },
+        { keer: 2, drum: 'groot', maten: ['0! . . . . . . . 8! . . . . . . .', '3! . . . . . . . 5! . . . . . 7! .'],
+          solo: ['12 - - - 15 - 14 - 12 - - - 10 - 7 -', '10 - - - 12 - 14 - 15 - - - 14 - - -'] },
+        { keer: 1, drum: 'dubbel', maten: ['0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0', '3 3 3 3 3 3 3 3 5 5 5 5 5 5 5 5', '0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0', '8 8 8 8 7 7 7 7 5 5 5 5 3 3 1 1'],
+          solo: ['12 15 19 15 12 15 19 15 14 17 20 17 14 17 20 17', '15 19 22 19 15 19 22 19 17 20 24 20 17 20 24 20', '24 22 20 19 17 15 14 12 14 15 17 19 20 22 24 27', '27 - - - 26 - - - 24 - - - 19 - - -'] },
+        { keer: 2, drum: 'half', maten: ['0! . . . . . 0 0 1! . . . . . . .', '0! . . . . . 0 0 3! . . . 1! . . .'] }
+      ] },
+    rock: { naam: 'Rock', bpm: 124, grond: 110, vol: 0.95, stijl: 'band',
+      delen: [
+        { keer: 1, drum: 'tik', maten: ['0! . . . . . . . 0! . . . . . . .', '0! . . . . . . . 0 . 0 . 3 . 5 .'] },
+        { keer: 2, drum: 'rock', maten: ['0! . 0 . . 0 3 5 0! . 0 . . 0 -2 .', '0! . 0 . . 0 3 5 0! . 0 . 7 . 5 .', '5! . 5 . . 5 8 10 5! . 5 . . 5 3 .', '0! . 0 . . 0 3 5 0! . . . -2! . . .'] },
+        { keer: 2, drum: 'groot', maten: ['0! . . . 0! . . . 7! . . . 5! . . .', '3! . . . 3! . . . 5! . . . 5! . 7! .'],
+          solo: ['12 - 15 - 17 - - - 19 - 17 - 15 - 12 -', '15 - - - 17 - 15 - 12 - - - 10 - 12 -'] },
+        { keer: 1, drum: 'rock2', maten: ['0! . 0 . . 0 3 5 0! . 0 . . 0 -2 .', '5! . 5 . . 5 8 10 5! . 5 . . 5 3 .', '7! . 7 . . 7 10 12 5! . 5 . . 5 3 .', '0! . 0 . 3! . 0 . 5! . 3 . 0! . . .'],
+          solo: ['12 - - 15 - - 17 - 18 17 15 - 12 - 15 -', '17 - - 20 - - 22 - 24 - 22 - 20 - 17 -', '19 - 22 - 24 - - - 22 - 20 - 19 - 17 -', '15 17 15 12 - - 10 - 12 - - - - - . .'] }
+      ] }
+  };
+  var muziek = { spoor: 'sfeer', tel: 0, tijd: 0, klok: null, uit: null, git: null, solo: null, galm: null, lijst: {} };
 
+  function pan(waarde) {
+    if (!ac.createStereoPanner) { return ac.createGain(); }
+    var p = ac.createStereoPanner(); p.pan.value = waarde; return p;
+  }
+  /* Een gitaarversterker: vervorming en daarna de klank van een luidsprekerkast. */
+  function versterker(sterkte, kant, vol) {
+    var inG = ac.createGain(), hp = ac.createBiquadFilter(), vorm = ac.createWaveShaper(), kromme = new Float32Array(1024);
+    var mid = ac.createBiquadFilter(), kast = ac.createBiquadFilter(), kast2 = ac.createBiquadFilter(), uit = ac.createGain(), p = pan(kant);
+    for (var i = 0; i < 1024; i++) { var x = i / 512 - 1; kromme[i] = Math.tanh(x * sterkte) * 0.9 + Math.tanh(x * sterkte * 0.3 + 0.2) * 0.1; }
+    vorm.curve = kromme; try { vorm.oversample = '4x'; } catch (e) { /* hoeft niet */ }
+    hp.type = 'highpass'; hp.frequency.value = 110;
+    mid.type = 'peaking'; mid.frequency.value = 1500; mid.Q.value = 0.9; mid.gain.value = 5;
+    kast.type = 'lowpass'; kast.frequency.value = 4300; kast.Q.value = 0.8;
+    kast2.type = 'lowpass'; kast2.frequency.value = 6000;
+    uit.gain.value = vol;
+    inG.connect(hp); hp.connect(vorm); vorm.connect(mid); mid.connect(kast); kast.connect(kast2); kast2.connect(uit); uit.connect(p); p.connect(muziek.uit);
+    uit.connect(muziek.galmIn);
+    return inG;
+  }
   function muziekKeten() {
     if (muziek.uit) { return true; }
     if (!audio()) { return false; }
-    muziek.uit = ac.createGain(); muziek.uit.gain.value = 0.0001; muziek.uit.connect(ac.destination);
-    var vorm = ac.createWaveShaper(), kromme = new Float32Array(512), laag = ac.createBiquadFilter(), g = ac.createGain();
-    for (var i = 0; i < 512; i++) { var x = i / 256 - 1; kromme[i] = Math.tanh(x * 9); }
-    vorm.curve = kromme; laag.type = 'lowpass'; laag.frequency.value = 2400; g.gain.value = 0.16;
-    muziek.git = ac.createGain(); muziek.git.gain.value = 1;
-    muziek.git.connect(vorm); vorm.connect(laag); laag.connect(g); g.connect(muziek.uit);
+    var pers = ac.createDynamicsCompressor(), i, k;
+    pers.threshold.value = -16; pers.ratio.value = 4; pers.attack.value = 0.004; pers.release.value = 0.18;
+    muziek.uit = ac.createGain(); muziek.uit.gain.value = 0.0001; muziek.uit.connect(pers); pers.connect(ac.destination);
+    /* galm: een zaal nagebootst met uitstervende ruis */
+    var lengte = Math.floor(ac.sampleRate * 1.6), buf = ac.createBuffer(2, lengte, ac.sampleRate);
+    for (k = 0; k < 2; k++) { var d = buf.getChannelData(k); for (i = 0; i < lengte; i++) { d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / lengte, 2.6); } }
+    var zaal = ac.createConvolver(), nat = ac.createGain();
+    zaal.buffer = buf; nat.gain.value = 0.2;
+    muziek.galmIn = ac.createGain(); muziek.galmIn.connect(zaal); zaal.connect(nat); nat.connect(muziek.uit);
+    /* slaggitaar: dezelfde partij twee keer, links en rechts, de tweede een fractie later */
+    muziek.git = ac.createGain();
+    var wacht = ac.createDelay(0.1); wacht.delayTime.value = 0.017;
+    muziek.git.connect(versterker(7, -0.7, 0.085)); muziek.git.connect(wacht); wacht.connect(versterker(8.5, 0.7, 0.08));
+    /* sologitaar: meer vervorming, in het midden, met een echo */
+    muziek.solo = versterker(14, 0.1, 0.075);
+    var echo = ac.createDelay(1), terug = ac.createGain(), echoUit = ac.createGain(), echoKast = ac.createBiquadFilter();
+    echo.delayTime.value = 0.31; terug.gain.value = 0.32; echoUit.gain.value = 0.02; echoKast.type = 'lowpass'; echoKast.frequency.value = 2600;
+    muziek.soloEcho = ac.createGain();
+    muziek.soloEcho.connect(echo); echo.connect(terug); terug.connect(echo); echo.connect(echoKast); echoKast.connect(echoUit); echoUit.connect(muziek.uit);
     return true;
   }
-  function gitaar(freq, t, duur, lang) {
-    var env = ac.createGain();
-    env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(lang ? 0.55 : 0.4, t + 0.006);
-    env.gain.exponentialRampToValueAtTime(0.0008, t + duur);
-    env.connect(muziek.git);
-    [1, 1.498, 2.003].forEach(function (k, i) {
-      if (!lang && i === 2) { return; }
-      var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq * k; o.detune.value = i * 4 - 3;
-      o.connect(env); o.start(t); o.stop(t + duur + 0.03);
+  /* een aangeslagen akkoord; kort = met de handpalm gedempt */
+  function gitaar(freq, t, duur, lang, hard) {
+    var env = ac.createGain(), toon = ac.createBiquadFilter();
+    toon.type = 'lowpass'; toon.Q.value = 1.2;
+    if (lang) { toon.frequency.setValueAtTime(5200, t); toon.frequency.exponentialRampToValueAtTime(1800, t + duur); }
+    else { toon.frequency.setValueAtTime(2600, t); toon.frequency.exponentialRampToValueAtTime(420, t + duur); }
+    env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime((lang ? 0.6 : 0.5) * hard, t + 0.004);
+    if (lang) { env.gain.setTargetAtTime(0.4 * hard, t + 0.03, 0.2); env.gain.setTargetAtTime(0.0001, t + duur - 0.04, 0.02); }
+    else { env.gain.exponentialRampToValueAtTime(0.0008, t + duur); }
+    toon.connect(env); env.connect(muziek.git);
+    [1, 1.4983, 2].forEach(function (k, i) {
+      var o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq * k; o.detune.value = (i - 1) * 5;
+      /* het plectrum trekt de snaar even een fractie te hoog */
+      o.detune.setValueAtTime(18 + i * 4, t); o.detune.exponentialRampToValueAtTime(1 + i * 3, t + 0.05);
+      o.connect(toon); o.start(t); o.stop(t + duur + 0.08);
     });
   }
-  function bas(freq, t, duur, vol) {
-    var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
-    o.type = 'sawtooth'; o.frequency.value = freq; f.type = 'lowpass'; f.frequency.value = 420;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0008, t + duur);
-    o.connect(f); f.connect(g); g.connect(muziek.uit); o.start(t); o.stop(t + duur + 0.03);
+  function soloToon(freq, t, duur, glij) {
+    var o = ac.createOscillator(), o2 = ac.createOscillator(), env = ac.createGain(), tril = ac.createOscillator(), diep = ac.createGain();
+    o.type = 'sawtooth'; o2.type = 'square'; o2.detune.value = 6;
+    o.frequency.setValueAtTime(glij || freq, t); o2.frequency.setValueAtTime(glij || freq, t);
+    if (glij) { o.frequency.exponentialRampToValueAtTime(freq, t + 0.05); o2.frequency.exponentialRampToValueAtTime(freq, t + 0.05); }
+    /* vibrato dat pas opkomt als de toon even klinkt */
+    tril.frequency.value = 5.6; diep.gain.setValueAtTime(0, t); diep.gain.linearRampToValueAtTime(duur > 0.25 ? freq * 0.012 : 0, t + Math.min(duur, 0.35));
+    tril.connect(diep); diep.connect(o.frequency); diep.connect(o2.frequency);
+    env.gain.setValueAtTime(0.0001, t); env.gain.linearRampToValueAtTime(0.5, t + 0.008); env.gain.setTargetAtTime(0.36, t + 0.03, 0.15); env.gain.setTargetAtTime(0.0001, t + duur - 0.03, 0.02);
+    o.connect(env); o2.connect(env); env.connect(muziek.solo); env.connect(muziek.soloEcho);
+    [o, o2, tril].forEach(function (x) { x.start(t); x.stop(t + duur + 0.1); });
   }
+  /* een gedempte trompet voor de sfeermuziek: schoon, zonder versterker */
+  function trompet(freq, t, duur) {
+    var o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(), tril = ac.createOscillator(), diep = ac.createGain();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(freq * 0.97, t); o.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+    f.type = 'bandpass'; f.frequency.value = 1300; f.Q.value = 1.1;
+    tril.frequency.value = 5; diep.gain.setValueAtTime(0, t); diep.gain.linearRampToValueAtTime(freq * 0.008, t + Math.min(duur, 0.5));
+    tril.connect(diep); diep.connect(o.frequency);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.11, t + 0.05); g.gain.setTargetAtTime(0.08, t + 0.08, 0.2); g.gain.setTargetAtTime(0.0001, t + duur - 0.05, 0.05);
+    o.connect(f); f.connect(g); g.connect(muziek.uit); g.connect(muziek.galmIn);
+    o.start(t); tril.start(t); o.stop(t + duur + 0.3); tril.stop(t + duur + 0.3);
+  }
+  function bas(freq, t, duur, vol, zacht) {
+    var o = ac.createOscillator(), o2 = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain();
+    o.type = zacht ? 'triangle' : 'sawtooth'; o2.type = 'sine'; o.frequency.value = freq; o2.frequency.value = freq;
+    f.type = 'lowpass'; f.Q.value = 2; f.frequency.setValueAtTime(zacht ? 700 : 900, t); f.frequency.exponentialRampToValueAtTime(zacht ? 160 : 240, t + Math.min(duur, 0.3));
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.setTargetAtTime(vol * 0.6, t + 0.03, 0.12); g.gain.setTargetAtTime(0.0001, t + duur - 0.02, zacht ? 0.12 : 0.02);
+    o.connect(f); o2.connect(f); f.connect(g); g.connect(muziek.uit); o.start(t); o2.start(t); o.stop(t + duur + 0.5); o2.stop(t + duur + 0.5);
+  }
+  /* het drumstel */
   function trom(t, hard) {
     var o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.11);
-    g.gain.setValueAtTime(hard, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.16);
-    o.connect(g); g.connect(muziek.uit); o.start(t); o.stop(t + 0.2);
+    o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+    g.gain.setValueAtTime(hard, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.2);
+    o.connect(g); g.connect(muziek.uit); o.start(t); o.stop(t + 0.24);
+    ruis(0.012, hard * 0.5, 'highpass', 3000, t, muziek.uit);      /* de klap van de klopper */
+  }
+  function snare(t, hard) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(240, t); o.frequency.exponentialRampToValueAtTime(170, t + 0.07);
+    g.gain.setValueAtTime(hard * 0.7, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.11);
+    o.connect(g); g.connect(muziek.uit); g.connect(muziek.galmIn); o.start(t); o.stop(t + 0.14);
+    ruis(0.17, hard * 0.75, 'bandpass', 2600, t, muziek.uit); ruis(0.2, hard * 0.35, 'highpass', 5500, t, muziek.galmIn);
+  }
+  function tom(t, freq, hard) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.setValueAtTime(freq, t); o.frequency.exponentialRampToValueAtTime(freq * 0.55, t + 0.2);
+    g.gain.setValueAtTime(hard, t); g.gain.exponentialRampToValueAtTime(0.0008, t + 0.26);
+    o.connect(g); g.connect(muziek.uit); g.connect(muziek.galmIn); o.start(t); o.stop(t + 0.3);
+  }
+  function bekken(t, duur, hard) { ruis(duur, hard, 'highpass', 5200, t, muziek.uit); ruis(duur * 0.7, hard * 0.6, 'bandpass', 9000, t, muziek.galmIn); }
+  /* een zacht elektrisch pianoakkoord voor de sfeermuziek */
+  function piano(freqs, t, duur) {
+    freqs.forEach(function (f, i) {
+      var o = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), t0 = t + i * 0.022;
+      o.type = 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 2.001;
+      var g2 = ac.createGain(); g2.gain.setValueAtTime(0.25, t0); g2.gain.exponentialRampToValueAtTime(0.01, t0 + 0.5);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.linearRampToValueAtTime(0.055, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0008, t0 + duur);
+      o.connect(g); o2.connect(g2); g2.connect(g); g.connect(muziek.uit); g.connect(muziek.galmIn);
+      o.start(t0); o2.start(t0); o.stop(t0 + duur + 0.05); o2.stop(t0 + duur + 0.05);
+    });
+  }
+  function hz(sp, n) { return sp.grond * Math.pow(2, n / 12); }
+
+  /* maak van de delen één lange lijst maten */
+  function muziekLijst(sp) {
+    var lijst = [];
+    sp.delen.forEach(function (deel) {
+      for (var k = 0; k < (deel.keer || 1); k++) {
+        deel.maten.forEach(function (m, i) {
+          lijst.push({ riff: m.split(' '), drum: DRUMS[deel.drum], solo: deel.solo ? deel.solo[i % deel.solo.length].split(' ') : null, akk: deel.akk ? deel.akk[i % deel.akk.length] : null,
+            eerste: i === 0 && k === 0, laatste: i === deel.maten.length - 1 && k === (deel.keer || 1) - 1 });
+        });
+      }
+    });
+    return lijst;
   }
   function muziekTel() {
     if (!ac || !muziek.uit) { return; }
-    var sp = SPOREN[muziek.spoor], stapDuur = 60 / sp.bpm / 4;
-    if (!muziek.delen[muziek.spoor]) {
-      muziek.delen[muziek.spoor] = { maten: sp.maten.map(function (m) { return m.split(' '); }), kick: sp.kick.split(' '), snare: sp.snare.split(' '), hat: sp.hat.split(' ') };
-    }
-    var d = muziek.delen[muziek.spoor];
-    if (muziek.tijd < ac.currentTime) { muziek.tijd = ac.currentTime + 0.05; }
-    while (muziek.tijd < ac.currentTime + 0.18) {
-      var i = muziek.tel % 16, maat = d.maten[Math.floor(muziek.tel / 16) % d.maten.length], n = maat[i], t = muziek.tijd;
+    var sp = SPOREN[muziek.spoor], stapDuur = 60 / sp.bpm / 4, band = sp.stijl === 'band';
+    var lijst = muziek.lijst[muziek.spoor] || (muziek.lijst[muziek.spoor] = muziekLijst(sp));
+    if (muziek.tijd < ac.currentTime) { muziek.tijd = ac.currentTime + 0.06; }
+    while (muziek.tijd < ac.currentTime + 0.2) {
+      var i = muziek.tel % 16, maat = lijst[Math.floor(muziek.tel / 16) % lijst.length], n = maat.riff[i];
+      /* een mens speelt nooit precies op de tel en nooit twee keer even hard */
+      var t = muziek.tijd + (Math.random() - 0.5) * 0.006, hard = 0.86 + Math.random() * 0.14 + (i % 4 === 0 ? 0.1 : 0);
+      var roffel = maat.laatste && band && i >= 12;
       if (n !== '.') {
-        var lang = n.charAt(n.length - 1) === '!', f = sp.grond * Math.pow(2, parseInt(n, 10) / 12);
-        if (sp.gitaar) { gitaar(f, t, lang ? stapDuur * 3.6 : stapDuur * 0.85, lang); bas(f / 2, t, stapDuur * (lang ? 3 : 0.9), 0.22); }
-        else { bas(f, t, stapDuur * 5, 0.3); }
+        var lang = n.charAt(n.length - 1) === '!', toon = parseInt(n, 10), f = hz(sp, toon), len = 1;
+        if (lang) { while (i + len < 16 && maat.riff[i + len] === '.') { len++; } }
+        if (band) { gitaar(f, t, lang ? stapDuur * len * 0.96 : stapDuur * 0.8, lang, hard); bas(f / 2, t, stapDuur * (lang ? len * 0.9 : 0.85), 0.3 * hard); }
+        else { bas(hz(sp, toon), t, stapDuur * 3.4, 0.34, true); }
       }
-      if (d.kick[i] === 'x') { trom(t, sp.gitaar ? 0.5 : 0.28); }
-      if (d.snare[i] === 'x') { ruis(0.13, 0.26, 'bandpass', 1900, t, muziek.uit); }
-      if (d.hat[i] === 'x') { ruis(0.035, sp.gitaar ? 0.07 : 0.04, 'highpass', 7000, t, muziek.uit); }
+      if (maat.akk && (i === 0 || i === 10)) { piano(maat.akk.map(function (a) { return hz(sp, a + 24); }), t, stapDuur * (i ? 5 : 9)); }
+      if (maat.solo && maat.solo[i] !== '.' && maat.solo[i] !== '-') {
+        var sl = 1; while (i + sl < 16 && maat.solo[i + sl] === '-') { sl++; }
+        var sf = hz(sp, parseInt(maat.solo[i], 10) + (band ? 12 : 24));
+        if (band) { soloToon(sf, t, stapDuur * sl * 0.95, sl > 1 ? sf * 0.944 : 0); }
+        else { trompet(sf, t, stapDuur * sl * 0.95); }
+      }
+      if (roffel) { if (i % 2 === 0 || sp.bpm < 150) { if (i < 14) { snare(t, 0.3 + (i - 12) * 0.05); } else { tom(t, i === 14 ? 150 : 105, 0.5); } } }
+      else {
+        if (maat.drum.k.charAt(i) === 'x') { trom(t, (band ? 0.62 : 0.3) * hard); }
+        if (maat.drum.s.charAt(i) === 'x') { snare(t, 0.36 * hard); }
+        var h = maat.drum.h.charAt(i);
+        if (h === 'x') { ruis(band ? 0.035 : 0.06, (band ? 0.075 : 0.035) * hard, 'highpass', 8200, t, muziek.uit); }
+        if (h === 'o') { bekken(t, 0.26, 0.085 * hard); }
+      }
+      if (maat.eerste && i === 0 && band) { bekken(t, 1.3, 0.16); }
       muziek.tijd += stapDuur; muziek.tel++;
     }
   }
@@ -217,7 +368,7 @@
   function muziekZet(spoor) {
     if (spoor) { if (spoor !== muziek.spoor) { muziek.tel = 0; } muziek.spoor = spoor; }
     if (!muziekKeten()) { return; }
-    var doel = opslag.muziek ? 0.55 * SPOREN[muziek.spoor].vol : 0.0001;
+    var doel = opslag.muziek ? 0.8 * SPOREN[muziek.spoor].vol : 0.0001;
     try { muziek.uit.gain.cancelScheduledValues(ac.currentTime); muziek.uit.gain.setTargetAtTime(doel, ac.currentTime, 0.25); } catch (e) { /* niets */ }
     if (opslag.muziek && !muziek.klok) { muziek.klok = window.setInterval(muziekTel, 50); }
     if (!opslag.muziek && muziek.klok) { window.clearInterval(muziek.klok); muziek.klok = null; }
@@ -1212,7 +1363,15 @@
     window.requestAnimationFrame(lus);
   }
 
-  LR.proef = { muziek: function () { return { spoor: muziek.spoor, tel: muziek.tel, aan: !!muziek.klok, ac: ac ? ac.state : 'geen' }; }, staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
+  var meter = null;
+  function niveau() {
+    if (!muziek.uit) { return null; }
+    if (!meter) { meter = ac.createAnalyser(); meter.fftSize = 2048; muziek.uit.connect(meter); }
+    var d = new Float32Array(2048), piek = 0, som = 0; meter.getFloatTimeDomainData(d);
+    for (var i = 0; i < d.length; i++) { piek = Math.max(piek, Math.abs(d[i])); som += d[i] * d[i]; }
+    return [piek, Math.sqrt(som / d.length)];
+  }
+  LR.proef = { niveau: niveau, zetMuziek: function (n) { opslag.muziek = true; muziekZet(n); }, muziek: function () { return { spoor: muziek.spoor, tel: muziek.tel, aan: !!muziek.klok, ac: ac ? ac.state : 'geen' }; }, staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 }());
