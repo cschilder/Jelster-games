@@ -1008,6 +1008,7 @@
       lijst.appendChild(knop('Verder: hoofdstuk ' + (opslag.lvl + 1) + ' · ' + LR.LEVELS[opslag.lvl].naam, function () { begin(opslag.lvl); }));
       lijst.appendChild(knop('Kies een hoofdstuk', schermHoofdstukken));
     }
+    lijst.appendChild(knop('Ranglijst', function () { schermRanglijst(0); }));
     lijst.appendChild(knop('Kleedkamer', function () { muziekZet(); schermKleedkamer(schermMenu); }));
     lijst.appendChild(knop('Uitleg', function () { schermUitleg(schermMenu); }));
     var terug = el('a', 'lr-link', '← Alle spelletjes'); terug.href = '../';
@@ -1082,7 +1083,7 @@
     if (touch) { try { var r = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (r && r.catch) { r.catch(function () {}); } } catch (e) { /* hoeft niet */ } }
     var lv = LR.LEVELS[n];
     S = laadLevel(n, true);
-    schermVerhaal(lv.verhaal, 'Hoofdstuk ' + (n + 1) + ' · ' + lv.naam, function () { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); meld(lv.naam, 3); }, lv.muren['#']);
+    schermVerhaal(lv.verhaal, 'Hoofdstuk ' + (n + 1) + ' · ' + lv.naam, function () { S = laadLevel(n); S.waas = 0; handNu = ''; rangStart(n); speel(); meld(lv.naam, 3); }, lv.muren['#']);
   }
 
   function schermPauze() {
@@ -1113,8 +1114,114 @@
     scherm('lr-scherm--rood', el('h2', 'lr-kop', 'Uitgeteld'),
       el('p', 'lr-tekst', 'Het bier won deze ronde. Jij geeft de volgende.'),
       el('div', 'lr-rij', null,
-        knop('Opnieuw proberen', function () { var n = S.n; S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, 'lr-knop--hoofd'),
+        knop('Opnieuw proberen', function () { var n = S.n; S = laadLevel(n); S.waas = 0; handNu = ''; rangStart(n); speel(); }, 'lr-knop--hoofd'),
         knop('Naar het menu', schermMenu, 'lr-knop--stil')));
+  }
+
+  /* ---------- de ranglijst (snelste tijd per hoofdstuk) ----------
+     Het spel draait in de browser; de server houdt alleen de klok bij. Is de
+     server er niet, dan speelt het spel gewoon door zonder ranglijst. */
+
+  var rang = { adres: null, zoek: null, kaartje: null };
+  function rangVraag(adres, inhoud) {
+    var opties = { cache: 'no-store', credentials: 'same-origin' };
+    if (inhoud) { opties.method = 'POST'; opties.headers = { 'Content-Type': 'application/json' }; opties.body = JSON.stringify(inhoud); }
+    return window.fetch(adres, opties).then(function (r) { return r.text(); }).then(function (t) {
+      var d = null; try { d = JSON.parse(t); } catch (e) { d = null; }
+      if (!d || typeof d !== 'object') { throw new Error('De ranglijst is niet bereikbaar.'); }
+      if (!d.ok) { var f = new Error(d.message || 'Er ging iets mis.'); f.code = d.error; throw f; }
+      return d;
+    });
+  }
+  function rangAdres() {
+    if (rang.adres) { return Promise.resolve(rang.adres); }
+    if (rang.zoek) { return rang.zoek; }
+    var lijst = ['../api/jelster.cgi', '../cgi-bin/jelster.cgi', '/cgi-bin/jelster.cgi'], i = 0;
+    function volgende() {
+      if (i >= lijst.length) { rang.zoek = null; return Promise.reject(new Error('De ranglijst is niet bereikbaar.')); }
+      var k = lijst[i++];
+      return rangVraag(k + '?action=ping').then(function () { rang.adres = k; return k; }, volgende);
+    }
+    rang.zoek = volgende();
+    return rang.zoek;
+  }
+  function rangRoep(actie, inhoud, extra) {
+    if (!window.fetch || !window.Promise) { return { then: function () { return this; } }; }
+    return rangAdres().then(function (a) { return rangVraag(a + '?spel=ronde&action=' + actie + (extra ? '&' + extra : ''), inhoud); });
+  }
+  /* Een hoofdstuk begint: de server zet de klok aan. */
+  function rangStart(n) {
+    var belofte = rangRoep('new', { level: n + 1 }).then(function (d) { return d.game; }, function () { return null; });
+    rang.kaartje = { n: n, belofte: belofte };
+  }
+  function tijdPrecies(ms) {
+    var t = Math.floor(ms / 100), m = Math.floor(t / 600), s = Math.floor(t / 10) % 60;
+    return m + ':' + (s < 10 ? '0' : '') + s + ',' + (t % 10);
+  }
+  function rangTabel(rijen, mijnPlek) {
+    if (!rijen || !rijen.length) { return el('p', 'lr-tekst', 'Nog niemand. De eerste plek is vrij.'); }
+    var tabel = el('table', 'lr-tabel lr-tabel--rang');
+    tabel.appendChild(el('tr', '', null, el('th', '', '#'), el('th', '', 'Naam'), el('th', '', 'Tijd'), el('th', '', 'Geheim')));
+    rijen.forEach(function (r, i) {
+      var rij = el('tr', i + 1 === mijnPlek ? 'is-mij' : '', null, el('td', '', String(i + 1)), el('td', 'lr-rang__naam', r.name),
+        el('td', '', tijdPrecies(r.ms)), el('td', '', r.geheim === 2 ? '★★' : (r.geheim === 1 ? '★' : '')));
+      tabel.appendChild(rij);
+    });
+    return tabel;
+  }
+  function leeg(vak) { while (vak.firstChild) { vak.removeChild(vak.firstChild); } }
+  /* Na een hoofdstuk: de tijd melden, en als hij goed genoeg is om een naam vragen. */
+  function rangNaAfloop(vak, n, ms, geheim) {
+    var k = rang.kaartje; rang.kaartje = null;
+    if (!k || k.n !== n) { return; }
+    vak.appendChild(el('p', 'lr-tekst', 'Ranglijst laden…'));
+    k.belofte.then(function (kaartje) {
+      if (!kaartje) { throw new Error('geen kaartje'); }
+      return rangRoep('klaar', { game: kaartje, ms: ms, geheim: geheim }).then(function (d) {
+        return rangRoep('scores', null, 'bord=h' + (n + 1)).then(function (lijst) { toon(kaartje, d, lijst.scores, 0); });
+      });
+    }).then(null, function () { leeg(vak); vak.appendChild(el('p', 'lr-tekst', 'De ranglijst is nu niet bereikbaar.')); });
+    function toon(kaartje, d, rijen, mijnPlek) {
+      leeg(vak);
+      vak.appendChild(el('h3', 'lr-rang__kop', 'Ranglijst · snelste tijd'));
+      if (d && d.can_save) {
+        var veld = el('input', 'lr-invoer'); veld.type = 'text'; veld.maxLength = 20; veld.value = opslag.naam || '';
+        veld.setAttribute('aria-label', 'Je naam voor de ranglijst'); veld.placeholder = 'Je naam'; veld.autocomplete = 'off';
+        var fout = el('p', 'lr-rang__fout', '');
+        var stuur = knop('Zet mij erop', function () {
+          var naam = veld.value.replace(/^\s+|\s+$/g, '');
+          if (!naam) { fout.textContent = 'Vul eerst een naam in.'; return; }
+          stuur.disabled = true; fout.textContent = '';
+          rangRoep('score', { game: kaartje, name: naam }).then(function (r) {
+            opslag.naam = naam; bewaar(); toon(kaartje, null, r.scores, r.rank);
+          }, function (e) { stuur.disabled = false; fout.textContent = e.message || 'Dat lukte niet.'; });
+        });
+        veld.addEventListener('keydown', function (e) { if (e.key === 'Enter') { stuur.click(); } });
+        vak.appendChild(el('p', 'lr-tekst', 'Jouw tijd: ' + tijdPrecies(ms) + ' · plek ' + d.rank));
+        vak.appendChild(el('div', 'lr-rang__rij', null, veld, stuur));
+        vak.appendChild(fout);
+      } else if (d) {
+        vak.appendChild(el('p', 'lr-tekst', 'Jouw tijd: ' + tijdPrecies(ms) + (d.score_saved ? ' · staat al op de lijst' : (d.geldig ? ' · net buiten de lijst' : ' · deze tijd telt niet mee voor de ranglijst'))));
+      } else if (mijnPlek) {
+        vak.appendChild(el('p', 'lr-tekst', 'Je staat op plek ' + mijnPlek + '.'));
+      }
+      vak.appendChild(rangTabel(rijen, mijnPlek));
+    }
+  }
+  function schermRanglijst(n) {
+    var vak = el('div', 'lr-rang'), kop = el('h3', 'lr-rang__kop', '');
+    function laat(k) {
+      n = (k + LR.LEVELS.length) % LR.LEVELS.length;
+      kop.textContent = 'Hoofdstuk ' + (n + 1) + ' · ' + LR.LEVELS[n].naam;
+      leeg(vak); vak.appendChild(el('p', 'lr-tekst', 'Laden…'));
+      var welke = n;
+      rangRoep('scores', null, 'bord=h' + (n + 1)).then(function (d) { if (welke === n) { leeg(vak); vak.appendChild(rangTabel(d.scores, 0)); } },
+        function () { if (welke === n) { leeg(vak); vak.appendChild(el('p', 'lr-tekst', 'De ranglijst is nu niet bereikbaar.')); } });
+    }
+    scherm('', el('h2', 'lr-kop', 'Ranglijst'), el('p', 'lr-tekst', 'De snelste tijd per hoofdstuk. Een ster betekent: geheime kamer gevonden; twee sterren: ook opgelost.'),
+      el('div', 'lr-rij lr-rij--naast', null, knop('←', function () { laat(n - 1); }, 'lr-knop--smal'), kop, knop('→', function () { laat(n + 1); }, 'lr-knop--smal')),
+      vak, el('div', 'lr-rij', null, knop('Terug', schermMenu, 'lr-knop--hoofd')));
+    laat(n || 0);
   }
 
   function tijdTekst(t) { var m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ':' + (s < 10 ? '0' : '') + s; }
@@ -1132,7 +1239,9 @@
     function door() {
       if (laatste) { schermVerhaal(LR.SLOT, 'Slot', schermAftiteling); } else { begin(n + 1); }
     }
-    scherm('', el('p', 'lr-merk', 'Hoofdstuk ' + (n + 1) + ' voltooid'), el('h2', 'lr-kop', LR.LEVELS[n].naam), tabel,
+    var rangVak = el('div', 'lr-rang');
+    rangNaAfloop(rangVak, n, Math.max(1, Math.round(S.tijd * 1000)), S.kistKlaar ? 2 : (S.geheim ? 1 : 0));
+    scherm('', el('p', 'lr-merk', 'Hoofdstuk ' + (n + 1) + ' voltooid'), el('h2', 'lr-kop', LR.LEVELS[n].naam), tabel, rangVak,
       nieuw ? el('div', 'lr-nieuw', null, LR.kunst.pop(nieuw), el('p', '', 'Nieuwe trui: "' + nieuw.tekst + '"')) : null,
       el('div', 'lr-rij', null, knop(laatste ? 'Het slot' : 'Volgend hoofdstuk', door, 'lr-knop--hoofd'), knop('Naar het menu', schermMenu, 'lr-knop--stil')));
   }
@@ -1371,7 +1480,7 @@
     for (var i = 0; i < d.length; i++) { piek = Math.max(piek, Math.abs(d[i])); som += d[i] * d[i]; }
     return [piek, Math.sqrt(som / d.length)];
   }
-  LR.proef = { niveau: niveau, zetMuziek: function (n) { opslag.muziek = true; muziekZet(n); }, muziek: function () { return { spoor: muziek.spoor, tel: muziek.tel, aan: !!muziek.klok, ac: ac ? ac.state : 'geen' }; }, staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
+  LR.proef = { niveau: niveau, zetMuziek: function (n) { opslag.muziek = true; muziekZet(n); }, muziek: function () { return { spoor: muziek.spoor, tel: muziek.tel, aan: !!muziek.klok, ac: ac ? ac.state : 'geen' }; }, staat: function () { return S; }, stand: function () { return stand; }, begin: function (n) { S = laadLevel(n); S.waas = 0; handNu = ''; rangStart(n); speel(); }, klaar: levelKlaar, opslag: function () { return opslag; } };
 
   if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
 }());

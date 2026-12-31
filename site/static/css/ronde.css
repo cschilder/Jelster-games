@@ -135,3 +135,20 @@ body.lr {
 .lr-gesprek__zin { margin: 0 0 .5em; font-family: Georgia, "Times New Roman", serif; font-style: italic; font-size: clamp(15px, 2.4vmin, 19px); line-height: 1.4; color: #d9c9a8; }
 .lr-gesprek__tip { margin: 0 0 .7em; font-size: clamp(16px, 2.7vmin, 21px); line-height: 1.4; font-weight: 700; color: #fff; }
 .lr-gesprek .lr-rij--naast { justify-content: flex-start; margin-top: 0; }
+
+/* ---------- ranglijst ---------- */
+.lr-rang { width: min(100%, 440px); margin: 0 0 1em; }
+.lr-rang:empty { display: none; }
+.lr-rang__kop { margin: 0 0 .4em; font-size: 16px; color: #fff; text-align: center; flex: 1; }
+.lr-rang__rij { display: flex; gap: 8px; margin: 0 0 .6em; }
+.lr-rang__rij .lr-knop { width: auto; flex: 0 0 auto; }
+.lr-rang__fout { min-height: 1.2em; margin: 0 0 .4em; font-size: 14px; color: #ff9d8a; }
+.lr-rang__fout:empty { display: none; }
+.lr-invoer { flex: 1; min-width: 0; padding: 10px 12px; font: inherit; font-size: 16px; color: #fff; background: rgba(0, 0, 0, .45); border: 1px solid rgba(255, 255, 255, .3); border-radius: 8px; }
+.lr-invoer:focus { outline: 2px solid var(--jg-amber-2, #ffc55a); outline-offset: 1px; }
+.lr-tabel--rang { width: 100%; }
+.lr-tabel--rang th { font-size: 13px; color: #c9bda6; }
+.lr-tabel--rang td { color: #fff; font-weight: 400; font-variant-numeric: tabular-nums; }
+.lr-tabel--rang .lr-rang__naam { font-weight: 700; overflow-wrap: anywhere; }
+.lr-tabel--rang tr.is-mij td { color: var(--jg-amber-2, #ffc55a); font-weight: 700; }
+.lr-knop--smal { width: auto; flex: 0 0 auto; min-width: 48px; }

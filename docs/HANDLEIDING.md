@@ -523,9 +523,14 @@ te kijken.
 Een avontuur in negen hoofdstukken (waarvan vier in de Rotterdamse metro), gezien door de ogen van de speler. Het
 staat op `/ronde/` en als zevende tegel op de startpagina.
 
-- **Werkt anders dan de andere spellen:** het draait helemaal in de browser
-  en gebruikt Python niet. Er is geen ranglijst. Voortgang, truien en
-  instellingen worden op het apparaat van de speler bewaard.
+- **Werkt anders dan de andere spellen:** het draait helemaal in de browser.
+  Voortgang, truien en instellingen worden op het apparaat van de speler
+  bewaard.
+- **Ranglijst:** per hoofdstuk de snelste tijd (knop *Ranglijst* in het menu,
+  en na elk hoofdstuk). De server (`_app/spel_ronde.py`) houdt zelf de klok
+  bij: een gemelde tijd kan nooit korter zijn dan de tijd die echt verstreken
+  is. Wat de speler onderweg doet kan de server niet controleren. Is de server
+  niet bereikbaar, dan werkt het spel gewoon zonder ranglijst.
 - **Geen plaatjesbestanden:** muren, vijanden en flessen worden bij het
   starten getekend door `static/js/ronde/kunst.js`.
 - **Aanpassen:** levels, verhaal, truien, vijanden en wapens staan in

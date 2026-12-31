@@ -28,7 +28,7 @@ VAR_DIR = os.environ.get("JELSTER_VAR_DIR") or os.path.join(SITE_DIR, "_var")
 
 # De spelletjes. Bij elke naam hoort een bestand _app/spel_<naam>.py. Een
 # naam weghalen zet dat spel uit (de pagina zelf moet je dan ook weghalen).
-GAMES = ("memory", "quiz", "raad", "sterker", "woordzoeker", "schuif")
+GAMES = ("memory", "quiz", "raad", "sterker", "woordzoeker", "schuif", "ronde")
 
 # --- Memory -----------------------------------------------------------------
 # Aantal paren waaruit de speler mag kiezen. Formaten waarvoor te weinig
