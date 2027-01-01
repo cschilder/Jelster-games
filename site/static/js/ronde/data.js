@@ -51,7 +51,7 @@
     b: { namen: ['Jelle', 'Yellow Jelster', 'Witwasser', 'Mini Mango'], kleur: '#f2c23a', tekst: '+20 leven' },
     h: { namen: ['Niks geen tralala', 'Koekje er bij?', 'Allemaal Tralala'], kleur: '#d9661f', tekst: '+50 leven' },
     t: { namen: ['She Likes The Dark', 'Mastör', 'Nacht burgemeester'], kleur: '#3a2a22', tekst: 'vertraagde tijd bijgevuld' },
-    r: { namen: ['Allemaal Tralala', 'Niks geen tralala'], kleur: '#b8232a', tekst: 'je ziet dubbel, maar je hand wordt vast' }
+    r: { namen: ['Niks geen tralala'], kleur: '#b8232a', tekst: 'je ziet dubbel, maar je hand wordt vast' }
   };
 
   /* Truien. "hoe" zegt hoe je hem krijgt: start, einde van level n, of het geheim van level n. */
