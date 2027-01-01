@@ -7,7 +7,7 @@ bij: de browser meldt wanneer een hoofdstuk begint en wanneer het uit is.
 =========  =======  ==========================================================
 actie      methode  wat
 =========  =======  ==========================================================
-new        POST     een hoofdstuk begint  {"level": 1..9}
+new        POST     een hoofdstuk begint  {"level": 1..10}
 klaar      POST     het hoofdstuk is uit  {"game", "ms", "geheim"}
                     ms = speeltijd volgens de browser (pauzes tellen niet mee)
                     geheim = 0 (niet gevonden), 1 (gevonden) of 2 (opgelost)
@@ -27,7 +27,7 @@ STATE_VERSION = 1
 SCORE_FIELDS = ("ms", "geheim")
 
 # --- Instellingen van dit spel ------------------------------------------------
-LEVELS = 9
+LEVELS = 10
 # Sneller dan dit is geen enkel hoofdstuk uit te spelen.
 MIN_SECONDS = 15
 # De klok van de browser mag door de verbinding iets voorlopen op de server.

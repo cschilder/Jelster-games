@@ -15,6 +15,7 @@
  *   T         statafel, n bezoeker, F een F1RSTIE (met ze praten geeft tips)
  *   V Y       automaat met 0,0 en met frisdrank
  *   Q J K     barbecue, jukebox, flipperkast
+ *   N r       labelautomaat (staat op de keukentafel) en een fles Tralala
  *   A i       affiche en dartbord (hangen aan de muur naast het vakje)
  *   g p f k u v Z   vijanden: glas, pul, fust, tapkraan, tapunit, viltje, eindbaas
  *   b h t     bieren: licht (leven), zwaar (veel leven), donker (vertraagde tijd)
@@ -40,13 +41,15 @@
     u: { naam: 'Tapunit', beeld: 'unit', hp: 80, snel: 1.1, r: 0.33, h: 0.8, gedrag: 'schutter', schade: 9, tempo: 2.2 },
     l: { naam: 'Leeg blikje', beeld: 'blikje', hp: 14, snel: 3.3, r: 0.18, h: 0.4, gedrag: 'bijt', schade: 4, tempo: 0.55 },
     v: { naam: 'Groen viltje', beeld: 'viltje', hp: 45, snel: 2.15, r: 0.3, h: 0.9, gedrag: 'bijt', schade: 14, tempo: 0.8 },
+    a: { naam: 'De Labelautomaat', beeld: 'labelaarboos', hp: 340, snel: 0, r: 0.34, h: 1.0, gedrag: 'toren', schade: 8, tempo: 0.8, schot: 'etiket' },
     Z: { naam: 'De Hoofdkraan', beeld: 'baas', hp: 900, snel: 0.45, r: 0.6, h: 1.0, gedrag: 'baas', schade: 10, tempo: 1.8 }
   };
 
   LR.BIEREN = {
     b: { namen: ['Jelle', 'Yellow Jelster', 'Witwasser', 'Mini Mango'], kleur: '#f2c23a', tekst: '+20 leven' },
     h: { namen: ['Niks geen tralala', 'Koekje er bij?', 'Allemaal Tralala'], kleur: '#d9661f', tekst: '+50 leven' },
-    t: { namen: ['She Likes The Dark', 'Mastör', 'Nacht burgemeester'], kleur: '#3a2a22', tekst: 'vertraagde tijd bijgevuld' }
+    t: { namen: ['She Likes The Dark', 'Mastör', 'Nacht burgemeester'], kleur: '#3a2a22', tekst: 'vertraagde tijd bijgevuld' },
+    r: { namen: ['Allemaal Tralala', 'Niks geen tralala'], kleur: '#b8232a', tekst: 'je ziet dubbel, maar je hand wordt vast' }
   };
 
   /* Truien. "hoe" zegt hoe je hem krijgt: start, einde van level n, of het geheim van level n. */
@@ -60,8 +63,10 @@
     { id: 'wit', kleur: '#f36a12', inkt: '#ffffff', tekst: 'Orange is the new wit', hoe: 'geheim7' },
     { id: 'tiny', kleur: '#2f7d6b', inkt: '#f4f4e8', tekst: 'Tiny Beer, massive flavour.', hoe: 'einde8' },
     { id: 'gezag', kleur: '#55585e', inkt: '#f9b233', tekst: 'Geen poespas. Wel gezag.', hoe: 'geheim8' },
-    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim9' },
-    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde9' },
+    { id: 'stout', kleur: '#0f0d0c', inkt: '#e8e2d6', tekst: 'Dikke vette imperial stout.', hoe: 'geheim10' },
+    { id: 'tonka', kleur: '#e2579a', inkt: '#1b1509', tekst: 'Uitgestorven lekker!', hoe: 'einde10' },
+    { id: 'scheef', kleur: '#6b4a2b', inkt: '#f6e7c8', tekst: 'Scheef geplakt, recht gedronken', hoe: 'einde9' },
+    { id: 'bubbel', kleur: '#b8232a', inkt: '#fff4e0', tekst: 'Geen bubbels, wel Tralala', hoe: 'geheim9' },
     { id: 'metro', kleur: '#17643c', inkt: '#f4f1e4', tekst: 'Laatste metro gemist', hoe: 'einde3' },
     { id: 'zwart', kleur: '#f2c21a', inkt: '#16181b', tekst: 'Ik reed zwart. Het bier ook.', hoe: 'geheim3' },
     { id: 'buis', kleur: '#2a2d31', inkt: '#f2c21a', tekst: 'Licht aan het eind van de buis', hoe: 'einde4' },
@@ -368,6 +373,41 @@
         '#.t..#F.....#...k..#.......#',
         '#....D..L...D......###D#####',
         '#.c..#....v.#..v...#......X#',
+        '############################'
+      ]
+    },
+    {
+      naam: 'De Keukentafel', wapens: 4, tafel: true, automaat: true,
+      tips: [
+        'Die automaat liegt. Kijk naar het etiket zelf, niet naar wat hij op zijn schermpje zet.',
+        'Nuchter krijg je geen etiket recht. Neem een Tralala. Of drie. Dan gaat het vanzelf.',
+        'Bubbels betekent te weinig druk. Kreukels betekent te veel.',
+        'Hangt het etiket naar links? Draai de hoek dan naar rechts. En andersom.',
+        'Elke keer als je aan een knop zit, verzet hij stiekem iets anders. Met genoeg Tralala op houdt hij je niet meer bij.',
+        'In de kamer linksonder zit een wand los. Kijk of er een J* op gloeit.'
+      ],
+      muren: { '#': 'tegels', '%': 'planken', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
+      mist: [0.05, 0.04, 0.03], licht: [1.0, 0.92, 0.78], kijk: 0,
+      verhaal: [
+        { beeld: 'f1rstie', tekst: 'Boven het bottellokaal brandde nog licht. Een keuken. Een tafel zo lang als een perron, en daaraan de F1RSTIES, met flessen zonder etiket tot aan de rand.' },
+        { beeld: 'labelaar', tekst: 'Midden op tafel stond de labelautomaat. Groen lampje. Vriendelijk schermpje. "Alles staat perfect afgesteld," stond er. Elk etiket dat eruit kwam hing scheef en zat vol bubbels.' },
+        { beeld: 'bierr', tekst: '"Draai nog eens aan die knop," zei het schermpje. Een F1RSTIE schoof me een Tralala toe. "Eerst drinken," zei ze. "Nuchter win je het niet van dat ding."' }
+      ],
+      kaart: [
+        '############################',
+        '#P..A#.....L.........L....V#',
+        '#....D.....................#',
+        '#.L..#..F...F.....F........#',
+        '#..l.#.RRRRRRNRRRRRRRRR..L.#',
+        '##D###...F....F.....F....Q.#',
+        '#....#.....................#',
+        '#.v..#r.....L.......L....r.#',
+        '#....###D#########D####D####',
+        '#.c..#...r..%......#.......#',
+        '#....D..v...%..l.l.D..L..h.#',
+        '######......%......#..u....#',
+        '#M...S...L..D...L..#......X#',
+        '#....#.b....%.t..v.#.o...v.#',
         '############################'
       ]
     },

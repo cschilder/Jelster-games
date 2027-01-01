@@ -151,12 +151,12 @@
           /* het vlak ligt op de rand van het buurvakje, aan onze kant */
           muurvlak(groep(naam), nx, nz, -BUREN[i][0], -BUREN[i][1], 0, 1, 0, 1);
         }
-        if (c === 'R') {            /* de toog: een laag blok met een blad erop */
+        if (c === 'R' || c === 'N') {   /* de toog of de keukentafel: een laag blok met een blad erop */
           for (i = 0; i < 4; i++) {
             var buur = teken(x + BUREN[i][0], z + BUREN[i][1]);
-            if (buur !== 'R' && !isMuur(buur)) { muurvlak(groep('toog'), x, z, BUREN[i][0], BUREN[i][1], 0, 0.46, 0.54, 1); }
+            if (buur !== 'R' && buur !== 'N' && !isMuur(buur)) { muurvlak(groep(lv.tafel ? 'tafelzij' : 'toog'), x, z, BUREN[i][0], BUREN[i][1], 0, 0.46, 0.54, 1); }
           }
-          vier(groep('toogblad'), [x, 0.46, z, 0, 0], [x + 1, 0.46, z, 1, 0], [x + 1, 0.46, z + 1, 1, 1], [x, 0.46, z + 1, 0, 1], 1.1);
+          vier(groep(lv.tafel ? 'tafelblad' : 'toogblad'), [x, 0.46, z, 0, 0], [x + 1, 0.46, z, 1, 0], [x + 1, 0.46, z + 1, 1, 1], [x, 0.46, z + 1, 0, 1], 1.1);
         }
         if (c === 'A' || c === 'i') {
           var d = wand(x, z);

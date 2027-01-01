@@ -520,7 +520,7 @@ te kijken.
 
 ![Laatste Ronde](img/ronde.png)
 
-Een avontuur in negen hoofdstukken (waarvan vier in de Rotterdamse metro), gezien door de ogen van de speler. Het
+Een avontuur in tien hoofdstukken (waarvan vier in de Rotterdamse metro), gezien door de ogen van de speler. Het
 staat op `/ronde/` en als zevende tegel op de startpagina.
 
 - **Werkt anders dan de andere spellen:** het draait helemaal in de browser.
@@ -541,6 +541,13 @@ staat op `/ronde/` en als zevende tegel op de startpagina.
   barbecue, dartbord, flipperkast en jukebox. Met mensen kun je praten; ze
   geven tips over de bieren en de geheime kamers. Hun teksten staan in
   `data.js` (`LR.PRAAT` en `tips` per hoofdstuk).
+- **De Keukentafel** (hoofdstuk 9): aan een lange keukentafel staat een
+  labelautomaat. Met twee schuiven (hoek en druk) moet je vijf rechte
+  etiketten plakken. De automaat liegt op zijn schermpje en verzet zich
+  stiekem; elke Tralala die je drinkt (flessen in het level, en van de
+  F1RSTIES aan tafel) maakt het beeld waziger maar het labelen makkelijker.
+  Na vijf etiketten wordt de automaat een vijand; pas als die uit is gaat de
+  uitgang open. De getallen staan bovenaan `labelSpel` in `spel.js`.
 - **Geheime kamers** herken je aan een kleine J* in de muur.
 - **Muziek en geluid** worden door het spel zelf gemaakt (geen
   geluidsbestanden). De jukebox en het pauzemenu wisselen tussen sfeer,

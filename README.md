@@ -4,7 +4,7 @@ Zes mini-spelletjes rond de bieren van brouwerij Jelster: **Memory**,
 **Bierquiz**, **Raad het bier**, **Wat is sterker?**, **Woordzoeker** en
 **Schuifpuzzel**.
 
-Daarnaast **Laatste Ronde**: een 3D-avontuur in negen hoofdstukken dat helemaal in de browser draait (map `site/ronde/`).
+Daarnaast **Laatste Ronde**: een 3D-avontuur in tien hoofdstukken dat helemaal in de browser draait (map `site/ronde/`).
 
 ![Overzicht van alle zes spelletjes](docs/img/alle-spellen.png)
 
