@@ -542,7 +542,7 @@ staat op `/ronde/` en als zevende tegel op de startpagina.
   geven tips over de bieren en de geheime kamers. Hun teksten staan in
   `data.js` (`LR.PRAAT` en `tips` per hoofdstuk).
 - **De Keukentafel** (hoofdstuk 9): aan een lange keukentafel staat een
-  labelautomaat. Met twee schuiven (hoek en druk) moet je vijf rechte
+  labelaar. Met drie schuiven (hoek, druk en hoogte), die scheef beginnen, moet je vijf rechte
   etiketten plakken. De automaat liegt op zijn schermpje en verzet zich
   stiekem; elke Tralala die je drinkt (flessen in het level, en van de
   F1RSTIES aan tafel) maakt het beeld waziger maar het labelen makkelijker.

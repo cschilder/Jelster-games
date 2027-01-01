@@ -381,19 +381,20 @@
     {
       naam: 'De Keukentafel', wapens: 4, tafel: true, automaat: true,
       tips: [
-        'Die labelaar liegt, hoe lief ze ook fluistert. Kijk naar het etiket zelf, niet naar wat ze je influistert.',
+        'Die labelaar liegt. Kijk naar het etiket zelf, niet naar wat hij zegt.',
         'Nuchter krijg je geen etiket recht. Neem een Tralala. Of drie. Dan gaat het vanzelf.',
         'Bubbels betekent te weinig druk. Kreukels betekent te veel.',
         'Hangt het etiket naar links? Draai de hoek dan naar rechts. En andersom.',
-        'Elke keer als je aan haar zit, verzet ze stiekem iets anders. Met genoeg Tralala op houdt ze je niet meer bij.',
+        'Zit het etiket te hoog op de fles? Zet de geleider lager.',
+        'Elke keer als je aan een knop zit, verzet hij stiekem iets anders. Met genoeg Tralala op houdt hij je niet meer bij.',
         'In de kamer linksonder zit een wand los. Kijk of er een J* op gloeit.'
       ],
       muren: { '#': 'tegels', '%': 'planken', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
       mist: [0.05, 0.04, 0.03], licht: [1.0, 0.92, 0.78], kijk: 0,
       verhaal: [
         { beeld: 'f1rstie2zit', tekst: 'Boven het bottellokaal brandde nog licht. Een keuken. Een tafel zo lang als een perron, een hoekbank langs de muur, acht stoelen eromheen. En overal F1RSTIES, met flessen zonder etiket tot aan de rand.' },
-        { beeld: 'labelaar', tekst: 'Midden op tafel stond de labelaar. Wit staal, zwarte rollen, een slinger die glom van het vele vastpakken. "Kom eens hier, knapperd," fluisterde ze. "Ik sta perfect afgesteld. Voel maar." Elk etiket dat eruit kwam hing scheef en zat vol bubbels.' },
-        { beeld: 'bierr', tekst: '"Draai nog eens aan mijn knopje," zuchtte ze. "Langzaam." Een F1RSTIE schoof me een Tralala toe. "Eerst drinken," zei hij. "Nuchter win je het niet van haar."' }
+        { beeld: 'labelaar', tekst: 'Midden op tafel stond de labelaar. Wit staal, zwarte rollen, een slinger die glom van het vele draaien. De knoppen stonden alsof iemand er dronken aan had gezeten. "Ik sta perfect afgesteld," zei hij. Elk etiket dat eruit kwam hing scheef en zat vol bubbels.' },
+        { beeld: 'bierr', tekst: '"Draai nog eens aan die knop," zei de labelaar. "Bijna goed." Een F1RSTIE schoof me een Tralala toe. "Eerst drinken," zei ze. "Nuchter win je het niet van dat ding."' }
       ],
       kaart: [
         '############################',

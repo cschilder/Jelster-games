@@ -155,9 +155,9 @@ body.lr {
 
 /* ---------- de labelautomaat ---------- */
 div.lr-label { display: flex; flex-direction: column; align-items: center; gap: 8px; width: min(100%, 380px); margin: 0 0 .6em; transform-origin: 50% 40%; }
-.lr-label__lcd { width: 100%; box-sizing: border-box; margin: 0; padding: 10px 14px; font: italic 600 16px/1.35 Georgia, 'Times New Roman', serif; color: #ffd7e4; background: linear-gradient(180deg, rgba(120, 18, 52, .72), rgba(60, 8, 30, .82)); border: 1px solid rgba(255, 150, 190, .45); border-radius: 14px; text-align: center; min-height: 3.1em; text-shadow: 0 0 12px rgba(255, 120, 170, .55); }
-.lr-label__lcd::before { content: '“'; } .lr-label__lcd::after { content: '”'; }
-.lr-label__lcd.is-boos { color: #ff6a5a; background: #2a0505; border-color: #ff3b2a; font-style: normal; text-shadow: 0 0 12px rgba(255, 60, 40, .7); }
+.lr-label__lcd { width: 100%; box-sizing: border-box; margin: 0; padding: 8px 12px; font: 600 15px/1.35 inherit; font-family: inherit; color: #1b1509; background: #f4f1e4; border: 2px solid #0a0c0d; border-radius: 10px; text-align: center; min-height: 3.1em; }
+.lr-label__lcd::before { content: 'De labelaar: “'; font-weight: 800; } .lr-label__lcd::after { content: '”'; }
+.lr-label__lcd.is-boos { color: #ff6a5a; background: #2a0505; border-color: #ff3b2a; }
 .lr-label__doek { width: 190px; height: auto; }
 .lr-label__uitslag { margin: 0; min-height: 2.6em; text-align: center; }
 .lr-label .lr-label { width: 100%; }
@@ -168,4 +168,18 @@ div.lr-label { display: flex; flex-direction: column; align-items: center; gap: 
 .lr-dronk1, .lr-dronk2, .lr-dronk3, .lr-dronk4, .lr-dronk5 { animation: lr-zwaai 3.4s ease-in-out infinite; }
 .lr-dronk1 { --z: .6deg; --z2: 2px; } .lr-dronk2 { --z: 1.2deg; --z2: 4px; } .lr-dronk3 { --z: 2deg; --z2: 7px; } .lr-dronk4 { --z: 2.8deg; --z2: 10px; filter: blur(.3px); } .lr-dronk5 { --z: 3.6deg; --z2: 13px; filter: blur(.6px); }
 @media (prefers-reduced-motion: reduce) { .lr-dronk1, .lr-dronk2, .lr-dronk3, .lr-dronk4, .lr-dronk5 { animation: none; } }
-@media (max-height: 520px) { .lr-label__doek { width: 96px; } .lr-label__lcd { min-height: 0; } }
+/* liggende telefoon: de fles links, de knoppen rechts, zodat alles in beeld past */
+@media (max-height: 620px) {
+  .lr-scherm--label .lr-kop { display: none; }
+  .lr-scherm--label .lr-merk { margin: 0 0 4px; }
+  div.lr-label { display: grid; grid-template-columns: 112px 1fr; column-gap: 14px; row-gap: 3px; align-items: center; width: min(100%, 600px); margin-bottom: 4px; }
+  div.lr-label > * { grid-column: 2; }
+  div.lr-label > .lr-label__doek { grid-column: 1; grid-row: 1 / span 5; width: 112px; }
+  .lr-label__lcd { min-height: 0; padding: 5px 10px; font-size: 13px; }
+  .lr-label__uitslag { min-height: 0; font-size: 13px; line-height: 1.25; }
+  div.lr-label .lr-label { font-size: 12px; gap: 0; }
+  div.lr-label .lr-schuif { height: 26px; }
+  .lr-scherm--label .lr-rij { flex-direction: row; width: min(100%, 600px); align-items: center; margin-top: 0; }
+  .lr-scherm--label .lr-rij .lr-knop--hoofd { flex: 1; }
+  .lr-scherm--label .lr-rij .lr-knop--stil { width: auto; }
+}

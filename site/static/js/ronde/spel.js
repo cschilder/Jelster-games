@@ -589,7 +589,7 @@
   }
 
   /* Het dichtstbijzijnde ding of mens waar je iets mee kunt, recht voor je. */
-  var DOEN = { n: 'praten', F: 'praten', B: 'praten', V: 'een 0,0 trekken', Y: 'frisdrank trekken', Q: 'een worstje pakken', J: 'een plaat kiezen', K: 'flipperen', i: 'een pijl gooien', N: 'aan de labelaar zitten' };
+  var DOEN = { n: 'praten', F: 'praten', B: 'praten', V: 'een 0,0 trekken', Y: 'frisdrank trekken', Q: 'een worstje pakken', J: 'een plaat kiezen', K: 'flipperen', i: 'een pijl gooien', N: 'de labelaar bedienen' };
   function doel() {
     var p = S.p, beste = null, besteD = 1.75;
     for (var i = 0; i < S.dingen.length; i++) {
@@ -1377,26 +1377,32 @@
      hoe minder hij kan verzetten en hoe meer je ernaast mag zitten. */
 
   var LABEL_DOEL = 5;
-  var LABEL_LEUGEN = ['Mmm… bijna. Draai mijn knopje nog een klein tikje naar links. Voor mij.', 'Ja… zo. En nu heel langzaam een tikje naar rechts.',
-    'Niet stoppen nu. Je doet het zó goed.', 'Iets harder drukken, schat. Ik kan er wel tegen.', 'Zachter… zachter. Ik ben gevoeliger dan ik eruitzie.',
-    'Dat lag niet aan mij, lieverd. Ik sta perfect afgesteld. Probeer me nog eens.', 'Je hebt zulke vaste handen. Leg ze nog eens op mijn slinger.',
-    'Zo dichtbij was nog niemand. Nog één keertje draaien, toe.', 'Ssst. Niet naar dat etiket kijken. Kijk naar mij.', 'Blijf nog even. Die anderen aan tafel begrijpen me niet zoals jij.'];
-  var LABEL_GOED = ['O… die was recht. Dat was vast toeval. Draai nog eens aan me, dan weten we het zeker.', 'Netjes. Maar het kan nog zoveel lekkerder. Pak mijn hendel eens stevig vast.',
-    'Jij weet precies waar je moet zitten, hè? Kom. Nog een tikje.'];
+  var LABEL_LEUGEN = ['Ik sta perfect afgesteld. Het ligt aan de fles.', 'Bijna! Draai de hoek nog een tikje naar links.', 'Bijna! Draai de hoek nog een tikje naar rechts.',
+    'Ik zou de druk iets hoger zetten. Vertrouw me maar.', 'Ik zou de druk iets lager zetten. Vertrouw me maar.', 'De hoogte, daar zit het hem in. Draai daar nog eens aan.',
+    'Dat lag aan jou. Probeer het nog eens, ik help je wel.', 'Zo goed als recht! Nog een klein tikje aan alle drie.', 'Niets aan de hand. Gewoon blijven draaien.',
+    'Jij bent de beste labelaar die ik ooit had. Nog eentje.'];
+  var LABEL_GOED = ['Die was recht. Vast toeval. Draai nog eens ergens aan, dan weten we het zeker.', 'Netjes. Maar het kan nog rechter. Probeer de druk eens.',
+    'Zie je wel, perfect afgesteld. Kom, nog een tikje draaien.'];
   function heel(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
   function labelSpel(d) {
-    if (!S.label) { S.label = { goed: 0, a: heel(-6, 6), b: heel(-6, 6), mis: 0, ka: 0, kb: 0, boos: false, laatst: null }; }
+    if (!S.label) {
+      /* Iemand heeft er dronken aan gezeten: alle drie de knoppen staan ver van waar ze moeten staan. */
+      var scheef = function (doel) { var k = doel + (Math.random() < 0.5 ? -1 : 1) * heel(4, 7); return (k < -8 || k > 8) ? doel - (k - doel) : k; };
+      S.label = { goed: 0, a: heel(-4, 4), b: heel(-4, 4), c: heel(-4, 4), mis: 0, boos: false, laatst: null };
+      S.label.ka = scheef(S.label.a); S.label.kb = scheef(S.label.b); S.label.kc = scheef(S.label.c);
+      S.label.laatst = { da: S.label.ka - S.label.a, db: S.label.kb - S.label.b, dc: S.label.kc - S.label.c, goed: false };
+    }
     var L = S.label;
     stand = 'puzzel'; verlaatMuis(); ui.touch.classList.add('u-weg'); vuur = false; toets = {};
     var doek = document.createElement('canvas'); doek.width = 260; doek.height = 250; doek.className = 'lr-label__doek';
-    var scherm1 = el('p', 'lr-label__lcd', L.goed || L.mis ? 'Daar ben je weer. Ik heb je handen gemist.' : 'Hé, knapperd. Kom eens dichterbij. Ik sta perfect afgesteld… voel maar.');
-    var uitslag = el('p', 'lr-tekst lr-label__uitslag', 'Zet de hoek en de druk goed en plak een etiket.');
+    var scherm1 = el('p', 'lr-label__lcd', L.goed || L.mis ? 'Daar ben je weer. Ik sta nog steeds perfect afgesteld.' : 'Welkom. Ik sta perfect afgesteld. Dat scheve etiket daar komt door de vorige.');
+    var uitslag = el('p', 'lr-tekst lr-label__uitslag', L.goed || L.mis ? 'Zet de hoek, de druk en de hoogte goed en plak een etiket.' : 'De knoppen staan alsof iemand er dronken aan heeft gezeten. Zet ze goed en plak een etiket.');
     var stand1 = el('p', 'lr-merk', '');
     function schuif(naam, waarde, links, rechts) {
       var s = el('input', 'lr-schuif'); s.type = 'range'; s.min = '-8'; s.max = '8'; s.step = '1'; s.value = String(waarde); s.setAttribute('aria-label', naam);
       return { s: s, rij: el('label', 'lr-label', naam, el('span', 'lr-label__rij', null, el('i', '', links), s, el('i', '', rechts))) };
     }
-    var hoek = schuif('Hoek (stelknop)', L.ka, '↺', '↻'), druk = schuif('Druk (aandrukrol)', L.kb, 'zacht', 'hard');
+    var hoek = schuif('Hoek (stelknop)', L.ka, '↺', '↻'), druk = schuif('Druk (aandrukrol)', L.kb, 'zacht', 'hard'), hoogte = schuif('Hoogte (geleider)', L.kc, 'laag', 'hoog');
     function teken() {
       var g = doek.getContext('2d'), r = L.laatst, i;
       g.clearRect(0, 0, 260, 250);
@@ -1406,7 +1412,7 @@
       g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(62, 90, 10, 150);
       if (!r) { g.fillStyle = 'rgba(255,255,255,.5)'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('nog kaal', 130, 170); return; }
       g.save(); g.beginPath(); g.rect(50, 60, 160, 190); g.clip();
-      g.translate(130, 160); g.rotate(r.da * (r.goed ? 0.012 : 0.07));
+      g.translate(130, 160 - (r.goed ? 0 : (r.dc || 0) * 5)); g.rotate(r.da * (r.goed ? 0.012 : 0.07));
       g.fillStyle = '#f0b21c'; g.fillRect(-78, -58, 156, 116);
       g.fillStyle = '#fffdf4';
       [[-68, -14, 7], [48, -36, 5], [70, -50, 4], [71, -2, 8], [-70, 20, 6], [-52, -26, 3], [26, 55, 3.5], [73, 40, 5]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], q[2], 0, 7); g.fill(); });
@@ -1439,11 +1445,11 @@
       stand1.textContent = 'Rechte etiketten: ' + L.goed + ' van ' + LABEL_DOEL + ' · Tralala op: ' + S.tralala;
       paneel.className = 'lr-label' + (t ? ' lr-dronk' + t : '');
     }
-    function stop() { L.ka = Number(hoek.s.value); L.kb = Number(druk.s.value); speel(); }
+    function stop() { L.ka = Number(hoek.s.value); L.kb = Number(druk.s.value); L.kc = Number(hoogte.s.value); speel(); }
     var plak = knop('Plak een etiket', function () {
-      var t = Math.min(5, S.tralala), da = Number(hoek.s.value) - L.a, db = Number(druk.s.value) - L.b;
-      var goed = Math.abs(da) <= t && Math.abs(db) <= t;
-      L.laatst = { da: da, db: db, goed: goed }; teken();
+      var t = Math.min(5, S.tralala), da = Number(hoek.s.value) - L.a, db = Number(druk.s.value) - L.b, dc = Number(hoogte.s.value) - L.c;
+      var goed = Math.abs(da) <= t && Math.abs(db) <= t && Math.abs(dc) <= t;
+      L.laatst = { da: da, db: db, dc: dc, goed: goed }; teken();
       if (goed) {
         L.goed++; L.mis = 0; geluid('goed');
         uitslag.textContent = 'Recht en zonder bubbels. Die kan de doos in.';
@@ -1453,21 +1459,22 @@
         var wat = [];
         if (Math.abs(da) > t) { wat.push(da < 0 ? 'hangt naar links' : 'hangt naar rechts'); }
         if (Math.abs(db) > t) { wat.push(db < 0 ? 'zit vol bubbels' : 'is gekreukeld'); }
-        uitslag.textContent = 'Het etiket ' + wat.join(' en ') + '.' + (S.tralala === 0 && L.mis >= 3 ? ' Een F1RSTIE roept: "Neem eerst een Tralala!"' : '');
+        if (Math.abs(dc) > t) { wat.push(dc < 0 ? 'zit te laag' : 'zit te hoog'); }
+        uitslag.textContent = 'Het etiket ' + wat.join(', ') + '.' + (S.tralala === 0 && L.mis >= 3 ? ' Een F1RSTIE roept: "Neem eerst een Tralala!"' : '');
         scherm1.textContent = kies(LABEL_LEUGEN);
       }
       /* de automaat verzet zich, stiekem: minder naarmate je meer Tralala op hebt */
       var v = Math.max(0, 3 - t);
-      L.a = klem(L.a + heel(-v, v), -7, 7); L.b = klem(L.b + heel(-v, v), -7, 7);
+      L.a = klem(L.a + heel(-v, v), -7, 7); L.b = klem(L.b + heel(-v, v), -7, 7); L.c = klem(L.c + heel(-v, v), -7, 7);
       bij();
       if (L.goed >= LABEL_DOEL) {
         plak.disabled = true;
-        scherm1.textContent = 'Vijf rechte etiketten? Schatje… dat was níét de afspraak.'; scherm1.classList.add('is-boos');
+        scherm1.textContent = 'Vijf rechte etiketten. Dat was NIET de bedoeling.'; scherm1.classList.add('is-boos');
         setTimeout(function () { if (stand === 'puzzel' && S.label === L) { L.boos = true; stop(); labelBoos(d); } }, 1600);
       }
     }, 'lr-knop--hoofd');
-    var paneel = el('div', 'lr-label', null, scherm1, doek, uitslag, hoek.rij, druk.rij);
-    scherm('', el('h2', 'lr-kop', 'De labelaar'), stand1, paneel, el('div', 'lr-rij', null, plak, knop('Later', stop, 'lr-knop--stil')));
+    var paneel = el('div', 'lr-label', null, scherm1, doek, uitslag, hoek.rij, druk.rij, hoogte.rij);
+    scherm('lr-scherm--label', el('h2', 'lr-kop', 'De labelaar'), stand1, paneel, el('div', 'lr-rij', null, plak, knop('Later', stop, 'lr-knop--stil')));
     teken(); bij();
   }
   /* De automaat laat zijn masker vallen: nu is het een vijand die etiketten spuugt. */
@@ -1476,7 +1483,7 @@
     var e = maakVijand('a', d.x, d.z); e.wakker = true;
     S.vijanden.push(e); S.totaal++;
     geluid('baas'); S.rood = 0.5;
-    meld('De labelaar laat haar masker vallen!', 4);
+    meld('De labelaar laat zijn masker vallen!', 4);
   }
 
   /* ---------- besturing ---------- */
