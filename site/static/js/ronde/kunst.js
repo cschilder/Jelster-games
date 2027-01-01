@@ -792,13 +792,9 @@
        twee knoppen, een hendel en een schermpje. "boos" is dezelfde machine
        zonder masker: rode ogen in het scherm en een lint etiketten als tong. */
     labelaar: function (g, s) { labelaar(g, false); },
-    labelaarboos: function (g, s) { g.save(); g.translate(128, 0); g.scale(0.62, 0.62); g.translate(-128, -22); labelaar(g, true); g.restore(); },
-    etiket: function (g, s) {
-      g.save(); g.translate(128, 128); g.rotate(-0.3);
-      g.fillStyle = '#f2b233'; g.fillRect(-92, -62, 184, 124); g.fillStyle = '#fff4d8'; g.fillRect(-82, -52, 164, 104);
-      g.fillStyle = '#1b1509'; g.font = '900 84px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', 0, 4);
-      g.restore();
-    },
+    labelaarboos: function (g, s) { g.save(); g.translate(128, 0); g.scale(0.62, 0.62); g.translate(-128, -10); labelaar(g, true); g.restore(); },
+    etiket: function (g, s) { g.save(); g.translate(128, 128); g.rotate(-0.3); etiket(g, -104, -70, 208, 140, ['TRALALA']); g.restore(); },
+    stoel: function (g, s) { stoel(g); },
     /* flessen zonder etiket, voor op de keukentafel */
     flesjes: function (g, s) {
       [[70, 236, 150], [128, 244, 176], [186, 238, 158]].forEach(function (f) {
@@ -879,63 +875,111 @@
   BEELDEN.viltje = viltje(false);
   BEELDEN.viltje2 = viltje(true);
 
+  /* Een etiket van Jelster: okergeel met witte bolletjes, de naam van de
+     brouwerij boven, de naam van het bier groot in wit. */
+  function etiket(g, x, y, w, h, regels) {
+    g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip();
+    g.fillStyle = '#f0b21c'; g.fillRect(x, y, w, h);
+    g.fillStyle = '#fffdf4';
+    [[0.1, 0.12, 0.07], [0.72, 0.3, 0.05], [0.93, 0.14, 0.035], [0.9, 0.5, 0.06], [0.06, 0.62, 0.05], [0.38, 0.68, 0.055], [0.3, 0.36, 0.03], [0.62, 0.9, 0.04], [0.97, 0.82, 0.05]].forEach(function (d) {
+      g.beginPath(); g.arc(x + d[0] * w, y + d[1] * h, d[2] * w, 0, TAU); g.fill();
+    });
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.font = '900 ' + Math.round(h * 0.1) + 'px sans-serif'; g.fillText('JELSTER B1ER', x + w / 2, y + h * 0.12);
+    var n = regels.length, fs = Math.min(h * 0.26, w * 1.5 / Math.max(regels[0].length, (regels[1] || '').length));
+    g.font = '900 ' + Math.round(fs) + 'px sans-serif';
+    regels.forEach(function (r, i) { g.fillText(r, x + w / 2, y + h * 0.5 + (i - (n - 1) / 2) * fs * 1.02); });
+    g.fillRect(x + w * 0.14, y + h * 0.84, w * 0.72, h * 0.035);
+    g.restore();
+  }
+  /* De labelaar: een handlabelmachine van wit plaatstaal. Twee zwarte rubber
+     rollen waar de fles op ligt, een aandrukarm met stelknoppen, achterop de
+     rol etiketten tussen twee witte schijven en opzij een zwart handwiel met
+     slinger. "boos" is dezelfde machine met rode ogen in het donker tussen de
+     platen en een lint etiketten dat eruit schiet. */
   function labelaar(g, boos) {
     var i;
-    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(128, 240, 104, 10, 0, 0, TAU); g.fill();
-    /* voetplaat */
-    g.fillStyle = '#16181b'; g.fillRect(24, 224, 208, 16); g.fillStyle = chroom(g, 24, 232); g.fillRect(24, 220, 208, 6);
-    /* kast van geborsteld staal */
-    var st = g.createLinearGradient(0, 96, 0, 222); st.addColorStop(0, '#e2e7ea'); st.addColorStop(0.5, '#98a1a8'); st.addColorStop(1, '#4c5359');
-    g.fillStyle = st; g.fillRect(36, 96, 124, 126);
-    g.strokeStyle = 'rgba(255,255,255,.12)'; g.lineWidth = 1; for (i = 0; i < 42; i++) { g.beginPath(); g.moveTo(36, 98 + i * 3); g.lineTo(160, 98 + i * 3); g.stroke(); }
-    g.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = 2; g.strokeRect(36, 96, 124, 126);
-    /* de rol etiketten bovenop */
-    g.fillStyle = '#2a2f33'; g.fillRect(92, 40, 8, 58);
-    var rol = g.createRadialGradient(96, 52, 4, 96, 52, 40); rol.addColorStop(0, '#3a3f44'); rol.addColorStop(0.24, '#3a3f44'); rol.addColorStop(0.26, '#fff4d8'); rol.addColorStop(0.9, '#f2b233'); rol.addColorStop(1, '#a86f10');
-    g.fillStyle = rol; g.beginPath(); g.arc(96, 52, 40, 0, TAU); g.fill();
-    g.strokeStyle = 'rgba(120,70,10,.45)'; g.lineWidth = 1.5; for (i = 0; i < 4; i++) { g.beginPath(); g.arc(96, 52, 16 + i * 6, 0, TAU); g.stroke(); }
-    /* de baan van het etiket naar de wals */
-    g.fillStyle = '#fff4d8'; g.beginPath(); g.moveTo(134, 60); g.lineTo(176, 120); g.lineTo(168, 124); g.lineTo(128, 70); g.closePath(); g.fill();
-    /* de wals en de fles in de houder */
-    g.fillStyle = chroom(g, 160, 186); g.fillRect(162, 112, 22, 96);
-    g.fillStyle = '#16181b'; g.fillRect(156, 206, 84, 16);
-    var gl = g.createLinearGradient(188, 0, 232, 0); gl.addColorStop(0, '#2a1707'); gl.addColorStop(0.3, '#8a5222'); gl.addColorStop(0.6, '#55300f'); gl.addColorStop(1, '#1f1004');
-    g.fillStyle = gl; g.beginPath(); g.moveTo(188, 206); g.lineTo(188, 136); g.quadraticCurveTo(188, 116, 202, 108); g.lineTo(202, 84); g.lineTo(218, 84); g.lineTo(218, 108); g.quadraticCurveTo(232, 116, 232, 136); g.lineTo(232, 206); g.closePath(); g.fill();
-    g.fillStyle = '#d8b040'; g.fillRect(200, 78, 20, 7);
-    /* het etiket op de fles: scheef, met bubbels */
-    g.save(); g.translate(210, 166); g.rotate(boos ? -0.34 : -0.16); g.fillStyle = '#f2b233'; g.fillRect(-22, -22, 44, 44); g.fillStyle = '#fff4d8'; g.fillRect(-18, -18, 36, 36);
-    g.fillStyle = '#1b1509'; g.font = '900 20px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', 0, 1);
-    g.fillStyle = 'rgba(0,0,0,.18)'; [[-10, -8, 5], [9, 8, 4], [6, -10, 3]].forEach(function (b) { g.beginPath(); g.arc(b[0], b[1], b[2], 0, TAU); g.fill(); });
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(128, 242, 112, 9, 0, 0, TAU); g.fill();
+    var plaat = function (dx, dy, licht) {
+      g.beginPath(); g.moveTo(34 + dx, 236 + dy); g.lineTo(34 + dx, 150 + dy); g.lineTo(120 + dx, 150 + dy); g.lineTo(150 + dx, 92 + dy); g.lineTo(206 + dx, 92 + dy); g.lineTo(206 + dx, 236 + dy); g.closePath();
+      var q = g.createLinearGradient(0, 90 + dy, 0, 240 + dy); q.addColorStop(0, licht ? '#fbfbf9' : '#c9cccd'); q.addColorStop(1, licht ? '#cfd2d3' : '#8f9496');
+      g.fillStyle = q; g.fill(); g.strokeStyle = 'rgba(40,44,48,.55)'; g.lineWidth = 1.6; g.stroke();
+    };
+    /* de rol etiketten achterop, tussen twee witte schijven */
+    g.fillStyle = chroom(g, 150, 250); g.fillRect(150, 50, 96, 8);
+    var schijf = function (x, r) { var q = g.createRadialGradient(x - 8, 46, 4, x, 54, r); q.addColorStop(0, '#ffffff'); q.addColorStop(0.8, '#e6e8e8'); q.addColorStop(1, '#b4b8ba'); g.fillStyle = q; g.beginPath(); g.ellipse(x, 54, r * 0.5, r, 0, 0, TAU); g.fill(); g.strokeStyle = 'rgba(40,44,48,.4)'; g.lineWidth = 1.2; g.stroke(); };
+    schijf(168, 46);
+    var rol = g.createLinearGradient(0, 22, 0, 88); rol.addColorStop(0, '#fffdf4'); rol.addColorStop(0.5, '#f0b21c'); rol.addColorStop(1, '#a9790c');
+    g.fillStyle = rol; g.fillRect(172, 22, 46, 64);
+    g.fillStyle = '#fffdf4'; [[180, 34], [204, 48], [190, 66], [210, 76]].forEach(function (d) { g.beginPath(); g.arc(d[0], d[1], 3.4, 0, TAU); g.fill(); });
+    schijf(222, 46);
+    g.fillStyle = '#d8d2c2'; g.fillRect(230, 48, 8, 12); g.fillStyle = chroom(g, 236, 252); g.fillRect(236, 47, 14, 14);
+    /* de achterste plaat, en daartussen het donker */
+    plaat(-10, -12, false);
+    g.fillStyle = '#0d0f11'; g.fillRect(26, 150, 100, 78);
+    /* de baan: het lint loopt van de rol naar voren en onder de rollen door */
+    g.fillStyle = '#f0b21c'; g.beginPath(); g.moveTo(176, 60); g.lineTo(206, 60); g.lineTo(128, 124); g.lineTo(100, 124); g.closePath(); g.fill();
+    g.fillStyle = '#bfe3f2'; g.beginPath(); g.moveTo(46, 178); g.lineTo(112, 178); g.lineTo(118, 214); g.lineTo(52, 214); g.closePath(); g.fill();
+    g.fillStyle = chroom(g, 30, 130); g.fillRect(32, 212, 92, 6); g.fillRect(32, 228, 168, 5);
+    if (boos) { gloeioog(g, 60, 196, 11, '255,40,30'); gloeioog(g, 100, 196, 11, '255,40,30'); }
+    /* twee zwarte rubber rollen */
+    var rubber = function (y) { var q = g.createLinearGradient(0, y - 13, 0, y + 13); q.addColorStop(0, '#6a6f74'); q.addColorStop(0.3, '#2a2d30'); q.addColorStop(1, '#08090a'); g.fillStyle = q; g.fillRect(30, y - 13, 100, 26); g.fillStyle = '#1a1c1e'; g.beginPath(); g.ellipse(130, y, 6, 13, 0, 0, TAU); g.fill(); };
+    rubber(140); rubber(164);
+    /* een fles op de rollen, met het etiket erop */
+    g.save(); g.translate(78, 128); g.rotate(boos ? -0.12 : -0.04);
+    var gl = g.createLinearGradient(0, -20, 0, 20); gl.addColorStop(0, '#9a5c26'); gl.addColorStop(0.5, '#5c3411'); gl.addColorStop(1, '#1f1004');
+    g.fillStyle = gl; g.beginPath(); g.moveTo(-58, -4); g.lineTo(-30, -6); g.quadraticCurveTo(-20, -18, -4, -19); g.lineTo(58, -19); g.lineTo(58, 19); g.lineTo(-4, 19); g.quadraticCurveTo(-20, 18, -30, 6); g.lineTo(-58, 4); g.closePath(); g.fill();
+    g.fillStyle = '#d8b040'; g.fillRect(-62, -6, 6, 12);
+    g.save(); g.rotate(boos ? 0.22 : 0.09); etiket(g, 2, -19, 46, 38, ['TRA', 'LALA']); g.restore();
+    g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-26, -15, 82, 3);
     g.restore();
-    /* het schermpje */
-    g.fillStyle = '#0d0f10'; g.fillRect(46, 106, 104, 50);
-    if (boos) {
-      g.fillStyle = '#2a0505'; g.fillRect(50, 110, 96, 42);
-      gloeioog(g, 76, 128, 12, '255,40,30'); gloeioog(g, 120, 128, 12, '255,40,30');
-      g.strokeStyle = '#ff3b2a'; g.lineWidth = 3; g.beginPath(); g.moveTo(62, 114); g.lineTo(88, 120); g.moveTo(134, 114); g.lineTo(108, 120); g.stroke();
-    } else {
-      g.fillStyle = '#0f3a1c'; g.fillRect(50, 110, 96, 42);
-      g.fillStyle = '#7dff9a'; g.font = 'bold 15px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('ALLES OK', 98, 123); g.fillText(':-)', 98, 142);
-    }
-    /* twee knoppen en een lampje */
-    [64, 98].forEach(function (x, k) {
-      var kn = g.createRadialGradient(x - 4, 180, 2, x, 184, 15); kn.addColorStop(0, '#5a6066'); kn.addColorStop(1, '#0b0c0d');
-      g.fillStyle = kn; g.beginPath(); g.arc(x, 184, 15, 0, TAU); g.fill();
-      g.strokeStyle = '#f2f4f5'; g.lineWidth = 3; g.beginPath(); g.moveTo(x, 184); g.lineTo(x + (k ? 9 : -7), 173); g.stroke();
-      g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; for (i = 0; i < 7; i++) { var h = Math.PI + i * Math.PI / 6; g.beginPath(); g.moveTo(x + Math.cos(h) * 18, 184 + Math.sin(h) * 18); g.lineTo(x + Math.cos(h) * 21, 184 + Math.sin(h) * 21); g.stroke(); }
-    });
-    if (boos) { gloeioog(g, 136, 184, 8, '255,40,30'); } else { gloeioog(g, 136, 184, 8, '70,255,120'); }
-    g.fillStyle = '#f9b233'; g.font = '900 13px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('J*', 98, 210);
-    /* de hendel links */
-    g.strokeStyle = chroom(g, 10, 40); g.lineWidth = 8; g.lineCap = 'round'; g.beginPath(); g.moveTo(36, 170); g.lineTo(boos ? 6 : 14, boos ? 96 : 118); g.stroke();
-    var bal = g.createRadialGradient(boos ? 3 : 11, boos ? 90 : 112, 2, boos ? 6 : 14, boos ? 96 : 118, 14); bal.addColorStop(0, '#ff8a7a'); bal.addColorStop(1, '#8a120c');
-    g.fillStyle = bal; g.beginPath(); g.arc(boos ? 6 : 14, boos ? 96 : 118, 13, 0, TAU); g.fill();
+    /* de aandrukarm met rolletje en stelknoppen */
+    g.strokeStyle = chroom(g, 20, 120); g.lineWidth = 5; g.beginPath(); g.moveTo(22, 84); g.lineTo(22, 104); g.lineTo(96, 96); g.stroke();
+    g.fillStyle = '#f4f4f2'; g.strokeStyle = 'rgba(40,44,48,.55)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(62, 84); g.lineTo(104, 80); g.lineTo(108, 106); g.lineTo(66, 110); g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = '#101112'; g.beginPath(); g.ellipse(86, 112, 15, 8, -0.08, 0, TAU); g.fill();
+    [[70, 74], [96, 70]].forEach(function (k) { g.fillStyle = '#9aa0a4'; g.fillRect(k[0] - 1.5, k[1], 3, 12); var q = g.createRadialGradient(k[0] - 2, k[1] - 2, 1, k[0], k[1], 8); q.addColorStop(0, '#5a5f64'); q.addColorStop(1, '#050505'); g.fillStyle = q; g.beginPath(); g.arc(k[0], k[1], 8, 0, TAU); g.fill(); });
+    /* de voorste plaat met bouten en het handwiel */
+    g.save(); g.globalAlpha = 0.97; plaat(22, 0, true); g.restore();
+    g.fillStyle = '#7d8388'; [[66, 162], [66, 224], [140, 162], [214, 104], [214, 224], [178, 104]].forEach(function (b2) { g.beginPath(); g.arc(b2[0], b2[1], 3.2, 0, TAU); g.fill(); });
+    var wiel = g.createRadialGradient(150, 190, 4, 156, 196, 34); wiel.addColorStop(0, '#6a6f74'); wiel.addColorStop(0.35, '#1c1e20'); wiel.addColorStop(1, '#050505');
+    g.fillStyle = wiel; g.beginPath(); g.arc(156, 196, 32, 0, TAU); g.fill();
+    g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; g.beginPath(); g.arc(156, 196, 24, 0, TAU); g.stroke();
+    g.fillStyle = chroom(g, 148, 164); g.beginPath(); g.arc(156, 196, 7, 0, TAU); g.fill();
+    g.strokeStyle = '#0a0a0a'; g.lineWidth = 9; g.beginPath(); g.moveTo(170, 214); g.lineTo(196, 222); g.stroke();
     if (boos) {
       /* een lint etiketten dat eruit schiet */
-      g.save(); g.translate(176, 120);
-      for (i = 0; i < 4; i++) { g.save(); g.translate(14 + i * 20, -18 - i * 22); g.rotate(-0.5 + i * 0.35); g.fillStyle = '#f2b233'; g.fillRect(-14, -10, 28, 20); g.fillStyle = '#fff4d8'; g.fillRect(-11, -7, 22, 14); g.restore(); }
-      g.restore();
+      for (i = 0; i < 4; i++) { g.save(); g.translate(150 + i * 24, 96 - i * 22); g.rotate(-0.5 + i * 0.35); etiket(g, -16, -11, 32, 22, ['J*']); g.restore(); }
     }
+  }
+
+  /* Een houten keukenstoel, van voren gezien. */
+  function stoel(g) {
+    var hout = g.createLinearGradient(80, 0, 176, 0); hout.addColorStop(0, '#5a3818'); hout.addColorStop(0.4, '#b98848'); hout.addColorStop(1, '#4a2c12');
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(128, 246, 52, 7, 0, 0, TAU); g.fill();
+    g.fillStyle = hout;
+    g.fillRect(84, 92, 9, 100); g.fillRect(163, 92, 9, 100);                 /* stijlen van de rug */
+    g.fillRect(84, 96, 88, 14); g.fillRect(90, 124, 76, 9); g.fillRect(90, 146, 76, 9);
+    g.fillRect(92, 196, 8, 50); g.fillRect(156, 196, 8, 50);                 /* achterpoten */
+    var zit = g.createLinearGradient(0, 182, 0, 198); zit.addColorStop(0, '#d0a062'); zit.addColorStop(1, '#6a4420');
+    g.fillStyle = zit; g.beginPath(); g.moveTo(84, 184); g.lineTo(172, 184); g.lineTo(180, 198); g.lineTo(76, 198); g.closePath(); g.fill();
+    g.fillStyle = hout; g.fillRect(78, 198, 9, 50); g.fillRect(169, 198, 9, 50); g.fillRect(84, 220, 88, 6);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(76, 198, 104, 3);
+  }
+  /* Iemand die zit: het bovenlijf van een staand figuur, lager gezet, met
+     benen die naar voren steken. Met of zonder stoel (op de bank). */
+  function zittend(staand, broek, metStoel) {
+    return function (g, s) {
+      if (metStoel) { stoel(g); }
+      g.save(); g.beginPath(); g.rect(0, 0, 256, 185); g.clip(); g.translate(0, 46); staand(g, s); g.restore();
+      /* bovenbenen (verkort), knieën, onderbenen en schoenen */
+      var bk = stof(g, broek, 96, 160);
+      g.fillStyle = bk; g.beginPath(); g.moveTo(102, 180); g.lineTo(154, 180); g.lineTo(158, 204); g.lineTo(98, 204); g.closePath(); g.fill();
+      g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(126.5, 182, 3, 22);
+      g.fillStyle = bk; g.fillRect(100, 200, 22, 42); g.fillRect(134, 200, 22, 42);
+      g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.ellipse(111, 201, 11, 5, 0, 0, TAU); g.ellipse(145, 201, 11, 5, 0, 0, TAU); g.fill();
+      g.fillStyle = '#0e0d0c'; g.beginPath(); g.ellipse(110, 244, 14, 6, 0, 0, TAU); g.ellipse(146, 244, 14, 6, 0, 0, TAU); g.fill();
+    };
   }
 
   function bier(kleur) {
@@ -968,6 +1012,18 @@
     g.fillStyle = 'rgba(236,196,130,.42)'; g.fillRect(0, 0, s, s);
     g.strokeStyle = 'rgba(70,40,14,.35)'; g.lineWidth = 2; for (var i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, i * 64); g.lineTo(s, i * 64); g.stroke(); }
     g.strokeStyle = 'rgba(90,50,14,.35)'; g.lineWidth = 3; [[70, 60, 20], [180, 150, 24], [110, 200, 18]].forEach(function (k) { g.beginPath(); g.arc(k[0], k[1], k[2], 0, TAU); g.stroke(); });
+  };
+  /* De zitbank: grenen met een kussen erop. */
+  VLAKKEN.bankzij = function (g, s) {
+    VLAKKEN.hout(g, s); g.fillStyle = 'rgba(236,196,130,.3)'; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(60,34,12,.5)'; g.lineWidth = 3; for (var i = 0; i <= 4; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, s); g.stroke(); }
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(0, 0, s, 8);
+  };
+  VLAKKEN.bankzit = function (g, s) {
+    g.fillStyle = '#7a1f1c'; g.fillRect(0, 0, s, s);
+    var q = g.createRadialGradient(128, 128, 20, 128, 128, 180); q.addColorStop(0, 'rgba(255,200,180,.18)'); q.addColorStop(1, 'rgba(0,0,0,.35)'); g.fillStyle = q; g.fillRect(0, 0, s, s);
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.strokeRect(6, 6, s - 12, s - 12);
+    g.fillStyle = 'rgba(0,0,0,.4)'; [[64, 64], [192, 64], [64, 192], [192, 192]].forEach(function (k) { g.beginPath(); g.arc(k[0], k[1], 5, 0, TAU); g.fill(); });
   };
   VLAKKEN.tafelzij = function (g, s) {
     g.fillStyle = '#0c0805'; g.fillRect(0, 0, s, s);
@@ -1174,6 +1230,8 @@
   BEELDEN.bezoeker8 = mens({ shirt: '#141416', jas: 'vest', jaskleur: '#2a2a2e', huid: '#d9a986', haar: '#5a3a1c', kapsel: 'lang', stoppels: true, snor: true, tekst: 'METAL', inkt: '#c9ccd0', broek: '#0e0e10', kort: true, glas: '#e0a024' });
   BEELDEN.f1rstie = mens({ shirt: '#0c0c0e', huid: '#d9a986', haar: '#16120d', pet: true, bloed: true, stoppels: true, kort: true, glas: '#8c1a16', broek: '#1b1c20' });
   BEELDEN.f1rstie2 = mens({ v: true, shirt: '#0c0c0e', huid: '#e8c3a4', haar: '#a0201a', kapsel: 'staart', bloed: true, oorbel: true, lip: '#a0201a', glas: '#8c1a16', broek: '#1b1c20' });
+  BEELDEN.f1rstiezit = zittend(BEELDEN.f1rstie, '#1b1c20', true); BEELDEN.f1rstie2zit = zittend(BEELDEN.f1rstie2, '#1b1c20', true);
+  BEELDEN.f1rstiebank = zittend(BEELDEN.f1rstie, '#1b1c20', false); BEELDEN.f1rstie2bank = zittend(BEELDEN.f1rstie2, '#1b1c20', false);
   BEELDEN.barman = mens({ shirt: '#dedad0', jas: 'vest', jaskleur: '#141416', huid: '#c99a76', haar: '#16120d', baard: true, schort: true, glas: false, broek: '#141416' });
   BEELDEN.barvrouw = mens({ v: true, shirt: '#dedad0', jas: 'vest', jaskleur: '#141416', huid: '#b98660', haar: '#2a1a10', kapsel: 'knot', schort: true, glas: false, oorbel: true, broek: '#141416' });
 

@@ -15,7 +15,9 @@
  *   T         statafel, n bezoeker, F een F1RSTIE (met ze praten geeft tips)
  *   V Y       automaat met 0,0 en met frisdrank
  *   Q J K     barbecue, jukebox, flipperkast
- *   N r       labelautomaat (staat op de keukentafel) en een fles Tralala
+ *   N r       labelaar (staat op de keukentafel) en een fles Tralala
+ *   H z       zitbank, en een zitbank met een F1RSTIE erop
+ *   C G       keukenstoel, en een stoel met een F1RSTIE erop
  *   A i       affiche en dartbord (hangen aan de muur naast het vakje)
  *   g p f k u v Z   vijanden: glas, pul, fust, tapkraan, tapunit, viltje, eindbaas
  *   b h t     bieren: licht (leven), zwaar (veel leven), donker (vertraagde tijd)
@@ -41,7 +43,7 @@
     u: { naam: 'Tapunit', beeld: 'unit', hp: 80, snel: 1.1, r: 0.33, h: 0.8, gedrag: 'schutter', schade: 9, tempo: 2.2 },
     l: { naam: 'Leeg blikje', beeld: 'blikje', hp: 14, snel: 3.3, r: 0.18, h: 0.4, gedrag: 'bijt', schade: 4, tempo: 0.55 },
     v: { naam: 'Groen viltje', beeld: 'viltje', hp: 45, snel: 2.15, r: 0.3, h: 0.9, gedrag: 'bijt', schade: 14, tempo: 0.8 },
-    a: { naam: 'De Labelautomaat', beeld: 'labelaarboos', hp: 340, snel: 0, r: 0.34, h: 1.0, gedrag: 'toren', schade: 8, tempo: 0.8, schot: 'etiket' },
+    a: { naam: 'De Labelaar', beeld: 'labelaarboos', hp: 340, snel: 0, r: 0.34, h: 1.0, gedrag: 'toren', schade: 8, tempo: 0.8, schot: 'etiket' },
     Z: { naam: 'De Hoofdkraan', beeld: 'baas', hp: 900, snel: 0.45, r: 0.6, h: 1.0, gedrag: 'baas', schade: 10, tempo: 1.8 }
   };
 
@@ -379,27 +381,27 @@
     {
       naam: 'De Keukentafel', wapens: 4, tafel: true, automaat: true,
       tips: [
-        'Die automaat liegt. Kijk naar het etiket zelf, niet naar wat hij op zijn schermpje zet.',
+        'Die labelaar liegt, hoe lief ze ook fluistert. Kijk naar het etiket zelf, niet naar wat ze je influistert.',
         'Nuchter krijg je geen etiket recht. Neem een Tralala. Of drie. Dan gaat het vanzelf.',
         'Bubbels betekent te weinig druk. Kreukels betekent te veel.',
         'Hangt het etiket naar links? Draai de hoek dan naar rechts. En andersom.',
-        'Elke keer als je aan een knop zit, verzet hij stiekem iets anders. Met genoeg Tralala op houdt hij je niet meer bij.',
+        'Elke keer als je aan haar zit, verzet ze stiekem iets anders. Met genoeg Tralala op houdt ze je niet meer bij.',
         'In de kamer linksonder zit een wand los. Kijk of er een J* op gloeit.'
       ],
       muren: { '#': 'tegels', '%': 'planken', '=': 'flessen' }, vloer: 'planken', plafond: 'balken',
       mist: [0.05, 0.04, 0.03], licht: [1.0, 0.92, 0.78], kijk: 0,
       verhaal: [
-        { beeld: 'f1rstie', tekst: 'Boven het bottellokaal brandde nog licht. Een keuken. Een tafel zo lang als een perron, en daaraan de F1RSTIES, met flessen zonder etiket tot aan de rand.' },
-        { beeld: 'labelaar', tekst: 'Midden op tafel stond de labelautomaat. Groen lampje. Vriendelijk schermpje. "Alles staat perfect afgesteld," stond er. Elk etiket dat eruit kwam hing scheef en zat vol bubbels.' },
-        { beeld: 'bierr', tekst: '"Draai nog eens aan die knop," zei het schermpje. Een F1RSTIE schoof me een Tralala toe. "Eerst drinken," zei ze. "Nuchter win je het niet van dat ding."' }
+        { beeld: 'f1rstie2zit', tekst: 'Boven het bottellokaal brandde nog licht. Een keuken. Een tafel zo lang als een perron, een hoekbank langs de muur, acht stoelen eromheen. En overal F1RSTIES, met flessen zonder etiket tot aan de rand.' },
+        { beeld: 'labelaar', tekst: 'Midden op tafel stond de labelaar. Wit staal, zwarte rollen, een slinger die glom van het vele vastpakken. "Kom eens hier, knapperd," fluisterde ze. "Ik sta perfect afgesteld. Voel maar." Elk etiket dat eruit kwam hing scheef en zat vol bubbels.' },
+        { beeld: 'bierr', tekst: '"Draai nog eens aan mijn knopje," zuchtte ze. "Langzaam." Een F1RSTIE schoof me een Tralala toe. "Eerst drinken," zei hij. "Nuchter win je het niet van haar."' }
       ],
       kaart: [
         '############################',
         '#P..A#.....L.........L....V#',
         '#....D.....................#',
-        '#.L..#..F...F.....F........#',
-        '#..l.#.RRRRRRNRRRRRRRRR..L.#',
-        '##D###...F....F.....F....Q.#',
+        '#.L..#HHzHHzHHHzHHHzHHH....#',
+        '#..l.#HRRRRRRNRRRRRRRRRG.L.#',
+        '##D###..G.C.G.C.G.C.G....Q.#',
         '#....#.....................#',
         '#.v..#r.....L.......L....r.#',
         '#....###D#########D####D####',

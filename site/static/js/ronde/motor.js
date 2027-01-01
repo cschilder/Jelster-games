@@ -158,6 +158,19 @@
           }
           vier(groep(lv.tafel ? 'tafelblad' : 'toogblad'), [x, 0.46, z, 0, 0], [x + 1, 0.46, z, 1, 0], [x + 1, 0.46, z + 1, 1, 1], [x, 0.46, z + 1, 0, 1], 1.1);
         }
+        if (c === 'H' || c === 'z') {   /* de zitbank: een lage zitting met een rugleuning aan de kant van de muur */
+          var isBank = function (t) { return t === 'H' || t === 'z'; }, isTafel = function (t) { return t === 'R' || t === 'N'; };
+          var aanTafel = false;
+          for (i = 0; i < 4; i++) { if (isTafel(teken(x + BUREN[i][0], z + BUREN[i][1]))) { aanTafel = true; } }
+          for (i = 0; i < 4; i++) {
+            var bb = teken(x + BUREN[i][0], z + BUREN[i][1]), over = teken(x - BUREN[i][0], z - BUREN[i][1]);
+            if (isBank(bb) || isTafel(bb)) { continue; }
+            var leuning = !isMuur(bb) && (isTafel(over) || (!aanTafel && isBank(over)));
+            muurvlak(groep('bankzij'), x, z, BUREN[i][0], BUREN[i][1], 0, leuning ? 0.56 : 0.24, leuning ? 0.44 : 0.76, 1);
+            if (leuning) { muurvlak(groep('bankzij'), x + BUREN[i][0], z + BUREN[i][1], -BUREN[i][0], -BUREN[i][1], 0.24, 0.56, 0.44, 0.76); }
+          }
+          vier(groep('bankzit'), [x, 0.24, z, 0, 0], [x + 1, 0.24, z, 1, 0], [x + 1, 0.24, z + 1, 1, 1], [x, 0.24, z + 1, 0, 1], 1.0);
+        }
         if (c === 'A' || c === 'i') {
           var d = wand(x, z);
           if (d && c === 'A') { var lijst = lv.affiches || AFFICHES; wandvlak(groep('b:' + lijst[(x * 3 + z * 5) % lijst.length]), x, z, d, 0.66, 0.2, 0.86); }
