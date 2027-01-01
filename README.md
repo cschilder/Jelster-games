@@ -40,8 +40,6 @@ hoofdstuk 5 van de handleiding.
 - **[docs/HANDLEIDING.md](docs/HANDLEIDING.md)** — stap voor stap, met
   afbeeldingen: wat je krijgt, hoe het werkt, de bieren invullen, op Strato
   zetten en wat er tegen vals spelen is gedaan.
-- **[docs/DOORLOOP.md](docs/DOORLOOP.md)** — doorloop van Laatste Ronde met
-  een kaart en route per hoofdstuk (verklapt alles).
 - **[docs/SPEL_MAKEN.md](docs/SPEL_MAKEN.md)** — zelf een spel toevoegen.
 
 ## Tests
