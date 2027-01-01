@@ -1400,21 +1400,27 @@
     function teken() {
       var g = doek.getContext('2d'), r = L.laatst, i;
       g.clearRect(0, 0, 260, 250);
-      var gl = g.createLinearGradient(70, 0, 190, 0); gl.addColorStop(0, '#2a1707'); gl.addColorStop(0.3, '#9a5c26'); gl.addColorStop(0.6, '#5c3411'); gl.addColorStop(1, '#1f1004');
-      g.fillStyle = gl; g.beginPath(); g.moveTo(70, 250); g.lineTo(70, 96); g.quadraticCurveTo(70, 60, 108, 44); g.lineTo(108, 8); g.lineTo(152, 8); g.lineTo(152, 44); g.quadraticCurveTo(190, 60, 190, 96); g.lineTo(190, 250); g.closePath(); g.fill();
+      var gl = g.createLinearGradient(50, 0, 210, 0); gl.addColorStop(0, '#2a1707'); gl.addColorStop(0.3, '#9a5c26'); gl.addColorStop(0.6, '#5c3411'); gl.addColorStop(1, '#1f1004');
+      g.fillStyle = gl; g.beginPath(); g.moveTo(50, 250); g.lineTo(50, 96); g.quadraticCurveTo(50, 56, 104, 42); g.lineTo(104, 8); g.lineTo(156, 8); g.lineTo(156, 42); g.quadraticCurveTo(210, 56, 210, 96); g.lineTo(210, 250); g.closePath(); g.fill();
       g.fillStyle = '#d8b040'; g.fillRect(104, 0, 52, 10);
-      g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(82, 90, 10, 150);
+      g.fillStyle = 'rgba(255,255,255,.28)'; g.fillRect(62, 90, 10, 150);
       if (!r) { g.fillStyle = 'rgba(255,255,255,.5)'; g.font = 'bold 15px sans-serif'; g.textAlign = 'center'; g.fillText('nog kaal', 130, 170); return; }
-      g.save(); g.beginPath(); g.rect(70, 60, 120, 190); g.clip();
+      g.save(); g.beginPath(); g.rect(50, 60, 160, 190); g.clip();
       g.translate(130, 160); g.rotate(r.da * (r.goed ? 0.012 : 0.07));
       g.fillStyle = '#f0b21c'; g.fillRect(-78, -58, 156, 116);
       g.fillStyle = '#fffdf4';
-      [[-62, -44, 8], [44, -30, 6], [66, -46, 4], [60, 8, 8], [-66, 14, 6], [-22, 22, 7], [-30, -18, 4], [18, 46, 5], [70, 44, 6]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], q[2], 0, 7); g.fill(); });
+      [[-68, -14, 7], [48, -36, 5], [70, -50, 4], [71, -2, 8], [-70, 20, 6], [-52, -26, 3], [26, 55, 3.5], [73, 40, 5]].forEach(function (q) { g.beginPath(); g.arc(q[0], q[1], q[2], 0, 7); g.fill(); });
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = '900 11px sans-serif'; g.fillText('JELSTER B1ER', 0, -44);
-      g.font = '900 21px sans-serif'; g.fillText('ALLEMAAL', 0, -18); g.fillText('TRALALA', 0, 4);
-      g.font = '900 6.5px sans-serif'; g.fillText('HOE MEER TRALALA,', 0, 28); g.fillText('HOE RECHTER HET ETIKET', 0, 37);
-      g.fillRect(-40, 45, 80, 1.5);
+      g.font = '900 10px sans-serif'; g.fillText('JELSTER', 0, -48); g.fillText('B1ER', 0, -38);
+      /* linksboven het witte rondje met de bierstijl */
+      g.beginPath(); g.arc(-60, -42, 11, 0, 7); g.fill();
+      g.fillStyle = '#f0b21c'; g.font = '900 4.5px sans-serif'; g.fillText('PARTY', -60, -44); g.fillText('BLOND', -60, -39);
+      g.fillStyle = '#fffdf4';
+      g.font = '900 25px sans-serif'; g.fillText('FIZZY', 0, -14); g.fillText('FEESSIE', 0, 9);
+      g.font = '900 5.6px sans-serif'; g.fillText('HET LEVEN IS EEN', -8, 30); g.fillText('FEESSIE MAAR JE MOET', -8, 37); g.fillText('ZELF HET FLESSIE', -8, 44); g.fillText('OPEN TREKKEN', -8, 51);
+      g.fillRect(40, 26, 1, 28);
+      g.textAlign = 'left'; g.font = '900 5px sans-serif'; g.fillText('ALC.', 44, 30); g.fillText('7.4%', 44, 37); g.fillText('VOL.', 44, 44); g.fillText('IBU 22', 44, 51);
+      g.textAlign = 'center';
       if (!r.goed && r.db < 0) {          /* te weinig druk: bubbels */
         for (i = 0; i < Math.min(9, -r.db + 1); i++) {
           var bx = -44 + (i * 37) % 90, by = -34 + (i * 53) % 70, br = 6 + (i * 7) % 6;

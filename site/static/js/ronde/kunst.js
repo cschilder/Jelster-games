@@ -793,7 +793,7 @@
        zonder masker: rode ogen in het scherm en een lint etiketten als tong. */
     labelaar: function (g, s) { labelaar(g, false); },
     labelaarboos: function (g, s) { g.save(); g.translate(128, 0); g.scale(0.62, 0.62); g.translate(-128, -10); labelaar(g, true); g.restore(); },
-    etiket: function (g, s) { g.save(); g.translate(128, 128); g.rotate(-0.3); etiket(g, -104, -70, 208, 140, ['TRALALA']); g.restore(); },
+    etiket: function (g, s) { g.save(); g.translate(128, 128); g.rotate(-0.3); etiket(g, -104, -70, 208, 140, ['FIZZY', 'FEESSIE']); g.restore(); },
     stoel: function (g, s) { stoel(g); },
     /* flessen zonder etiket, voor op de keukentafel */
     flesjes: function (g, s) {
@@ -931,7 +931,7 @@
     var gl = g.createLinearGradient(0, -20, 0, 20); gl.addColorStop(0, '#9a5c26'); gl.addColorStop(0.5, '#5c3411'); gl.addColorStop(1, '#1f1004');
     g.fillStyle = gl; g.beginPath(); g.moveTo(-58, -4); g.lineTo(-30, -6); g.quadraticCurveTo(-20, -18, -4, -19); g.lineTo(58, -19); g.lineTo(58, 19); g.lineTo(-4, 19); g.quadraticCurveTo(-20, 18, -30, 6); g.lineTo(-58, 4); g.closePath(); g.fill();
     g.fillStyle = '#d8b040'; g.fillRect(-62, -6, 6, 12);
-    g.save(); g.rotate(boos ? 0.22 : 0.09); etiket(g, 2, -19, 46, 38, ['TRA', 'LALA']); g.restore();
+    g.save(); g.rotate(boos ? 0.22 : 0.09); etiket(g, 2, -19, 46, 38, ['FIZZY', 'FEESSIE']); g.restore();
     g.fillStyle = 'rgba(255,255,255,.3)'; g.fillRect(-26, -15, 82, 3);
     g.restore();
     /* de aandrukarm met rolletje en stelknoppen */
@@ -949,7 +949,7 @@
     g.strokeStyle = '#0a0a0a'; g.lineWidth = 9; g.beginPath(); g.moveTo(170, 214); g.lineTo(196, 222); g.stroke();
     if (boos) {
       /* een lint etiketten dat eruit schiet */
-      for (i = 0; i < 4; i++) { g.save(); g.translate(150 + i * 24, 96 - i * 22); g.rotate(-0.5 + i * 0.35); etiket(g, -16, -11, 32, 22, ['J*']); g.restore(); }
+      for (i = 0; i < 4; i++) { g.save(); g.translate(150 + i * 24, 96 - i * 22); g.rotate(-0.5 + i * 0.35); etiket(g, -16, -11, 32, 22, ['FIZZY', 'FEESSIE']); g.restore(); }
     }
   }
 
